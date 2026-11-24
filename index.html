@@ -560,10 +560,10 @@ function persistLibMigration(){
  finally{syncLibMigrationUI();}
 }
 function addCollection(entry){commitLib([{...entry,id:entry.id||makeId()},...libData]);}
-function appendQualityOnce(prompt,version){
+function prependQualityOnce(prompt,version){
  const existing=new Set(splitPromptTags(prompt).map(t=>t.trim().toLowerCase()));
  const missing=splitPromptTags(QUALITY[version]||'').filter(t=>!existing.has(t.toLowerCase()));
- return [prompt.trim().replace(/,+$/,''),...missing].filter(Boolean).join(', ');
+ return [...missing,prompt.trim().replace(/,+$/,'')].filter(Boolean).join(', ');
 }
 function removePreviewRecords(ids,removeIndex=-1){
  const active=currentRecords[curIdx];const previousIndex=curIdx;const remaining=[];
@@ -893,8 +893,8 @@ if(charText) baseParts.push(charText);
 if(prompt) baseParts.push(prompt);
 prompt = baseParts.join(', ');
 
-// 最后加上质量词
-if($('qualityToggle').checked)prompt=appendQualityOnce(prompt,v);
+// 质量词置于整段提示词最前方，在画师串之前，避免影响正向词末尾的文字标签。
+if($('qualityToggle').checked)prompt=prependQualityOnce(prompt,v);
   let neg=$('negative').value.trim();const ucp=UC[$('ucPreset').value];if(ucp)neg=neg?ucp+', '+neg:ucp;
   const p={params_version:3,width:+$('width').value,height:+$('height').value,scale:+$('scale').value,sampler:$('sampler').value,steps:+$('steps').value,n_samples:+$('nSamples').value,
     ucPreset:+$('ucPreset').value,qualityToggle:$('qualityToggle').checked,dynamic_thresholding:$('decrisp').checked,controlnet_strength:1,legacy:false,add_original_image:true,
