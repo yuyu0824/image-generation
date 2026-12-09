@@ -4254,9 +4254,9 @@ $('delCurrentBtn').onclick=async()=>{
  if(!confirm('确定删除当前图片及其对应的历史记录？'))return;
  const record=currentRecords[curIdx];
  try{
-  if(record?.id!=null){const database=await waitDB();const tx=database.transaction('h','readwrite');const done=transactionDone(tx);tx.objectStore('h').delete(record.id);await done;}
-  if(record?.id!=null)removePreviewRecords(new Set([record.id]));else removePreviewRecords(new Set(),curIdx);
-  renderHist();toast('图片已删除');
+  if(record?.id!=null)await deleteHistIds(new Set([record.id]));
+  else removePreviewRecords(new Set(),curIdx);
+  toast('图片已删除');
  }catch(e){toast('删除失败：'+e.message,5000);}
 };
 // Save edits without requiring another generation or an explicit Save click.
