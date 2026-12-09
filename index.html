@@ -233,6 +233,22 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .lib-k-artist{--kcolor:#4f9f97}
 .lib-k-negative{--kcolor:#c2924f}
 
+.lib-batch-toggle{font:inherit;font-size:12px;line-height:1;padding:6px 10px;background:#fff;color:var(--ink2)}
+.lib-batch-toggle.on{background:linear-gradient(180deg,#f4bccd,#e8a0b4);border-color:var(--rose);color:#fff;font-weight:700}
+.lib-badges .lib-badge.tag{border:1px solid #e9d5dc;background:#fff;color:#9a6578;cursor:pointer;font:inherit;font-size:10px;line-height:1;padding:4px 7px}
+.lib-badges .lib-badge.tag:hover{background:#fdf0f4;border-color:var(--pink2)}
+.lib-badge.author{background:#eef5f4;color:#3f837c}
+.lib-badge.recipe{background:#f0ecfa;color:#7d6ab5}
+.lib-badge.tag-more{background:#f7eef1;color:var(--ink2)}
+#libGallery .lib-card.selected{border-color:var(--rose);box-shadow:0 0 0 2px rgba(201,121,143,.18)}
+#libGallery .lib-card.selecting{cursor:pointer}
+#libGallery .lib-select{position:absolute;left:8px;top:8px;z-index:3;width:20px;height:20px;margin:0;padding:0;border-radius:50%;accent-color:var(--rose);cursor:pointer;background:#fff}
+.lib-batchbar{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding:8px 10px;border:1px solid var(--pink2);border-radius:12px;background:rgba(255,250,252,.96);box-shadow:0 10px 30px rgba(94,58,72,.18);backdrop-filter:blur(4px)}
+.lib-batchbar[hidden]{display:none}
+.lib-batch-count{font-size:12px;font-weight:700;color:var(--rose);margin-right:2px;white-space:nowrap}
+.lib-batchbar .btn{padding:5px 10px;font-size:12px}
+.lib-batchbar .danger{color:#a24662;border-color:#e5bcc8}
+#libEditorPane .lib-recipe-row[hidden]{display:none}
 /* 收藏弹窗 */
 .lib-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:14px}
 .lib-modal[hidden]{display:none}
@@ -267,6 +283,51 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .lib-detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .lib-detail-actions .main{flex:1 1 160px;width:auto}
 .lib-detail-actions .btn{padding:8px 12px}
+/* 整理作者 / 标签 */
+.lib-manage-toggle{font:inherit;font-size:12px;line-height:1;padding:6px 10px;background:#fff;color:var(--ink2);white-space:nowrap}
+.lib-manage-toggle:hover{border-color:var(--pink2);color:var(--rose)}
+.lib-manage-dialog{width:min(820px,100%)}
+.lib-manage-tabs{display:flex;gap:6px;padding:10px 14px 0;border-bottom:1px solid var(--line)}
+.lib-manage-tabs button{font:inherit;font-size:12px;padding:7px 12px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;background:transparent;color:var(--ink2);cursor:pointer}
+.lib-manage-tabs button.on{background:#fff;border-color:var(--pink2);color:var(--rose);font-weight:700}
+.lib-manage-tabs button b{font-size:10px;color:var(--rose);margin-left:3px}
+.lib-manage-toolbar{display:flex;gap:8px;padding:10px 14px}
+.lib-manage-toolbar input{flex:1;min-width:0}
+.lib-manage-toolbar .btn{white-space:nowrap;padding:7px 10px;font-size:12px}
+.lib-manage-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:12px;padding:0 14px 10px;align-items:start}
+.lib-manage-grid:not(.editing){grid-template-columns:minmax(0,1fr)}
+#libMgNewAuthor[hidden]{display:none}
+.lib-mg-list{max-height:min(58vh,520px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.lib-mg-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;font:inherit;cursor:pointer}
+.lib-mg-row:last-child{border-bottom:0}
+.lib-mg-row:hover{background:#fdf6f8}
+.lib-mg-row.on{background:#fbe9ef}
+.lib-mg-avatar{flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#f6dbe3,#e8a0b4);color:#fff;font-size:13px;font-weight:700}
+.lib-mg-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.lib-mg-main{flex:1;min-width:0;display:grid;gap:2px}
+.lib-mg-main b{font-size:12.5px;color:var(--ink);overflow-wrap:anywhere}
+.lib-mg-main small{font-size:11px;color:var(--ink2);overflow-wrap:anywhere}
+.lib-mg-arrow{flex:0 0 auto;color:var(--rose);font-size:12px}
+.lib-mg-empty{padding:28px 14px;text-align:center;color:var(--ink2);font-size:12px;line-height:1.7}
+.lib-mg-editor{border:1px solid var(--pink2);border-radius:12px;background:#fff;padding:12px;position:sticky;top:8px}
+.lib-mg-editor[hidden]{display:none}
+.lib-mg-editor h4{margin:0 0 8px;color:var(--rose);font-size:13px}
+.lib-mg-editor label{font-size:11px;color:var(--rose);margin-top:8px}
+.lib-mg-editor input,.lib-mg-editor textarea,.lib-mg-editor select{font-size:12px;padding:7px 8px}
+.lib-mg-editor textarea{resize:vertical}
+.lib-mg-avatar-edit{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.lib-mg-avatar-edit .lib-mg-avatar{width:46px;height:46px;flex-basis:46px;font-size:17px}
+.lib-mg-avatar-edit .btns{display:flex;gap:6px;flex-wrap:wrap}
+.lib-mg-avatar-edit .btns button{font:inherit;font-size:11px;padding:5px 8px}
+.lib-mg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.lib-mg-actions .btn{font-size:12px;padding:7px 10px}
+.lib-mg-actions .danger{color:#a24662;border-color:#e5bcc8}
+.lib-mg-sep{height:1px;background:var(--line);margin:12px 0 2px}
+.lib-mg-tip{font-size:10.5px;color:var(--ink2);line-height:1.55;margin:7px 0 0}
+.lib-manage-foot{padding:0 14px 12px;font-size:10.5px;color:var(--ink2);line-height:1.55}
+.lib-badge.author{border:1px solid transparent;cursor:pointer;font:inherit;font-size:10px;line-height:1;padding:4px 7px}
+.lib-badge.author:hover{border-color:#b9dcd8;background:#e4f2f0}
+
 #libDetailScope{margin:10px 0 0}
 .lib-modal button:focus-visible,.lib-kind:focus-visible{outline:2px solid var(--pink2);outline-offset:2px}
 
@@ -286,7 +347,12 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   .lib-kind-tabs{gap:4px}
   .lib-kind-tabs .lib-kind{padding:5px 8px}
   .lib-applybar .grow{display:none}
+  .lib-applybar label:last-child{flex-basis:100%}
   .lib-detail-actions .main{flex-basis:100%}
+  .lib-manage-grid{grid-template-columns:1fr}
+  .lib-mg-editor{position:static}
+  .lib-mg-list{max-height:44vh}
+  .lib-manage-dialog{max-height:92vh}
 }
 </style>
 </head>
@@ -564,6 +630,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
       <div class="lib-filters">
         <select id="libCategoryFilter" aria-label="收藏分类"><option value="">全部分类</option></select>
+        <select id="libAuthorFilter" aria-label="按作者筛选"><option value="">全部作者</option></select>
+        <select id="libTagFilter" aria-label="按标签筛选"><option value="">全部标签</option></select>
         <select id="libSort" aria-label="收藏排序">
           <option value="original">原有顺序</option>
           <option value="new">最近添加</option>
@@ -571,6 +639,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <option value="name">名称排序</option>
         </select>
         <label class="lib-pill"><input type="checkbox" id="libStarOnly">★ 只看星标</label>
+        <button type="button" class="lib-pill lib-batch-toggle" id="libBatchBtn" aria-pressed="false">☐ 多选</button>
+        <button type="button" class="lib-pill lib-manage-toggle" id="libManageBtn" title="整理作者和标签">⚙ 整理</button>
       </div>
 
       <div class="lib-applybar">
@@ -578,6 +648,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <label class="lib-pill"><input type="checkbox" id="libApplyArtist" checked>画师串</label>
         <label class="lib-pill"><input type="checkbox" id="libApplyPrompt" checked>正向词</label>
         <label class="lib-pill"><input type="checkbox" id="libApplyNeg" checked>反向词</label>
+        <label class="lib-pill" id="libApplyParamsWrap"><input type="checkbox" id="libApplyParams" checked>参数</label>
         <span class="grow"></span>
         <label class="lib-pill"><input type="checkbox" id="libJumpGen">套用后跳到生图页</label>
       </div>
@@ -585,6 +656,14 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
       <div class="gallery" id="libGallery"></div>
       <div class="art-pager"><button class="btn sm" id="libPrev" aria-label="上一页">‹ 上一页</button><span id="libPageInfo" aria-live="polite"></span><button class="btn sm" id="libNext" aria-label="下一页">下一页 ›</button></div>
+      <div class="lib-batchbar" id="libBatchBar" hidden>
+        <span class="lib-batch-count" id="libBatchCount">已选 0 条</span>
+        <button type="button" class="btn sm" data-batch="tag">＋标签</button>
+        <button type="button" class="btn sm" data-batch="untag">－标签</button>
+        <button type="button" class="btn sm" data-batch="author">设作者</button>
+        <button type="button" class="btn sm danger" data-batch="delete">删除</button>
+        <button type="button" class="btn sm" data-batch="done">完成</button>
+      </div>
     </div>
   </div>
 </div>
@@ -608,6 +687,10 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
             <div><label for="libKind">类型</label><select id="libKind"><option value="bundle">完整方案</option><option value="prompt">提示词</option><option value="artistCombo">画师串</option><option value="artist">单个画师</option><option value="negative">常用负面词</option></select></div>
             <div><label for="libCategory">分类</label><input id="libCategory" list="libCategoryOptions" placeholder="未分类"><datalist id="libCategoryOptions"></datalist></div>
           </div>
+          <div class="row">
+            <div><label for="libAuthorName">作者</label><input id="libAuthorName" list="libAuthorOptions" placeholder="输入或新建作者"><datalist id="libAuthorOptions"></datalist></div>
+            <div><label for="libTags">标签</label><input id="libTags" list="libTagsOptions" placeholder="逗号分隔，如：赛博朋克, 银发"><datalist id="libTagsOptions"></datalist></div>
+          </div>
         </div>
       </div>
 
@@ -626,6 +709,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <label class="chk" id="libQuickRow"><input type="checkbox" id="libQuick"> 显示在「快捷提示词」面板（仅提示词 / 完整方案）</label>
+      <label class="chk lib-recipe-row" id="libRecipeRow" hidden><input type="checkbox" id="libSaveRecipe"> 同时保存当前生成参数（模型 / 尺寸 / 步数 / 种子 / 角色栏，不含参考图）</label>
 
       <div class="lib-editor-actions">
         <button type="button" class="btn main" id="libSaveBtn">保存收藏</button>
@@ -653,6 +737,26 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
     </div>
   </div>
 </div>
+<div id="libManage" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="libManageTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog lib-manage-dialog" role="dialog" aria-modal="true" aria-labelledby="libManageTitle">
+    <div class="lib-dialog-head"><span id="libManageTitle">⚙ 整理收藏</span><span class="grow"></span><button type="button" class="lib-x" id="libManageClose" aria-label="关闭">×</button></div>
+    <div class="lib-manage-tabs" role="tablist" aria-label="整理类型">
+      <button type="button" role="tab" data-mg-tab="authors" class="on" aria-selected="true">作者 <b id="libMgAuthorCount">0</b></button>
+      <button type="button" role="tab" data-mg-tab="tags" aria-selected="false">标签 <b id="libMgTagCount">0</b></button>
+    </div>
+    <div class="lib-manage-toolbar">
+      <input id="libMgSearch" type="search" placeholder="搜索作者或标签…" aria-label="搜索作者或标签">
+      <button type="button" class="btn" id="libMgNewAuthor">＋ 新建作者</button>
+    </div>
+    <div class="lib-manage-grid">
+      <div class="lib-mg-list" id="libMgList"></div>
+      <div class="lib-mg-editor" id="libMgEditor" hidden></div>
+    </div>
+    <div class="lib-manage-foot">改名 / 合并会同步到所有收藏；删除作者只清除关联，不删除收藏本身。</div>
+  </div>
+</div>
+
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
 <footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡</footer>
@@ -689,6 +793,7 @@ function loadLibrary(){
  const raw=localStorage.getItem('ovoLib');
  try{libData=raw===null?[]:JSON.parse(raw);}catch(e){libData=[];libRecoveryRaw=raw;libMigrationPending=true;}
  migrateLibIds(raw);
+ try{libNormalizeLibMeta();}catch(e){console.warn('normalizeLibMeta',e);}
 }
 function migrateLibIds(sourceRaw){
  const damaged=!Array.isArray(libData)||(Array.isArray(libData)&&libData.some(item=>!item||typeof item!=='object'||Array.isArray(item)||['name','artist','prompt','neg','img','category','kind'].some(k=>item[k]!=null&&typeof item[k]!=='string')));
@@ -770,6 +875,18 @@ function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=docum
 const toast=(m,t=2600)=>{const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',t)};
 /* ---------- 灵感收藏库系统 ---------- */
 let libData = [];
+let authors = [];
+try{
+  const rawAuthors=localStorage.getItem('ovoAuthors');
+  if(rawAuthors){
+    const parsed=JSON.parse(rawAuthors);
+    if(Array.isArray(parsed)){
+      authors=parsed.filter(a=>a&&typeof a==='object'&&typeof a.id==='string'&&typeof a.name==='string')
+        .map(a=>({id:a.id,name:a.name.trim(),note:typeof a.note==='string'?a.note:'',avatar:typeof a.avatar==='string'?a.avatar:'',links:Array.isArray(a.links)?a.links.filter(x=>typeof x==='string'):[],time:Number(a.time)||Date.now()}))
+        .filter(a=>a.name);
+    }
+  }
+}catch(e){authors=[];}
 let libMigrationPending=false,libMigrationWarned=false;
 let libRecoveryRaw=null,libRecoveryKey=null;
 let recoveryUIReady=false;
@@ -1391,7 +1508,8 @@ $('artPanel').addEventListener('toggle',()=>{try{localStorage.setItem('ovoPrompt
 async function dbAll(){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('h').objectStore('h').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
 function validateBackup(data){
  if(!data||typeof data!=='object'||data.app!=='OVONovelAI')throw new Error('不是有效的 OVO 备份');
- for(const k of ['artists','history','libData'])if(data[k]!==undefined&&!Array.isArray(data[k]))throw new Error(k+' 格式不正确');
+ for(const k of ['artists','history','libData','authors'])if(data[k]!==undefined&&!Array.isArray(data[k]))throw new Error(k+' 格式不正确');
+ if(data.authors!==undefined&&data.authors.some(a=>!a||typeof a.name!=='string'||!a.name.trim()))throw new Error('作者数据不正确');
  if(data.cfg!==undefined&&(!data.cfg||typeof data.cfg!=='object'||Array.isArray(data.cfg)))throw new Error('设置格式不正确');
  if(data.cfg?.chars!==undefined&&(!Array.isArray(data.cfg.chars)||data.cfg.chars.some(c=>!c||typeof c.p!=='string'||(c.n!==undefined&&typeof c.n!=='string'))))throw new Error('角色数据格式不正确');
  if(data.cfg?.models!==undefined&&(!Array.isArray(data.cfg.models)||data.cfg.models.some(m=>typeof m!=='string')))throw new Error('模型列表格式不正确');
@@ -1407,7 +1525,7 @@ $('backupBtn').onclick=async()=>{
   const cfg=JSON.parse(localStorage.ovoCfg||'{}'),presets=getPresets();
   if(!includeKeys){cfg.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
   toast('正在打包备份…');const history=await dbAll();
-  const data={app:'OVONovelAI',ver:4,time:new Date().toISOString(),cfg,presets,artists,history,artistStr:$('artistStr').value,libData};
+  const data={app:'OVONovelAI',ver:5,time:new Date().toISOString(),cfg,presets,artists,authors,history,artistStr:$('artistStr').value,libData};
   downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'OVO_backup_'+new Date().toISOString().slice(0,10)+'.json');
   toast('备份已导出（'+history.length+' 张历史）');
  }catch(e){toast('备份失败：'+e.message,6000);}
@@ -1420,6 +1538,7 @@ $('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=asy
   const updates={};
   if(data.cfg)updates.ovoCfg=JSON.stringify(data.cfg);
   if(data.artists)updates.ovoArtists=JSON.stringify(data.artists);
+  if(data.authors)updates.ovoAuthors=JSON.stringify(data.authors);
   if(data.libData)updates.ovoLib=JSON.stringify(data.libData.map(x=>({...x,id:makeId()})));
   if(data.presets)updates.ovoPresets=JSON.stringify(data.presets);
   if(typeof data.artistStr==='string')updates.ovoArtist=data.artistStr;
@@ -1430,7 +1549,9 @@ $('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=asy
    for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
    if(data.history){const tx=db.transaction('h','readwrite');const done=transactionDone(tx);const store=tx.objectStore('h');store.clear();for(const row of data.history){const h={...row};delete h.id;store.add(h);}await done;}
   }catch(e){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_) {}}throw e;}
-  artists=JSON.parse(localStorage.ovoArtists||'[]');loadLibrary();normalizeCollectionKinds();migrateQuickPrompts();$('artistStr').value=localStorage.ovoArtist||'';
+  artists=JSON.parse(localStorage.ovoArtists||'[]');
+  try{const ar=JSON.parse(localStorage.ovoAuthors||'[]');authors=Array.isArray(ar)?ar:[];}catch(e){authors=[];}
+  loadLibrary();normalizeCollectionKinds();migrateQuickPrompts();$('artistStr').value=localStorage.ovoArtist||'';
   loadCfg();renderPresets();renderChars();renderArtists();renderLib();renderHist();resetLibForm();
   current=[];currentRecords=[];curIdx=0;lastSeed=null;$('results').innerHTML='';$('stage').innerHTML='<div class="empty">备份已恢复，请从画廊选择图片</div>';$('stSeed').textContent='seed: -';
   CFG_IDS.forEach(id=>$(id).dispatchEvent(new Event('input')));toast('备份已恢复');
@@ -1523,12 +1644,141 @@ function normalizeCollectionKinds(){
   libData=libData.map(item=>{if(LIB_KIND_NAMES[item.kind])return item;changed=true;return Object.assign({},item,{kind:collectionKind(item)});});
   if(changed)try{commitLib(libData);}catch(e){toast('素材类型迁移未保存：'+e.message,5000);}
 }
-let libPage=1,libKindFilter='all',libCategoryFilter='',libSearchQuery='';
+let libPage=1,libKindFilter='all',libCategoryFilter='',libSearchQuery='',libAuthorFilter='',libTagFilter='';
+let libMgTab='authors',libMgQuery='',libMgEditing=null,libMgAvatar=null;
+let libBatchMode=false;
+const libSelected=new Set();
 let libEditingId=null,libEditorCover='',libUiDetailId=null,libUiLastFocus=null;
 const LIB_PAGE_SIZE=12;
 const LIB_KIND_ORDER=['all','bundle','prompt','artistCombo','artist','negative'];
 const LIB_KIND_GLYPH={bundle:'❀',prompt:'✎',artistCombo:'✦',artist:'✧',negative:'⊘'};
 const LIB_KIND_LABEL={all:'全部',bundle:'完整方案',prompt:'提示词',artistCombo:'画师串',artist:'画师',negative:'负面词'};
+
+/* ---------- P0：作者 · 标签 · 完整配方 ---------- */
+const LIB_TAG_MAX=24;
+const LIB_RECIPE_IDS=['sizePreset','width','height','steps','scale','rescale','sampler','schedule','nSamples','ucPreset','qualityToggle','smea','smeaDyn','decrisp','variety','strength','noise','useCoords','seed','lockSeed'];
+const LIB_RECIPE_LABELS={model:'模型',customModel:'自定义模型',sizePreset:'尺寸预设',width:'宽',height:'高',steps:'步数',scale:'引导',rescale:'重缩放',sampler:'采样器',schedule:'调度',nSamples:'张数',ucPreset:'反向预设',qualityToggle:'质量词',smea:'SMEA',smeaDyn:'SMEA Dyn',decrisp:'Decrisp',variety:'Variety+',strength:'强度',noise:'噪声',useCoords:'角色坐标',seed:'种子',lockSeed:'锁定种子'};
+
+function libNormalizeTags(value){
+  let parts=[];
+  if(Array.isArray(value))parts=value;
+  else if(typeof value==='string')parts=value.split(/[,\n，]/);
+  const out=[],seen=new Set();
+  parts.forEach(v=>{
+    const tag=String(v||'').replace(/^#+/,'').replace(/\s+/g,' ').trim();
+    const key=libTagKey(tag);
+    if(!tag||seen.has(key)||out.length>=24)return;
+    seen.add(key);out.push(tag);
+  });
+  return out;
+}
+function libAuthorById(id){
+  if(!id)return null;
+  return authors.find(a=>a.id===id)||null;
+}
+function libAuthorName(id){
+  const a=libAuthorById(id);
+  return a?a.name:'';
+}
+function libSaveAuthors(){
+  try{localStorage.setItem('ovoAuthors',JSON.stringify(authors));return true;}
+  catch(e){libToast('作者保存失败：'+e.message);return false;}
+}
+function libEnsureAuthor(name){
+  const n=String(name||'').replace(/\s+/g,' ').trim();
+  if(!n)return '';
+  const found=authors.find(a=>a.name.toLowerCase()===n.toLowerCase());
+  if(found)return found.id;
+  const a={id:makeId(),name:n,note:'',avatar:'',links:[],time:Date.now()};
+  authors.push(a);libSaveAuthors();
+  return a.id;
+}
+function libAuthorDatalistHtml(){
+  return authors.slice().sort((a,b)=>a.name.localeCompare(b.name,'zh-CN')).map(a=>'<option value="'+attr(a.name)+'"></option>').join('');
+}
+function libRecipeFromCfg(){
+  const p={};
+  p.model=$('model')?$('model').value:'';
+  p.customModel=$('customModel')?$('customModel').value:'';
+  if(p.sizePreset&&p.sizePreset!=='custom'){
+    const wh=String(p.sizePreset).split('x');
+    if(wh.length===2&&(String(p.width)!==wh[0]||String(p.height)!==wh[1]))p.sizePreset='custom';
+  }
+  LIB_RECIPE_IDS.forEach(id=>{
+    const el=$(id);if(!el)return;
+    p[id]=el.type==='checkbox'?!!el.checked:el.value;
+  });
+  try{p.chars=JSON.parse(JSON.stringify(chars||[]));}catch(e){p.chars=[];}
+  return p;
+}
+function libRecipeSummary(p){
+  if(!p)return '';
+  const lines=[];
+  const model=String(p.customModel||p.model||'').trim();
+  if(model)lines.push('模型：'+model);
+  const size=(p.width&&p.height)?(p.width+' × '+p.height):'';
+  if(size)lines.push('尺寸：'+size+(p.sizePreset&&p.sizePreset!=='custom'?'（'+p.sizePreset+'）':''));
+  if(p.steps!==undefined&&p.steps!=='')lines.push('步数：'+p.steps+'　引导：'+(p.scale??'')+'　重缩放：'+(p.rescale??''));
+  if(p.sampler)lines.push('采样器：'+p.sampler+(p.schedule?' / '+p.schedule:''));
+  if(p.nSamples!==undefined&&p.nSamples!=='')lines.push('张数：'+p.nSamples);
+  if(p.seed!==undefined&&p.seed!=='')lines.push('种子：'+p.seed+(p.lockSeed?'（锁定）':''));
+  if(p.strength!==undefined&&p.strength!=='')lines.push('强度：'+p.strength+'　噪声：'+(p.noise??''));
+  const flags=[];
+  if(p.ucPreset!==undefined&&p.ucPreset!=='')flags.push('反向预设 '+p.ucPreset);
+  if(p.qualityToggle)flags.push('质量词');
+  if(p.smea)flags.push('SMEA');
+  if(p.smeaDyn)flags.push('SMEA Dyn');
+  if(p.decrisp)flags.push('Decrisp');
+  if(p.variety)flags.push('Variety+');
+  if(p.useCoords)flags.push('角色坐标');
+  if(flags.length)lines.push('开关：'+flags.join('、'));
+  const n=Array.isArray(p.chars)?p.chars.length:0;
+  if(n)lines.push('角色栏：'+n+' 个');
+  return lines.join('\n');
+}
+function libRecipeApply(p){
+  if(!p||typeof p!=='object')return false;
+  const set=(id,v)=>{
+    const el=$(id);if(!el||v===undefined)return;
+    if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+    try{el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));}catch(e){}
+  };
+  if(p.model||p.customModel){
+    const m=String(p.customModel||p.model||'').trim();
+    if(m){ensureModelOption(m);$('model').value=m;$('customModel').value=p.customModel||'';}
+  }
+  if(p.width&&p.height){
+    if($('sizePreset'))$('sizePreset').value='custom';
+    set('width',p.width);set('height',p.height);
+  }
+  LIB_RECIPE_IDS.forEach(id=>{if(id==='width'||id==='height'||id==='sizePreset')return;if(p[id]!==undefined)set(id,p[id]);});
+  if(Array.isArray(p.chars)){
+    try{chars=JSON.parse(JSON.stringify(p.chars));}catch(e){chars=[];}
+    if(typeof renderChars==='function')renderChars();
+  }
+  try{saveCfg();}catch(e){}
+  return true;
+}
+function libNormalizeLibMeta(){
+  let changed=false;
+  libData=libData.map(item=>{
+    if(!Array.isArray(item.tags)||typeof item.authorId!=='string')changed=true;
+    const tags=libNormalizeTags(item.tags);
+    let authorId=typeof item.authorId==='string'?item.authorId:'';
+    if(authorId&&!libAuthorById(authorId))authorId='';
+    let params=item.params;
+    if(params!==undefined&&(!params||typeof params!=='object'||Array.isArray(params)))params=undefined;
+    const beforeTags=Array.isArray(item.tags)?item.tags:[];
+    if(JSON.stringify(tags)!==JSON.stringify(beforeTags))changed=true;
+    if(authorId!==(item.authorId||''))changed=true;
+    if(params!==item.params)changed=true;
+    const copy=Object.assign({},item,{tags,authorId});
+    if(params)copy.params=params;else delete copy.params;
+    return copy;
+  });
+  if(changed){try{commitLib(libData);}catch(e){libToast('收藏信息迁移未保存：'+e.message);}}
+}
+
 
 function libTagKey(tag){return String(tag||'').toLowerCase().replace(/\s+/g,' ').trim();}
 function libSplitTags(text){
@@ -1567,7 +1817,7 @@ function libMergeTags(current,incoming){
   return {text,added:add.length,dup};
 }
 function libItemText(item){
-  return [item&&item.name,item&&item.artist,item&&item.prompt,item&&item.neg,collectionCategory(item||{}),LIB_KIND_NAMES[collectionKind(item||{})]]
+  return [item&&item.name,item&&item.artist,item&&item.prompt,item&&item.neg,collectionCategory(item||{}),LIB_KIND_NAMES[collectionKind(item||{})],libAuthorName(item&&item.authorId)].concat((item&&item.tags)||[])
     .filter(Boolean).join(' ').toLowerCase();
 }
 function libSnippet(item){
@@ -1579,13 +1829,21 @@ function libSnippet(item){
   text=String(text).replace(/\s+/g,' ').trim();
   return text||'还没有填写内容，点「编辑」补充';
 }
-function libBadgesHtml(item){
+function libBadgesHtml(item,opts){
+  opts=opts||{};
   const kind=collectionKind(item||{});
   const out=['<span class="lib-badge kind">'+esc(LIB_KIND_NAMES[kind]||LIB_KIND_LABEL[kind]||kind)+'</span>'];
   const cat=collectionCategory(item||{});
   if(cat&&cat!=='未分类')out.push('<span class="lib-badge cat">'+esc(cat)+'</span>');
-  if(item.quick)out.push('<span class="lib-badge quick">快捷</span>');
-  if(item.img)out.push('<span class="lib-badge" title="带封面">🖼</span>');
+  const author=libAuthorName(item&&item.authorId);
+  if(author)out.push('<button type="button" class="lib-badge author" data-lib-author="'+attr(item.authorId)+'" title="筛选作者：'+attr(author)+'">'+esc(author)+'</button>');
+  const tags=Array.isArray(item&&item.tags)?item.tags:[];
+  const max=opts.maxTags==null?3:opts.maxTags;
+  tags.slice(0,max).forEach(t=>out.push('<button type="button" class="lib-badge tag" data-lib-tag="'+attr(t)+'" title="筛选标签：'+attr(t)+'">#'+esc(t)+'</button>'));
+  if(tags.length>max)out.push('<span class="lib-badge tag-more" title="'+attr(tags.slice(max).join('、'))+'">+'+(tags.length-max)+'</span>');
+  if(item&&item.quick)out.push('<span class="lib-badge quick">快捷</span>');
+  if(item&&item.params)out.push('<span class="lib-badge recipe" title="带完整生成参数">配方</span>');
+  if(item&&item.img)out.push('<span class="lib-badge" title="带封面">🖼</span>');
   return out.join('');
 }
 function libApplyLabel(item){
@@ -1647,12 +1905,18 @@ function applyLibItem(item,mode){
     if(item.neg)fields.push(['反向词',negEl,item.neg]);
   }
   if(!fields.length)return {changed:[],error:'这条收藏没有可套用的内容'};
+  const applyParams=kind==='bundle'&&!!item.params&&!!(document.getElementById('libApplyParams')&&document.getElementById('libApplyParams').checked);
+  if(!fields.length&&!applyParams)return {changed:[],error:'这条收藏没有可套用的内容'};
   const changed=[];
   fields.forEach(([label,el,value])=>{
     if(!el)return;
     const ok=mode==='replace'?libSetInput(el,value):libMergeToInput(el,value);
     if(ok)changed.push(label);
   });
+  if(applyParams){
+    libRecipeApply(item.params);
+    changed.push('参数');
+  }
   if(changed.length&&typeof saveCfg==='function'){try{saveCfg();}catch(e){}}
   return {changed,error:(mode==='replace'||changed.length)?'':'当前提示词里已经包含这些内容了'};
 }
@@ -1698,15 +1962,22 @@ function libDetailSection(label,value,key){
   if(!value)return '';
   return '<div class="lib-section"><div class="lib-section-head"><span>'+esc(label)+'</span><button type="button" class="btn sm" data-copy="'+key+'">复制</button></div><pre>'+esc(value)+'</pre></div>';
 }
+function libRecipeSection(item){
+  if(!item||!item.params)return '';
+  const text=libRecipeSummary(item.params);
+  if(!text)return '';
+  return '<div class="lib-section lib-recipe-section"><div class="lib-section-head"><span>生成参数</span><button type="button" class="btn sm" data-copy="params">复制</button></div><pre>'+esc(text)+'</pre></div>';
+}
 function libDetailHtml(item){
   return libDetailSection('画师串',item.artist,'artist')+
     libDetailSection('正向提示词',item.prompt,'prompt')+
-    libDetailSection('反向提示词',item.neg,'neg')||
+    libDetailSection('反向提示词',item.neg,'neg')+
+    libRecipeSection(item)||
     '<p class="hint">这条收藏还没有内容，点「编辑」补充。</p>';
 }
 function libDetailScope(item){
   const kind=collectionKind(item||{});
-  if(kind==='bundle')return '套用完整方案：按上方勾选的字段合并到当前参数，不会覆盖已有提示词；也可以点「替换」直接覆盖。';
+  if(kind==='bundle')return '套用完整方案：按上方勾选的字段合并到当前提示词，勾选「参数」时同时还原模型/尺寸/步数/种子与角色栏（不含参考图）；「替换」会直接覆盖。';
   if(kind==='prompt')return '插入正向词：会插到正向词光标处，重复标签自动跳过；「替换」会覆盖当前正向词。';
   if(kind==='negative')return '追加反向词：与当前反向词去重合并；「替换」会覆盖当前反向词。';
   return '添加画师：追加到画师串（常驻）；「替换」会覆盖画师串输入框。';
@@ -1733,7 +2004,7 @@ function showLibDetail(item){
     body.querySelectorAll('[data-copy]').forEach(btn=>{
       btn.onclick=()=>{
         const which=btn.getAttribute('data-copy');
-        const val=which==='artist'?item.artist:which==='prompt'?item.prompt:item.neg;
+        const val=which==='artist'?item.artist:which==='prompt'?item.prompt:which==='params'?libRecipeSummary(item.params):item.neg;
         libCopyText(val,'');
         const old=btn.textContent;btn.textContent='已复制';
         setTimeout(()=>{btn.textContent=old;},1200);
@@ -1753,6 +2024,206 @@ function libCurrentDetailItem(){
   return libData.find(x=>x.id===libUiDetailId)||null;
 }
 
+/* ---------- 作者 / 标签整理 ---------- */
+function libAuthorCount(id){return id?libData.filter(x=>x.authorId===id).length:0}
+function libTagStats(){
+  const map=new Map();
+  libData.forEach(item=>(Array.isArray(item.tags)?item.tags:[]).forEach(t=>{
+    const k=libTagKey(t);if(!k)return;
+    let row=map.get(k);
+    if(!row){row={key:k,name:t,count:0};map.set(k,row);}
+    row.count++;
+  }));
+  return Array.from(map.values()).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
+}
+function libMgAvatarHtml(a){
+  const src=safeImageSrc(a&&a.avatar);
+  if(src)return '<span class="lib-mg-avatar"><img src="'+attr(src)+'" alt=""></span>';
+  return '<span class="lib-mg-avatar">'+esc((((a&&a.name)||'?').trim().slice(0,1))||'?')+'</span>';
+}
+function openLibManage(){
+  const modal=document.getElementById('libManage');if(!modal)return;
+  libUiLastFocus=document.activeElement;
+  libMgEditing=null;libMgAvatar=null;libMgQuery='';
+  const search=document.getElementById('libMgSearch');if(search)search.value='';
+  modal.hidden=false;renderLibManage();
+  if(search&&search.focus)search.focus();
+}
+function closeLibManage(){
+  const modal=document.getElementById('libManage');if(modal)modal.hidden=true;
+  libMgEditing=null;libMgAvatar=null;
+  try{if(libUiLastFocus&&libUiLastFocus.focus)libUiLastFocus.focus();}catch(e){}
+}
+function libMgSetTab(tab){
+  libMgTab=tab==='tags'?'tags':'authors';
+  libMgEditing=null;libMgAvatar=null;
+  renderLibManage();
+}
+function libMgAuthorEditorHtml(id){
+  const a=id?libAuthorById(id):null;
+  if(id&&!a)return '';
+  const isNew=!a;
+  const avatarSrc=libMgAvatar!==null?libMgAvatar:(a?a.avatar:'');
+  const count=id?libAuthorCount(id):0;
+  const targets=authors.filter(x=>!a||x.id!==a.id).sort((x,y)=>x.name.localeCompare(y.name,'zh-CN'));
+  const av=libMgAvatarHtml({name:(a&&a.name)||'新作者',avatar:avatarSrc});
+  return '<h4>'+(isNew?'新建作者':'编辑作者')+'</h4>'+
+    '<div class="lib-mg-avatar-edit">'+av+'<div class="btns"><button type="button" class="btn sm" data-mg-avatar>换头像</button>'+
+    (avatarSrc?'<button type="button" class="btn sm" data-mg-avatar-remove>移除</button>':'')+
+    '<input type="file" id="libMgAvatarInput" accept="image/*" hidden></div></div>'+
+    '<label for="libMgName">名称</label><input id="libMgName" maxlength="40" value="'+attr((a&&a.name)||'')+'" placeholder="作者名">'+
+    '<label for="libMgNote">备注</label><textarea id="libMgNote" rows="2" maxlength="200" placeholder="例如：赛博 / 银发 / 常合作">'+esc((a&&a.note)||'')+'</textarea>'+
+    (isNew?'':'<p class="lib-mg-tip">'+count+' 条收藏使用此作者。</p>')+
+    '<div class="lib-mg-actions"><button type="button" class="btn main" data-mg-save>保存</button>'+
+    (isNew?'':'<button type="button" class="btn danger" data-mg-del>删除作者</button>')+'</div>'+
+    (isNew?'':'<div class="lib-mg-sep"></div><label for="libMgMerge">合并到其他作者</label><select id="libMgMerge"><option value="">选择目标作者</option>'+
+      targets.map(x=>'<option value="'+attr(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select>'+
+      '<div class="lib-mg-actions"><button type="button" class="btn" data-mg-merge>合并</button></div>'+
+      '<p class="lib-mg-tip">合并后原作者的收藏会转给目标作者，原作者删除。</p>');
+}
+function libMgTagEditorHtml(stat){
+  return '<h4>编辑标签</h4>'+
+    '<label for="libMgTagName">标签名称</label><input id="libMgTagName" maxlength="40" value="'+attr(stat.name)+'" placeholder="标签名">'+
+    '<p class="lib-mg-tip">'+stat.count+' 条收藏使用此标签。改成已有标签会自动合并。</p>'+
+    '<div class="lib-mg-actions"><button type="button" class="btn main" data-mg-save>保存</button><button type="button" class="btn danger" data-mg-del>删除标签</button></div>';
+}
+function renderLibManage(){
+  const modal=document.getElementById('libManage');if(!modal||modal.hidden)return;
+  const stats=libTagStats();
+  const ac=document.getElementById('libMgAuthorCount');if(ac)ac.textContent=authors.length;
+  const tc=document.getElementById('libMgTagCount');if(tc)tc.textContent=stats.length;
+  document.querySelectorAll('#libManage [data-mg-tab]').forEach(b=>{
+    const on=b.getAttribute('data-mg-tab')===libMgTab;
+    b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');
+  });
+  const nb=document.getElementById('libMgNewAuthor');if(nb)nb.hidden=libMgTab!=='authors';
+  const q=libMgQuery.trim().toLowerCase();
+  const list=document.getElementById('libMgList');if(!list)return;
+  let html='';
+  if(libMgTab==='authors'){
+    const rows=authors.filter(a=>!q||a.name.toLowerCase().includes(q)||String(a.note||'').toLowerCase().includes(q))
+      .sort((a,b)=>libAuthorCount(b.id)-libAuthorCount(a.id)||a.name.localeCompare(b.name,'zh-CN'));
+    if(!rows.length)html='<div class="lib-mg-empty">还没有作者<div class="lib-mg-tip">在收藏编辑框里填写作者，或点上方「＋ 新建作者」。</div></div>';
+    else html=rows.map(a=>{
+      const on=libMgEditing&&libMgEditing.type==='author'&&libMgEditing.id===a.id;
+      return '<button type="button" class="lib-mg-row'+(on?' on':'')+'" data-mg-author="'+attr(a.id)+'">'+libMgAvatarHtml(a)+
+        '<span class="lib-mg-main"><b>'+esc(a.name)+'</b><small>'+esc(a.note||'无备注')+' · '+libAuthorCount(a.id)+' 条收藏</small></span>'+
+        '<span class="lib-mg-arrow">编辑 ›</span></button>';
+    }).join('');
+  }else{
+    const rows=stats.filter(t=>!q||t.name.toLowerCase().includes(q));
+    if(!rows.length)html='<div class="lib-mg-empty">还没有标签<div class="lib-mg-tip">在收藏编辑框里填写标签，多个标签用逗号分隔。</div></div>';
+    else html=rows.map(t=>{
+      const on=libMgEditing&&libMgEditing.type==='tag'&&libMgEditing.key===t.key;
+      return '<button type="button" class="lib-mg-row'+(on?' on':'')+'" data-mg-tag="'+attr(t.name)+'"><span class="lib-mg-avatar">#</span>'+
+        '<span class="lib-mg-main"><b>#'+esc(t.name)+'</b><small>'+t.count+' 条收藏</small></span><span class="lib-mg-arrow">编辑 ›</span></button>';
+    }).join('');
+  }
+  list.innerHTML=html;
+  const grid=document.querySelector('#libManage .lib-manage-grid');
+  if(grid)grid.classList.toggle('editing',!!libMgEditing);
+  const ed=document.getElementById('libMgEditor');if(!ed)return;
+  if(!libMgEditing){ed.hidden=true;ed.innerHTML='';return;}
+  if(libMgEditing.type==='author'){
+    ed.hidden=false;ed.innerHTML=libMgAuthorEditorHtml(libMgEditing.id);
+  }else{
+    const stat=stats.find(t=>t.key===libMgEditing.key);
+    if(!stat){libMgEditing=null;ed.hidden=true;ed.innerHTML='';return;}
+    ed.hidden=false;ed.innerHTML=libMgTagEditorHtml(stat);
+  }
+}
+function libSaveMgAuthor(){
+  if(!libMgEditing||libMgEditing.type!=='author')return;
+  const id=libMgEditing.id;
+  const a=id?libAuthorById(id):null;
+  if(id&&!a){libToast('作者不存在');return;}
+  const name=String((document.getElementById('libMgName')||{}).value||'').replace(/\s+/g,' ').trim();
+  if(!name){libToast('作者名不能为空');return;}
+  const note=String((document.getElementById('libMgNote')||{}).value||'').trim();
+  const avatar=libMgAvatar!==null?libMgAvatar:(a?a.avatar:'');
+  const dup=authors.find(x=>x.name.toLowerCase()===name.toLowerCase()&&(!a||x.id!==a.id));
+  if(dup){
+    if(!a){libMgEditing={type:'author',id:dup.id};libMgAvatar=null;renderLibManage();libToast('已存在同名作者，已打开该作者');return;}
+    if(confirm('已有作者「'+dup.name+'」，要把当前作者合并过去吗？'))libMergeMgAuthor(a.id,dup.id);
+    return;
+  }
+  if(a){
+    const idx=authors.findIndex(x=>x.id===a.id);
+    const prev=authors[idx];
+    authors=authors.slice();authors[idx]=Object.assign({},prev,{name,note,avatar});
+    if(!libSaveAuthors()){authors=authors.slice();authors[idx]=prev;return;}
+  }else{
+    const rec={id:makeId(),name,note,avatar,links:[],time:Date.now()};
+    authors=authors.concat(rec);
+    if(!libSaveAuthors()){authors=authors.filter(x=>x.id!==rec.id);return;}
+  }
+  libMgAvatar=null;libMgEditing=null;
+  renderLib();renderLibManage();libToast(a?'作者已更新':'已新建作者');
+}
+function libMergeMgAuthor(sourceId,targetId){
+  if(!sourceId||!targetId||sourceId===targetId)return;
+  const source=libAuthorById(sourceId),target=libAuthorById(targetId);
+  if(!source||!target)return;
+  if(!confirm('把作者「'+source.name+'」合并到「'+target.name+'」？\n原作者会被删除，收藏会转给目标作者。'))return;
+  const next=libData.map(x=>x.authorId===sourceId?Object.assign({},x,{authorId:targetId}):x);
+  const prevAuthors=authors.slice();
+  authors=authors.filter(x=>x.id!==sourceId);
+  if(!libSaveAuthors()){authors=prevAuthors;return;}
+  try{commitLib(next);}catch(e){authors=prevAuthors;libSaveAuthors();libToast('合并失败：'+e.message);return;}
+  if(libAuthorFilter===sourceId)libAuthorFilter=targetId;
+  libMgEditing=null;libMgAvatar=null;
+  renderLib();renderLibManage();libToast('已合并到「'+target.name+'」');
+}
+function libDeleteMgAuthor(){
+  if(!libMgEditing||libMgEditing.type!=='author')return;
+  const a=libAuthorById(libMgEditing.id);if(!a)return;
+  const count=libAuthorCount(a.id);
+  if(!confirm('删除作者「'+a.name+'」？'+(count?'\n'+count+' 条收藏会变为未归类，收藏本身不会删除。':'') ) )return;
+  const next=libData.map(x=>x.authorId===a.id?Object.assign({},x,{authorId:''}):x);
+  const prevAuthors=authors.slice();
+  authors=authors.filter(x=>x.id!==a.id);
+  if(!libSaveAuthors()){authors=prevAuthors;return;}
+  try{commitLib(next);}catch(e){authors=prevAuthors;libSaveAuthors();libToast('删除失败：'+e.message);return;}
+  if(libAuthorFilter===a.id)libAuthorFilter='';
+  libMgEditing=null;libMgAvatar=null;
+  renderLib();renderLibManage();libToast('作者已删除');
+}
+function libSaveMgTag(){
+  if(!libMgEditing||libMgEditing.type!=='tag')return;
+  const key=libMgEditing.key;
+  const name=String((document.getElementById('libMgTagName')||{}).value||'').replace(/\s+/g,' ').trim();
+  if(!name){libToast('标签名不能为空');return;}
+  const next=libData.map(item=>{
+    const tags=Array.isArray(item.tags)?item.tags:[];
+    if(!tags.some(t=>libTagKey(t)===key))return item;
+    const out=[];
+    tags.forEach(t=>{
+      const nt=libTagKey(t)===key?name:t;
+      if(!out.some(x=>libTagKey(x)===libTagKey(nt)))out.push(nt);
+    });
+    return Object.assign({},item,{tags:out});
+  });
+  try{commitLib(next);}catch(e){libToast('标签保存失败：'+e.message);return;}
+  if(libTagFilter&&libTagKey(libTagFilter)===key)libTagFilter=name;
+  libMgEditing=null;
+  renderLib();renderLibManage();libToast('标签已更新');
+}
+function libDeleteMgTag(){
+  if(!libMgEditing||libMgEditing.type!=='tag')return;
+  const key=libMgEditing.key;
+  const stat=libTagStats().find(t=>t.key===key);if(!stat)return;
+  if(!confirm('删除标签「'+stat.name+'」？\n它会从 '+stat.count+' 条收藏中移除，收藏本身不会删除。'))return;
+  const next=libData.map(item=>{
+    const tags=Array.isArray(item.tags)?item.tags:[];
+    if(!tags.some(t=>libTagKey(t)===key))return item;
+    return Object.assign({},item,{tags:tags.filter(t=>libTagKey(t)!==key)});
+  });
+  try{commitLib(next);}catch(e){libToast('标签删除失败：'+e.message);return;}
+  if(libTagFilter&&libTagKey(libTagFilter)===key)libTagFilter='';
+  libMgEditing=null;
+  renderLib();renderLibManage();libToast('标签已删除');
+}
+
 /* ---------- 收藏卡片与列表 ---------- */
 function libCoverHtml(item){
   const src=safeImageSrc(item.img);
@@ -1761,11 +2232,14 @@ function libCoverHtml(item){
 }
 function libCard(item){
   const el=document.createElement('article');
-  el.className='lib-card lib-k-'+collectionKind(item);
+  const selected=libSelected.has(item.id);
+  el.className='lib-card lib-k-'+collectionKind(item)+(libBatchMode?' selecting':'')+(selected?' selected':'');
   el.tabIndex=0;
   el.setAttribute('role','group');
   el.setAttribute('aria-label',(item.name||'收藏')+'，'+libApplyLabel(item));
+  el.dataset.id=item.id;
   el.innerHTML=
+    (libBatchMode?'<input type="checkbox" class="lib-select" aria-label="选择这条收藏" '+(selected?'checked':'')+'>':'')+
     '<div class="lib-cover">'+libCoverHtml(item)+'</div>'+
     '<div class="lib-main">'+
       '<div class="lib-title-row"><span class="lib-title" title="'+attr(item.name||'')+'">'+esc(item.name||'未命名收藏')+'</span>'+
@@ -1779,6 +2253,13 @@ function libCard(item){
       '</div>'+
     '</div>';
   el.addEventListener('click',e=>{
+    const authorEl=e.target&&e.target.closest?e.target.closest('[data-lib-author]'):null;
+    if(authorEl){e.stopPropagation();libAuthorFilter=authorEl.getAttribute('data-lib-author')||'';libPage=1;renderLib();return;}
+    const tagEl=e.target&&e.target.closest?e.target.closest('[data-lib-tag]'):null;
+    if(tagEl){e.stopPropagation();libTagFilter=tagEl.getAttribute('data-lib-tag')||'';libPage=1;renderLib();return;}
+    const selectEl=e.target&&e.target.closest?e.target.closest('.lib-select'):null;
+    if(selectEl){e.stopPropagation();return;}
+    if(libBatchMode){e.stopPropagation();libToggleSelect(item.id);return;}
     const btn=e.target&&e.target.closest?e.target.closest('button[data-act]'):null;
     if(!btn){showLibDetail(item);return;}
     e.stopPropagation();
@@ -1788,8 +2269,10 @@ function libCard(item){
     if(act==='del'){deleteLibItem(item.id);return;}
     if(act==='apply')applyLibEntry(item,'smart');
   });
+  const box=el.querySelector('.lib-select');
+  if(box)box.addEventListener('change',()=>libToggleSelect(item.id,box.checked));
   el.addEventListener('keydown',e=>{
-    if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showLibDetail(item);}
+    if(e.target===el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();libBatchMode?libToggleSelect(item.id):showLibDetail(item);}
   });
   return el;
 }
@@ -1821,11 +2304,30 @@ function renderLib(){
     catSel.value=libCategoryFilter;
   }
 
+  const authorSel=document.getElementById('libAuthorFilter');
+  if(authorSel){
+    const list=authors.slice().sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+    if(libAuthorFilter&&!list.some(a=>a.id===libAuthorFilter))libAuthorFilter='';
+    authorSel.innerHTML='<option value="">全部作者</option>'+list.map(a=>'<option value="'+attr(a.id)+'">'+esc(a.name)+'</option>').join('');
+    authorSel.value=libAuthorFilter;
+  }
+  const tagSel=document.getElementById('libTagFilter');
+  if(tagSel){
+    const counts={};
+    libData.forEach(x=>(Array.isArray(x.tags)?x.tags:[]).forEach(t=>{const k=libTagKey(t);if(k)counts[k]=(counts[k]||0)+1;}));
+    const tags=Object.keys(counts).sort((a,b)=>a.localeCompare(b,'zh-CN'));
+    if(libTagFilter&&!tags.some(t=>libTagKey(t)===libTagKey(libTagFilter)))libTagFilter='';
+    tagSel.innerHTML='<option value="">全部标签</option>'+tags.map(t=>'<option value="'+attr(t)+'">#'+esc(t)+'（'+counts[t]+'）</option>').join('');
+    tagSel.value=libTagFilter;
+  }
+
   const starOnly=!!(document.getElementById('libStarOnly')&&document.getElementById('libStarOnly').checked);
   const q=String(libSearchQuery||'').trim().toLowerCase();
   let items=libData.slice();
   if(libKindFilter!=='all')items=items.filter(x=>collectionKind(x)===libKindFilter);
   if(libCategoryFilter)items=items.filter(x=>collectionCategory(x)===libCategoryFilter);
+  if(libAuthorFilter)items=items.filter(x=>x.authorId===libAuthorFilter);
+  if(libTagFilter){const want=libTagKey(libTagFilter);items=items.filter(x=>(Array.isArray(x.tags)?x.tags:[]).some(t=>libTagKey(t)===want));}
   if(starOnly)items=items.filter(x=>x.starred===true);
   if(q)items=items.filter(x=>libItemText(x).includes(q));
   const sortEl=document.getElementById('libSort');
@@ -1852,6 +2354,68 @@ function renderLib(){
   if(next)next.disabled=libPage>=pages;
   const clear=document.getElementById('libSearchClear');
   if(clear)clear.classList.toggle('show',!!libSearchQuery);
+
+  const validIds=new Set(libData.map(x=>x.id));
+  libSelected.forEach(id=>{if(!validIds.has(id))libSelected.delete(id);});
+  libSyncBatchUI();
+}
+function libSyncBatchUI(){
+  const count=document.getElementById('libBatchCount');
+  if(count)count.textContent='已选 '+libSelected.size+' 条';
+  const bar=document.getElementById('libBatchBar');
+  if(bar)bar.hidden=!libBatchMode;
+  const btn=document.getElementById('libBatchBtn');
+  if(btn){btn.classList.toggle('on',libBatchMode);btn.setAttribute('aria-pressed',libBatchMode?'true':'false');btn.textContent=libBatchMode?'☑ 退出多选':'☐ 多选';}
+}
+function libToggleSelect(id,force){
+  if(!libBatchMode)return;
+  const want=force==null?!libSelected.has(id):!!force;
+  if(want)libSelected.add(id);else libSelected.delete(id);
+  const card=document.querySelector('#libGallery .lib-card[data-id="'+String(id).replace(/"/g,'\\"')+'"]');
+  if(card){card.classList.toggle('selected',want);const box=card.querySelector('.lib-select');if(box)box.checked=want;}
+  libSyncBatchUI();
+}
+function libSetBatchMode(on){
+  libBatchMode=!!on;
+  if(!libBatchMode)libSelected.clear();
+  renderLib();
+}
+async function libBatchApply(action){
+  const ids=Array.from(libSelected);
+  if(!ids.length){libToast('先勾选要整理的收藏');return;}
+  const items=libData.filter(x=>libSelected.has(x.id));
+  if(action==='done'){libSetBatchMode(false);return;}
+  let next=libData.slice();
+  try{
+    if(action==='delete'){
+      if(!confirm('删除选中的 '+ids.length+' 条收藏？此操作不可撤销。'))return;
+      next=next.filter(x=>!libSelected.has(x.id));
+      commitLib(next);libSelected.clear();renderLib();libToast('已删除 '+ids.length+' 条');
+      return;
+    }
+    if(action==='tag'||action==='untag'){
+      const raw=prompt(action==='tag'?'给选中的 '+ids.length+' 条加标签（逗号分隔）：':'从选中的 '+ids.length+' 条移除标签（逗号分隔）：','');
+      if(raw==null)return;
+      const tags=libNormalizeTags(raw);
+      if(!tags.length){libToast('没有识别到标签');return;}
+      next=next.map(x=>{
+        if(!libSelected.has(x.id))return x;
+        const cur=Array.isArray(x.tags)?x.tags:[];
+        const out=action==='tag'?libNormalizeTags(cur.concat(tags)):cur.filter(t=>!tags.some(d=>libTagKey(d)===libTagKey(t)));
+        return Object.assign({},x,{tags:out});
+      });
+      commitLib(next);renderLib();libToast((action==='tag'?'已加标签：':'已移除标签：')+tags.join('、'));
+      return;
+    }
+    if(action==='author'){
+      const name=prompt('把选中的 '+ids.length+' 条归到哪位作者？留空可清除作者：','');
+      if(name==null)return;
+      const authorId=libEnsureAuthor(name);
+      next=next.map(x=>libSelected.has(x.id)?Object.assign({},x,{authorId}):x);
+      commitLib(next);renderLib();libToast(authorId?('已归到作者「'+libAuthorName(authorId)+'」'):'已清除作者');
+      return;
+    }
+  }catch(e){libToast('批量整理失败：'+e.message);}
 }
 function toggleLibStar(id){
   const item=libData.find(x=>x.id===id);
@@ -1924,6 +2488,8 @@ function syncLibEditorFields(){
   });
   const quickRow=document.getElementById('libQuickRow');
   if(quickRow)quickRow.hidden=!(kind==='bundle'||kind==='prompt');
+  const recipeRow=document.getElementById('libRecipeRow');
+  if(recipeRow)recipeRow.hidden=kind!=='bundle';
   syncLibSplitRow();
 }
 function openLibEditor(opts){
@@ -1943,8 +2509,15 @@ function openLibEditor(opts){
   setv('libArtist',editing?(item.artist||''):(prefill.artist||''));
   setv('libPrompt',editing?(item.prompt||''):(prefill.prompt||''));
   setv('libNeg',editing?(item.neg||''):(prefill.neg||''));
+  setv('libAuthorName',editing?libAuthorName(item.authorId):(prefill.author||''));
+  setv('libTags',editing&&Array.isArray(item.tags)?item.tags.join(', '):(prefill.tags||''));
   setc('libQuick',editing?!!item.quick:(kind==='prompt'||(kind==='bundle'&&!!prefill.prompt)));
+  setc('libSaveRecipe',editing?!!item.params:false);
   setc('libSplitOnSave',false);
+  const authorOptions=document.getElementById('libAuthorOptions');
+  if(authorOptions)authorOptions.innerHTML=libAuthorDatalistHtml();
+  const tagOptions=document.getElementById('libTagsOptions');
+  if(tagOptions)tagOptions.innerHTML=libTagStats().map(t=>'<option value="'+attr(t.name)+'"></option>').join('');
   const title=document.getElementById('libEditorTitle');
   if(title)title.textContent=editing?'✎ 编辑收藏':'♡ 新增收藏';
   const save=document.getElementById('libSaveBtn');
@@ -1965,9 +2538,9 @@ function closeLibEditor(){
   try{if(libUiLastFocus&&libUiLastFocus.focus)libUiLastFocus.focus();}catch(e){}
 }
 function resetLibForm(){
-  ['libName','libCategory','libArtist','libPrompt','libNeg'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['libName','libCategory','libArtist','libPrompt','libNeg','libAuthorName','libTags'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   const kind=document.getElementById('libKind');if(kind)kind.value='bundle';
-  ['libQuick','libSplitOnSave'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=false;});
+  ['libQuick','libSplitOnSave','libSaveRecipe'].forEach(id=>{const el=document.getElementById(id);if(el)el.checked=false;});
   updateLibCover('');
   const title=document.getElementById('libEditorTitle');if(title)title.textContent='♡ 新增收藏';
   const save=document.getElementById('libSaveBtn');if(save)save.textContent='保存收藏';
@@ -1990,16 +2563,20 @@ function libSaveEntry(){
   if(quick&&!data.prompt)return libToast('快捷显示需要填写正向词');
   const name=val('libName')||libAutoName(kind,data);
   const category=val('libCategory');
+  const tags=libNormalizeTags(val('libTags'));
+  const authorId=libEnsureAuthor(val('libAuthorName'));
+  const saveRecipe=!!(document.getElementById('libSaveRecipe')&&document.getElementById('libSaveRecipe').checked)&&kind==='bundle';
+  const params=saveRecipe?libRecipeFromCfg():undefined;
   const cover=libEditorCover||'';
   const editingId=libEditingId;
   const existing=editingId?libData.find(x=>x.id===editingId):null;
   if(editingId&&!existing)return libToast('原收藏已被删除，请取消编辑后重新添加');
-  const entry=Object.assign({},existing||{},{id:existing?existing.id:makeId(),name,category,kind,quick,artist:data.artist,prompt:data.prompt,neg:data.neg,img:cover,time:existing?existing.time:Date.now(),starred:existing?existing.starred===true:false});
+  const entry=Object.assign({},existing||{},{id:existing?existing.id:makeId(),name,category,kind,quick,artist:data.artist,prompt:data.prompt,neg:data.neg,img:cover,tags,authorId,params,time:existing?existing.time:Date.now(),starred:existing?existing.starred===true:false});
   const extras=[];
   const splitEl=document.getElementById('libSplitOnSave');
   if(kind==='artistCombo'&&splitEl&&!splitEl.hidden&&splitEl.checked){
     libArtistTags(data.artist).forEach(tag=>{
-      extras.push({id:makeId(),name:libArtistName(tag)||'未命名画师',category,kind:'artist',quick:false,artist:tag,prompt:'',neg:'',img:'',time:Date.now(),starred:false});
+      extras.push({id:makeId(),name:libArtistName(tag)||'未命名画师',category,kind:'artist',quick:false,artist:tag,prompt:'',neg:'',img:'',tags,authorId,time:Date.now(),starred:false});
     });
   }
   const existingKeys=new Set(libData.filter(x=>x.kind==='artist').map(x=>libTagKey(x.artist)));
@@ -2082,6 +2659,56 @@ function captureNegToLib(){return captureToLibrary('negative');}
   });
   const cat=byId('libCategoryFilter');
   if(cat)cat.addEventListener('change',()=>{libCategoryFilter=cat.value;libPage=1;renderLib();});
+  const authorFilter=byId('libAuthorFilter');
+  if(authorFilter)authorFilter.addEventListener('change',()=>{libAuthorFilter=authorFilter.value;libPage=1;renderLib();});
+  const tagFilter=byId('libTagFilter');
+  if(tagFilter)tagFilter.addEventListener('change',()=>{libTagFilter=tagFilter.value;libPage=1;renderLib();});
+
+  /* 整理作者 / 标签 */
+  on('libManageBtn','click',openLibManage);
+  on('libManageClose','click',closeLibManage);
+  on('libMgNewAuthor','click',()=>{
+    libMgEditing={type:'author',id:null};libMgAvatar=null;renderLibManage();
+    const input=byId('libMgName');if(input&&input.focus)input.focus();
+  });
+  const mgSearch=byId('libMgSearch');
+  if(mgSearch)mgSearch.addEventListener('input',()=>{libMgQuery=mgSearch.value;renderLibManage();});
+  document.querySelectorAll('#libManage [data-mg-tab]').forEach(btn=>{
+    btn.addEventListener('click',()=>libMgSetTab(btn.getAttribute('data-mg-tab')));
+  });
+  const mgModal=byId('libManage');
+  if(mgModal)mgModal.querySelectorAll('.lib-modal-backdrop').forEach(b=>b.addEventListener('click',closeLibManage));
+  const mgList=byId('libMgList');
+  if(mgList)mgList.addEventListener('click',e=>{
+    const a=e.target.closest?e.target.closest('[data-mg-author]'):null;
+    if(a){libMgEditing={type:'author',id:a.getAttribute('data-mg-author')};libMgAvatar=null;renderLibManage();return;}
+    const t=e.target.closest?e.target.closest('[data-mg-tag]'):null;
+    if(t){libMgEditing={type:'tag',key:libTagKey(t.getAttribute('data-mg-tag'))};libMgAvatar=null;renderLibManage();}
+  });
+  const mgEditor=byId('libMgEditor');
+  if(mgEditor)mgEditor.addEventListener('click',e=>{
+    const act=e.target.closest?e.target.closest('[data-mg-save],[data-mg-del],[data-mg-merge],[data-mg-avatar],[data-mg-avatar-remove]'):null;
+    if(!act)return;
+    if(act.hasAttribute('data-mg-avatar')){const inp=byId('libMgAvatarInput');if(inp)inp.click();return;}
+    if(act.hasAttribute('data-mg-avatar-remove')){libMgAvatar='';renderLibManage();return;}
+    if(act.hasAttribute('data-mg-save')){libMgEditing&&libMgEditing.type==='tag'?libSaveMgTag():libSaveMgAuthor();return;}
+    if(act.hasAttribute('data-mg-del')){libMgEditing&&libMgEditing.type==='tag'?libDeleteMgTag():libDeleteMgAuthor();return;}
+    if(act.hasAttribute('data-mg-merge')){const sel=byId('libMgMerge');if(!sel||!sel.value){libToast('先选择要合并到的作者');return;}libMergeMgAuthor(libMgEditing&&libMgEditing.id,sel.value);}
+  });
+  if(mgEditor)mgEditor.addEventListener('change',e=>{
+    if(e.target.id!=='libMgAvatarInput')return;
+    const file=e.target.files&&e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=async ev=>{
+      try{libMgAvatar=await compressBase64(ev.target.result);}catch(err){libMgAvatar=ev.target.result;}
+      renderLibManage();
+    };
+    reader.readAsDataURL(file);
+  });
+  on('libBatchBtn','click',()=>libSetBatchMode(!libBatchMode));
+  document.querySelectorAll('#libBatchBar [data-batch]').forEach(btn=>{
+    btn.addEventListener('click',()=>libBatchApply(btn.getAttribute('data-batch')));
+  });
   const sort=byId('libSort');
   if(sort)sort.addEventListener('change',()=>renderLib());
   const star=byId('libStarOnly');
@@ -2089,7 +2716,7 @@ function captureNegToLib(){return captureToLibrary('negative');}
   on('libPrev','click',()=>{if(libPage>1){libPage--;renderLib();const g=byId('libGallery');if(g&&g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'nearest'});}});
   on('libNext','click',()=>{libPage++;renderLib();});
 
-  ['libApplyArtist','libApplyPrompt','libApplyNeg','libJumpGen'].forEach(id=>{
+  ['libApplyArtist','libApplyPrompt','libApplyNeg','libApplyParams','libJumpGen'].forEach(id=>{
     const el=byId(id);if(!el)return;
     try{const saved=localStorage.getItem('ovo'+id);if(saved!==null)el.checked=saved==='1';}catch(e){}
     el.addEventListener('change',()=>{try{localStorage.setItem('ovo'+id,el.checked?'1':'0');}catch(e){}});
@@ -2098,6 +2725,10 @@ function captureNegToLib(){return captureToLibrary('negative');}
   /* 编辑器 */
   on('libKind','change',()=>{syncLibEditorFields();});
   on('libArtist','input',()=>{syncLibSplitRow();});
+  const authorInput=byId('libAuthorName');
+  if(authorInput){
+    authorInput.addEventListener('focus',()=>{const dl=byId('libAuthorOptions');if(dl)dl.innerHTML=libAuthorDatalistHtml();});
+  }
   on('libSaveBtn','click',libSaveEntry);
   on('libCancelEdit','click',closeLibEditor);
   on('libEditorClose','click',closeLibEditor);
@@ -2181,8 +2812,10 @@ function captureNegToLib(){return captureToLibrary('negative');}
 
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
+    const manage=byId('libManage');
     const editor=byId('libEditorPane');
     const detail=byId('libDetail');
+    if(manage&&!manage.hidden){closeLibManage();return;}
     if(editor&&!editor.hidden){closeLibEditor();return;}
     if(detail&&!detail.hidden)hideLibDetail();
   });
