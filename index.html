@@ -381,6 +381,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   .lib-kind-tabs .lib-kind{padding:5px 8px}
   .lib-applybar .grow{display:none}
   .lib-applybar label:last-child{flex-basis:100%}
+  #viewLib .art-pager{gap:6px}
+  #viewLib .art-pager .btn.sm{padding:6px 9px}
+  #viewLib .art-pager #libPageInfo{order:5;flex:0 0 100%;text-align:center}
   .lib-detail-actions .main{flex-basis:100%}
   .lib-manage-grid{grid-template-columns:1fr}
   .lib-mg-editor{position:static}
@@ -885,7 +888,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <p class="lib-hint">点卡片上的 <b>套用 / 插入 / 加画师</b> 可一键合并到当前提示词；点卡片查看全部内容、复制或替换。画师类收藏只会追加到画师串，不会覆盖原有画师。</p>
 
       <div class="gallery" id="libGallery"></div>
-      <div class="art-pager"><button class="btn sm" id="libPrev" aria-label="上一页">‹ 上一页</button><span id="libPageInfo" aria-live="polite"></span><button class="btn sm" id="libNext" aria-label="下一页">下一页 ›</button></div>
+      <div class="art-pager"><button class="btn sm" id="libFirst" aria-label="跳到首页">« 首页</button><button class="btn sm" id="libPrev" aria-label="上一页">‹ 上一页</button><span id="libPageInfo" aria-live="polite"></span><button class="btn sm" id="libNext" aria-label="下一页">下一页 ›</button><button class="btn sm" id="libLast" aria-label="跳到尾页">尾页 »</button></div>
       <div class="lib-batchbar" id="libBatchBar" hidden>
         <span class="lib-batch-count" id="libBatchCount">已选 0 条</span>
         <button type="button" class="btn sm" data-batch="tag">＋标签</button>
@@ -3291,8 +3294,12 @@ function renderLib(){
   if(info)info.textContent=items.length?('第 '+libPage+' / '+pages+' 页 · '+items.length+' 条'):'没有匹配的收藏';
   const prev=document.getElementById('libPrev');
   const next=document.getElementById('libNext');
+  const first=document.getElementById('libFirst');
+  const last=document.getElementById('libLast');
   if(prev)prev.disabled=libPage<=1;
   if(next)next.disabled=libPage>=pages;
+  if(first)first.disabled=libPage<=1;
+  if(last)last.disabled=libPage>=pages;
   const clear=document.getElementById('libSearchClear');
   if(clear)clear.classList.toggle('show',!!libSearchQuery);
 
@@ -3878,6 +3885,8 @@ function captureNegToLib(){return captureToLibrary('negative');}
   if(star)star.addEventListener('change',()=>{libPage=1;renderLib();});
   on('libPrev','click',()=>{if(libPage>1){libPage--;renderLib();const g=byId('libGallery');if(g&&g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'nearest'});}});
   on('libNext','click',()=>{libPage++;renderLib();});
+  on('libFirst','click',()=>{if(libPage!==1){libPage=1;renderLib();const g=byId('libGallery');if(g&&g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'nearest'});}});
+  on('libLast','click',()=>{const last=byId('libLast');if(last&&last.disabled)return;libPage=Number.MAX_SAFE_INTEGER;renderLib();const g=byId('libGallery');if(g&&g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'nearest'});});
 
   /* 套用预览 / 收藏数据 / 撤销 */
   on('libPreviewClose','click',hideLibApplyPreview);
