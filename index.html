@@ -47,7 +47,7 @@ input[type=checkbox]{width:auto;accent-color:var(--rose)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .flex{display:flex;gap:8px;align-items:center}
-.btn{font:inherit;cursor:pointer;border:1px solid var(--pink2);background:linear-gradient(#fff,#fbe6ec);color:var(--rose);border-radius:20px;padding:7px 14px;font-weight:700;white-space:nowrap}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--pink2);background:linear-gradient(#fff,#fbe6ec);color:var(--rose);border-radius:6px;padding:7px 14px;font-weight:700;white-space:nowrap}
 .btn:hover{background:linear-gradient(#fff,#f6d3dd)}
 .btn.main{width:100%;padding:12px;font-size:16px;background:linear-gradient(#f6c6d3,#e8a0b4);color:#fff;text-shadow:0 1px 0 var(--rose);border-color:var(--rose)}
 .btn.main:disabled{opacity:.6;cursor:wait}
@@ -55,9 +55,10 @@ input[type=checkbox]{width:auto;accent-color:var(--rose)}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin:6px 0}
 .val{float:right;color:var(--rose);font-weight:700}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
-.tab{padding:5px 12px;border:1px solid var(--line);border-radius:14px 14px 4px 4px;cursor:pointer;font-size:12px;background:#fff}
+.tab{padding:5px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:12px;background:#fff}
 .tab.on{background:var(--pink);color:#fff;border-color:var(--pink2)}
 .pane{display:none}.pane.on{display:block}
+.char-prompt-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.char-prompt-shortcuts[hidden]{display:none}.char-prompt-shortcuts .btn{flex:0 0 auto;width:auto;white-space:nowrap}
 .hint{font-size:11px;color:var(--ink2);margin-top:4px}
 .drop{border:1.5px dashed var(--pink2);border-radius:8px;padding:12px;text-align:center;cursor:pointer;background:#fff8fa;color:var(--ink2);font-size:12px}
 .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -98,7 +99,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .gallery .g .cb{position:absolute;top:4px;left:4px;width:18px;height:18px;accent-color:var(--rose);display:none;z-index:2}
 .gallery.manage .g .cb{display:block}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{border:1px solid var(--pink2);background:#fff;color:var(--rose);border-radius:16px;padding:4px 10px;font-size:12px;cursor:pointer;font-weight:700}
+.chip{border:1px solid var(--pink2);background:#fff;color:var(--rose);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;font-weight:700}
 .chip:hover{background:var(--pink);color:#fff}
 .chip .del{color:var(--ink2);margin-left:6px;font-weight:400}
 /* 灵感库卡片样式 */
@@ -123,7 +124,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 }
 .lib-card .edit-btn{position:absolute;top:4px;right:30px;width:22px;height:22px;background:rgba(232,169,187,.8);color:#fff;border:0;border-radius:50%;font-size:14px;line-height:22px;text-align:center;z-index:2;cursor:pointer}
 /* 悬浮球 */
-.fab-btn { display: none; position: fixed; right: 20px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(#f6c6d3,#e8a0b4); color: #fff; font-size: 24px; font-weight: bold; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(201,121,143,.4); z-index: 999; cursor: pointer; align-items: center; justify-content: center; touch-action: manipulation; }
+.fab-btn { display: none; position: fixed; right: 20px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 10px; background: linear-gradient(#f6c6d3,#e8a0b4); color: #fff; font-size: 24px; font-weight: bold; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(201,121,143,.4); z-index: 999; cursor: pointer; align-items: center; justify-content: center; touch-action: manipulation; }
 .fab-btn:active { transform: scale(0.92); }
 
 /* 弹窗左右切换箭头 */
@@ -192,6 +193,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 #libApplyOptions .chk{flex:0 0 auto;font-size:12px;gap:4px;white-space:nowrap}
 #libApplyOptions input{width:15px;height:15px;min-width:15px;margin:0;padding:0;flex:0 0 auto}
 #libApplyOptions > span{flex:0 0 auto}
+.lib-kind-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}.lib-kind-tabs .btn{flex:0 0 auto}.lib-kind-tabs .btn.on{background:var(--pink2);color:var(--rose);font-weight:700}
+.char-note{font-size:12px}
 .lib-category-badge{font-size:11px;font-weight:400;color:var(--rose);display:inline-block;margin-left:6px}
 </style>
 </head>
@@ -346,21 +349,16 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <div style="margin-top:14px"><button class="btn main" id="gen">♡ 生成图像 ♡</button></div>
+        <div id="charPromptShortcuts" class="char-prompt-shortcuts" hidden></div>
     </div>
   </div>
 
 <div class="win">
 <details id="artPanel" open>
- <summary class="bar" style="cursor:pointer">♡ prompt.library · <span id="artCount">0 条</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></summary>
+ <summary class="bar" style="cursor:pointer">♡ prompt.shortcuts · <span id="artCount">0 items</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></summary>
  <div class="body">
-  <div class="art-toolbar"><input id="artSearch" type="search" aria-label="搜索提示词库" placeholder="搜索名称或标签串…"><button class="btn sm" id="artNew">＋ 新增</button></div>
-  <div class="art-toolbar"><select id="artFilter" aria-label="分类筛选"><option value="">全部分类</option></select><button class="btn sm" id="artManage" aria-pressed="false">管理</button></div>
-  <div id="artEditor" hidden>
-   <label for="artName">名称</label><input id="artName" placeholder="如：汉服 / 逆光">
-   <label for="artTags">标签串</label><textarea id="artTags" rows="4" placeholder="hanfu, intricate embroidery, ..."></textarea>
-   <label for="artCategoryInput">分类（可自定义）</label><input id="artCategoryInput" list="artCategories" placeholder="未分类"><datalist id="artCategories"></datalist>
-   <div class="art-toolbar"><button class="btn sm" id="artAdd">保存</button><button class="btn sm" id="artCancel">取消</button></div>
-  </div>
+  <div class="art-toolbar"><input id="artSearch" type="search" aria-label="搜索快捷提示词" placeholder="搜索名称或正向词…"><button type="button" class="btn sm" id="artManage">管理收藏</button></div>
+  <div class="art-toolbar"><select id="artFilter" aria-label="快捷提示词分类"><option value="">全部分类</option></select><button type="button" class="btn sm" id="artRetry" hidden>重试迁移</button></div>
   <p class="hint" id="artHint"></p><div id="artChips" class="art-grid"></div>
   <div class="art-pager"><button class="btn sm" id="artPrev" aria-label="上一页">‹ 上一页</button><span id="artPageInfo" aria-live="polite"></span><button class="btn sm" id="artNext" aria-label="下一页">下一页 ›</button></div>
  </div>
@@ -462,11 +460,13 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
       <label>名称 (备注)</label>
       <input id="libName" placeholder="比如：赛博朋克风 / 某张神图的参数">
-      <label for="libCategory">分类（可自定义）</label><input id="libCategory" list="libCategoryOptions" placeholder="未分类"><datalist id="libCategoryOptions"></datalist>
+      <label for="libKind">素材类型</label><select id="libKind"><option value="bundle">完整方案</option><option value="prompt">提示词</option><option value="artistCombo">画师串</option><option value="artist">单个画师</option><option value="negative">常用负面词</option></select>
+      <label for="libCategory">风格分类（可自定义）</label><input id="libCategory" list="libCategoryOptions" placeholder="未分类"><datalist id="libCategoryOptions"></datalist>
       <label>画师串</label>
       <textarea id="libArtist" rows="2" placeholder="artist:xxx, ..."></textarea>
       <label>正向提示词</label>
       <textarea id="libPrompt" rows="3" placeholder="1girl, ..."></textarea>
+      <label class="chk"><input type="checkbox" id="libQuick">显示在快捷提示词（提示词 / 完整方案，仅插入正向词）</label>
       <label>反向提示词</label>
       <textarea id="libNeg" rows="2" placeholder="lowres, ..."></textarea>
 <div class="flex" style="margin-top:15px">
@@ -481,7 +481,10 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div class="win">
   <div class="bar">♡ my.collections<span class="dots"><i></i><i></i><i></i></span></div>
   <div class="body">
-    <div class="art-toolbar"><input id="libSearch" type="search" aria-label="搜索收藏" placeholder="搜索名称、画师或提示词…"><button class="btn sm" id="libNew">＋ 新增收藏</button></div>
+    <div class="lib-kind-tabs" role="tablist" aria-label="素材类型">
+<button type="button" class="btn sm on" data-lib-kind="all">全部</button><button type="button" class="btn sm" data-lib-kind="bundle">完整方案</button><button type="button" class="btn sm" data-lib-kind="prompt">提示词</button><button type="button" class="btn sm" data-lib-kind="artistCombo">画师串</button><button type="button" class="btn sm" data-lib-kind="artist">画师</button><button type="button" class="btn sm" data-lib-kind="negative">负面词</button>
+</div>
+<div class="art-toolbar"><input id="libSearch" type="search" aria-label="搜索收藏" placeholder="搜索名称、画师或提示词…"><button class="btn sm" id="libNew">＋ 新增收藏</button></div>
 <div class="art-toolbar"><label class="chk"><input id="libStarOnly" type="checkbox">只看星标</label><select id="libCategoryFilter" aria-label="收藏分类"><option value="">全部分类</option></select><select id="libSort" aria-label="收藏排序"><option value="original">原有顺序</option><option value="new">最近添加</option><option value="name">名称排序</option></select><span id="libTotal" class="hint"></span></div>
 <div class="hint">点击收藏查看完整内容，确认后套用；☆ 可标记常用收藏。</div>
     
@@ -503,7 +506,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="libDetail" hidden role="dialog" aria-modal="true" aria-labelledby="libDetailTitle">
  <div class="lib-detail-box"><div class="art-toolbar"><strong id="libDetailTitle"></strong><button class="btn sm" id="libDetailClose">关闭</button></div>
  <img id="libDetailImage" alt="收藏封面"><div id="libDetailText"></div>
- <p class="hint" id="libDetailScope"></p><div class="art-toolbar"><button class="btn main" id="libDetailApply">套用所选字段</button><button class="btn" id="libDetailEdit">编辑收藏</button></div></div>
+ <p class="hint" id="libDetailScope"></p><div class="art-toolbar"><button class="btn main" id="libDetailApply">套用所选字段</button><button class="btn" id="libDetailReplaceNeg" hidden>替换为这组负面词</button><button class="btn" id="libDetailInsert" hidden>插入正向词</button><button class="btn" id="libDetailEdit">编辑收藏</button></div></div>
 </div>
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
@@ -543,11 +546,11 @@ function loadLibrary(){
  migrateLibIds(raw);
 }
 function migrateLibIds(sourceRaw){
- const damaged=!Array.isArray(libData)||(Array.isArray(libData)&&libData.some(item=>!item||typeof item!=='object'||Array.isArray(item)||['name','artist','prompt','neg','img'].some(k=>item[k]!=null&&typeof item[k]!=='string')));
+ const damaged=!Array.isArray(libData)||(Array.isArray(libData)&&libData.some(item=>!item||typeof item!=='object'||Array.isArray(item)||['name','artist','prompt','neg','img','category','kind'].some(k=>item[k]!=null&&typeof item[k]!=='string')));
  if(damaged){
   if(libRecoveryRaw===null)libRecoveryRaw=sourceRaw??localStorage.getItem('ovoLib')??JSON.stringify(libData);
   if(!Array.isArray(libData))libData=[];
-  else libData=libData.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&!['name','artist','prompt','neg','img'].some(k=>item[k]!=null&&typeof item[k]!=='string'));
+  else libData=libData.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)&&!['name','artist','prompt','neg','img','category','kind'].some(k=>item[k]!=null&&typeof item[k]!=='string'));
   libMigrationPending=true;
  }
  const seen=new Set();libData=libData.map(item=>{let id=item.id;if(typeof id!=='string'||!id||seen.has(id)){id=makeId();libMigrationPending=true;}seen.add(id);return {...item,id};});
@@ -731,6 +734,7 @@ $('sizePreset').onchange=()=>{const v=$('sizePreset').value;if(v!=='custom'){con
 
 /* ---------- characters ---------- */
 let chars=[];
+function renderCharPromptShortcuts(){const box=$('charPromptShortcuts');if(!box)return;box.replaceChildren();const active=chars.map((c,i)=>({c,i}));box.hidden=!active.length;active.forEach(({c,i})=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='角色 '+(i+1);b.title='插入该角色的正向外貌提示词';b.onclick=()=>{const p=$('prompt'),text=String(c.p||'').trim();if(!text){toast('请先填写角色 '+(i+1)+' 的正向提示词');return;}const start=p.selectionStart??p.value.length,end=p.selectionEnd??p.value.length,before=p.value.slice(0,start),after=p.value.slice(end),prefix=before.trim()&&!/[,，\s]$/.test(before)?', ':'',suffix=after.trim()&&!/^[,，\s]/.test(after)?', ':'';p.value=before+prefix+text+suffix+after;const pos=before.length+prefix.length+text.length;p.focus();p.setSelectionRange(pos,pos);p.dispatchEvent(new Event('input'));toast('已插入角色 '+(i+1)+' 的提示词');};box.appendChild(b);});}
 function renderChars(){
   const box=$('chars');box.innerHTML='';
   chars.forEach((c,i)=>{
@@ -744,12 +748,15 @@ function renderChars(){
     <div class="char-body">
       <label>正向</label><textarea>${esc(c.p||'')}</textarea>
       <label>反向</label><textarea>${esc(c.n||'')}</textarea>
+      <label>备注（仅自己查看）</label><input class="char-note" value="${attr(c.note||'')}" placeholder="例如：银发女主 / 双人图左侧角色">
       <div class="row"><div><label>X 位置 (0~1)</label><input type="number" step="0.1" min="0" max="1" value="${coord(c.x)}"></div><div><label>Y 位置 (0~1)</label><input type="number" step="0.1" min="0" max="1" value="${coord(c.y)}"></div></div>
     </div>`;
     
     const head = d.querySelector('.char-head');
     const en = d.querySelector('.en');
-    const [ta1,ta2]=d.querySelectorAll('textarea');
+    const [ta1,ta2]=d.querySelectorAll('textarea');const noteInput=d.querySelector('.char-note');
+    noteInput.oninput=()=>{c.note=noteInput.value;saveCfg();};
+
     const [x,y]=d.querySelectorAll('input[type=number]');
     const delBtn = d.querySelector('.del');
 
@@ -782,8 +789,9 @@ function renderChars(){
     
     box.appendChild(d);
   });
+  renderCharPromptShortcuts();
 }
-$('addChar').onclick=()=>{if(chars.length>=6)return toast('最多6个角色');chars.push({p:'',n:'',x:.5,y:.5,enabled:true});renderChars();saveCfg()};
+$('addChar').onclick=()=>{if(chars.length>=6)return toast('最多6个角色');chars.push({p:'',n:'',note:'',x:.5,y:.5,enabled:true});renderChars();saveCfg()};
   
 /* ---------- images ---------- */
 let i2i=null,mask=null,vibes=[],crefs=[];
@@ -1199,68 +1207,42 @@ if (artistStr) {
    saveCfg();toast('✅ 已套用可读取的参数；请核对模型及参考图');
 };
   
-/* ---------- prompt library ---------- */
+/* ---------- unified quick prompts ---------- */
 let artists=[];
-try{const stored=JSON.parse(localStorage.ovoArtists||'[]');if(Array.isArray(stored))artists=stored;}catch(e){}
-let artPage=1,artManaging=false,artEditing=null;
-const artPageSize=12;
-function artCategory(a){return typeof a.category==='string'&&a.category.trim()?a.category.trim():'未分类';}
-function saveArtists(next=artists){
- try{localStorage.setItem('ovoArtists',JSON.stringify(next));artists=next;return true;}
- catch(e){toast('提示词库保存失败：'+e.message,6000);return false;}
+try{const old=JSON.parse(localStorage.ovoArtists||'[]');if(Array.isArray(old))artists=old;}catch(e){toast('旧提示词库读取失败，请先导出备份',6000);}
+let artPage=1;
+function insertQuickPrompt(text){
+ const p=$('prompt');if(!String(text||'').trim())return false;
+ const start=p.selectionStart??p.value.length,end=p.selectionEnd??p.value.length,before=p.value.slice(0,start),after=p.value.slice(end);
+ const prefix=before.trim()&&!/[,，\s]$/.test(before)?', ':'',suffix=after.trim()&&!/^[,，\s]/.test(after)?', ':'';
+ p.value=before+prefix+text+suffix+after;const pos=before.length+prefix.length+text.length;p.focus();p.setSelectionRange(pos,pos);p.dispatchEvent(new Event('input'));return true;
 }
-function closeArtEditor(){artEditing=null;$('artEditor').hidden=true;$('artName').value='';$('artTags').value='';$('artCategoryInput').value='';$('artAdd').textContent='保存';}
-function openArtEditor(item=null){artEditing=item;$('artEditor').hidden=false;$('artName').value=item?.name||'';$('artTags').value=item?.tags||'';$('artCategoryInput').value=item?artCategory(item):'';$('artAdd').textContent=item?'保存修改':'保存';$('artName').focus();}
+function migrateQuickPrompts(){
+ const valid=artists.filter(x=>x&&typeof x.name==='string'&&typeof x.tags==='string');if(!valid.length)return;
+ try{
+  const next=libData.slice(),seen=new Set(next.map(x=>x.legacyQuickKey).filter(Boolean));
+  valid.forEach((x,i)=>{const key=JSON.stringify([i,x.name,x.tags,x.category||'未分类']);if(seen.has(key))return;seen.add(key);next.push({id:makeId(),name:x.name,kind:'prompt',category:x.category||'未分类',prompt:x.tags,artist:'',neg:'',quick:true,legacyQuickKey:key,time:Date.now()});});
+  const remaining=artists.filter(x=>!valid.includes(x));commitLib(next);localStorage.setItem('ovoArtists',JSON.stringify(remaining));artists=remaining;
+ }catch(e){toast('旧提示词迁移未完成，原数据已保留；可点击重试迁移：'+e.message,6000);}
+ renderArtists();
+}
 function renderArtists(){
+ const valid=libData.filter(x=>x.quick===true&&String(x.prompt||'').trim()&&['prompt','bundle'].includes(x.kind||'bundle'));
  const box=$('artChips');box.replaceChildren();
- const valid=artists.filter(a=>a&&typeof a.name==='string'&&typeof a.tags==='string');
- const categories=[...new Set(valid.map(artCategory))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
- const select=$('artFilter'),selected=select.value;if(selected&&!categories.includes(selected))categories.push(selected);select.replaceChildren(new Option('全部分类',''));
- categories.forEach(c=>select.add(new Option(c,c)));select.value=categories.includes(selected)?selected:'';
- const hints=$('artCategories');hints.replaceChildren();
- [...new Set(['服装','姿势','表情','场景','画风','未分类',...categories])].forEach(c=>hints.appendChild(new Option(c,c)));
- const query=$('artSearch').value.trim().toLocaleLowerCase();
- const rows=valid.filter(a=>(!select.value||artCategory(a)===select.value)&&(!query||(a.name+'\n'+a.tags).toLocaleLowerCase().includes(query)));
- const pages=Math.max(1,Math.ceil(rows.length/artPageSize));artPage=Math.max(1,Math.min(artPage,pages));
- $('artCount').textContent=valid.length+' 条';$('artPageInfo').textContent=artPage+' / '+pages+' · '+rows.length+' 条';
- $('artPrev').disabled=artPage===1;$('artNext').disabled=artPage===pages;
- $('artManage').textContent=artManaging?'完成管理':'管理';$('artManage').setAttribute('aria-pressed',String(artManaging));
- $('artHint').textContent=artManaging?'点击编辑可查看完整标签串；删除需确认。':'点击标签直接追加到正向提示词。';
- for(const a of rows.slice((artPage-1)*artPageSize,artPage*artPageSize)){
-  const wrap=document.createElement('div');wrap.className='art-item';
-  const button=document.createElement('button');button.type='button';button.className='btn sm art-name';button.textContent=a.name;button.title=a.tags;
-  button.onclick=()=>{if(artManaging){openArtEditor(a);return;}const p=$('prompt');p.value=p.value.trim()?p.value.trim().replace(/,+$/,'')+', '+a.tags:a.tags;p.dispatchEvent(new Event('input'));toast('已插入「'+a.name+'」到正向提示词');};
-  wrap.appendChild(button);
-  if(artManaging){
-   const label=document.createElement('small');label.textContent=artCategory(a);wrap.appendChild(label);
-   const edit=document.createElement('button');edit.type='button';edit.className='btn sm';edit.textContent='编辑';edit.onclick=()=>openArtEditor(a);wrap.appendChild(edit);
-   const del=document.createElement('button');del.type='button';del.className='btn sm';del.textContent='删除';del.onclick=()=>{if(!confirm('删除「'+a.name+'」？'))return;if(saveArtists(artists.filter(item=>item!==a))){if(artEditing===a)closeArtEditor();renderArtists();}};wrap.appendChild(del);
-  }
-  box.appendChild(wrap);
- }
- if(!rows.length){const empty=document.createElement('p');empty.className='hint';empty.textContent=valid.length?'没有匹配的提示词，试试其他关键词或分类。':'还没有提示词，点击「＋ 新增」保存常用片段。';box.appendChild(empty);}
+ const categories=[...new Set(valid.map(x=>x.category||'未分类'))],select=$('artFilter'),selected=select.value;
+ select.replaceChildren(new Option('全部分类',''));categories.forEach(c=>select.add(new Option(c,c)));select.value=categories.includes(selected)?selected:'';
+ const q=$('artSearch').value.trim().toLocaleLowerCase(),rows=valid.filter(x=>(!select.value||(x.category||'未分类')===select.value)&&(!q||(x.name+'\n'+x.prompt).toLocaleLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(rows.length/12));artPage=Math.max(1,Math.min(artPage,pages));
+ $('artCount').textContent=valid.length+' items';$('artPageInfo').textContent=artPage+' / '+pages+' · '+rows.length+' items';$('artPrev').disabled=artPage===1;$('artNext').disabled=artPage===pages;
+ $('artRetry').hidden=!artists.length;$('artHint').textContent='点击插入正向词光标处，选中文字时替换选区；在收藏库设置快捷显示。';
+ rows.slice((artPage-1)*12,artPage*12).forEach(item=>{const b=document.createElement('button');b.type='button';b.className='btn sm art-name';b.textContent=item.name||'未命名提示词';b.title=item.prompt;b.onclick=()=>{insertQuickPrompt(item.prompt);toast('已插入「'+(item.name||'提示词')+'」');};box.appendChild(b);});
+ if(!rows.length)box.textContent=valid.length?'没有匹配的快捷提示词。':'在收藏库的提示词或完整方案中勾选「显示在快捷提示词」。';
 }
-$('artNew').onclick=()=>openArtEditor();$('artCancel').onclick=closeArtEditor;
-$('artSearch').oninput=()=>{artPage=1;renderArtists();};$('artFilter').onchange=()=>{artPage=1;renderArtists();};
+$('artSearch').oninput=$('artFilter').onchange=()=>{artPage=1;renderArtists();};
 $('artPrev').onclick=()=>{artPage--;renderArtists();};$('artNext').onclick=()=>{artPage++;renderArtists();};
-$('artManage').onclick=()=>{artManaging=!artManaging;if(!artManaging)closeArtEditor();renderArtists();};
-$('artAdd').onclick=()=>{
- const name=$('artName').value.trim(),tags=$('artTags').value.trim(),category=$('artCategoryInput').value.trim()||'未分类';
- if(!name||!tags)return toast('请填写名称和标签串');
- const wasEditing=!!artEditing;
- const next=artists.slice();
- if(artEditing){const index=next.indexOf(artEditing);if(index<0){closeArtEditor();return toast('条目已变化，请重新选择编辑');}next[index]={...artEditing,name,tags,category};}
- else next.unshift({name,tags,category});
- if(!saveArtists(next))return;
- const selectedCategory=$('artFilter').value,query=$('artSearch').value.trim().toLocaleLowerCase();
- const outsideFilter=wasEditing&&((selectedCategory&&category!==selectedCategory)||(query&&!(name+'\n'+tags).toLocaleLowerCase().includes(query)));
- closeArtEditor();
- if(!wasEditing){$('artSearch').value='';$('artFilter').value='';artPage=1;}
- renderArtists();toast(outsideFilter?'已保存；条目不再符合当前筛选，切换分类或清除搜索即可查看':'提示词已保存 ♡');
-};
+$('artManage').onclick=()=>document.querySelector('[data-v="viewLib"]').click();$('artRetry').onclick=migrateQuickPrompts;
 try{$('artPanel').open=localStorage.getItem('ovoPromptLibraryCollapsed')!=='1';}catch(e){}
 $('artPanel').addEventListener('toggle',()=>{try{localStorage.setItem('ovoPromptLibraryCollapsed',$('artPanel').open?'0':'1');}catch(e){}});
-
 /* ---------- backup / restore ---------- */
 async function dbAll(){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('h').objectStore('h').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
 function validateBackup(data){
@@ -1304,7 +1286,7 @@ $('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=asy
    for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
    if(data.history){const tx=db.transaction('h','readwrite');const done=transactionDone(tx);const store=tx.objectStore('h');store.clear();for(const row of data.history){const h={...row};delete h.id;store.add(h);}await done;}
   }catch(e){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_) {}}throw e;}
-  artists=JSON.parse(localStorage.ovoArtists||'[]');loadLibrary();$('artistStr').value=localStorage.ovoArtist||'';
+  artists=JSON.parse(localStorage.ovoArtists||'[]');loadLibrary();normalizeCollectionKinds();migrateQuickPrompts();$('artistStr').value=localStorage.ovoArtist||'';
   loadCfg();renderPresets();renderChars();renderArtists();renderLib();renderHist();resetLibForm();
   current=[];currentRecords=[];curIdx=0;lastSeed=null;$('results').innerHTML='';$('stage').innerHTML='<div class="empty">备份已恢复，请从画廊选择图片</div>';$('stSeed').textContent='seed: -';
   CFG_IDS.forEach(id=>$(id).dispatchEvent(new Event('input')));toast('备份已恢复');
@@ -1398,7 +1380,12 @@ $('libImgDrop').onclick=()=>{
 };
 
 function collectionCategory(item){return typeof item.category==='string'&&item.category.trim()?item.category.trim():'未分类';}
-let libPage=1,libDetailReturnFocus=null;
+let libPage=1,libDetailReturnFocus=null,libKindFilter='all';
+const LIB_KIND_NAMES={bundle:'完整方案',prompt:'提示词',artistCombo:'画师串',artist:'画师',negative:'负面词'};
+function collectionKind(item){if(LIB_KIND_NAMES[item.kind])return item.kind;if(item.neg&&!item.prompt&&!item.artist)return 'negative';if(item.artist&&!item.prompt)return 'artistCombo';return 'bundle';}
+function normalizeCollectionKinds(){let changed=false;libData=libData.map(item=>{if(LIB_KIND_NAMES[item.kind])return item;changed=true;return {...item,kind:collectionKind(item)};});if(changed)try{commitLib(libData);}catch(e){toast('素材类型迁移未保存：'+e.message,5000);}}
+normalizeCollectionKinds();
+migrateQuickPrompts();
 function closeLibDetail(){ $('libDetail').hidden=true;if(libDetailReturnFocus?.isConnected)libDetailReturnFocus.focus(); }
 function showLibDetail(item,apply,edit){
  libDetailReturnFocus=document.activeElement;$('libDetailTitle').textContent=item.name||'未命名收藏';
@@ -1407,18 +1394,21 @@ function showLibDetail(item,apply,edit){
  for(const [label,key] of [['画师串','artist'],['正向提示词','prompt'],['反向提示词','neg']]){const title=document.createElement('strong');title.textContent=label;const text=document.createElement('pre');text.textContent=item[key]||'（空）';box.append(title,text);}
  const fields=[['libApplyArtist','画师串'],['libApplyPrompt','正向词'],['libApplyNeg','反向词']].filter(([id])=>$(id).checked).map(([,label])=>label);
  $('libDetailScope').textContent=fields.length?'将替换：'+fields.join('、')+'；收藏中的空内容也会覆盖对应输入框。':'尚未选择套用字段，请关闭详情后勾选。';
- $('libDetailApply').disabled=!fields.length;
+ $('libDetailApply').disabled=!fields.length;const replaceNeg=$('libDetailReplaceNeg');replaceNeg.hidden=collectionKind(item)!=='negative';replaceNeg.onclick=()=>{ $('negative').value=item.neg||'';$('negative').dispatchEvent(new Event('input'));saveCfg();closeLibDetail();document.querySelector('[data-v="viewGen"]').click();toast('已替换常用负面词');};
+ $('libDetailInsert').hidden=!String(item.prompt||'').trim();$('libDetailInsert').onclick=()=>{closeLibDetail();document.querySelector('[data-v="viewGen"]').click();document.querySelector('[data-p="p-prompt"]').click();insertQuickPrompt(item.prompt);toast('已插入收藏的正向词');};
  $('libDetailApply').onclick=()=>{closeLibDetail();apply();};$('libDetailEdit').onclick=()=>{closeLibDetail();edit({stopPropagation(){}});};
  $('libDetail').hidden=false;$('libDetailClose').focus();
 }
 $('libDetailClose').onclick=closeLibDetail;
 $('libDetail').onclick=e=>{if(e.target===$('libDetail'))closeLibDetail();};
 $('libDetail').onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeLibDetail();}if(e.key==='Tab'){const buttons=[...$('libDetail').querySelectorAll('button')].filter(b=>!b.disabled);const first=buttons[0],last=buttons[buttons.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+document.querySelectorAll('[data-lib-kind]').forEach(button=>button.onclick=()=>{libKindFilter=button.dataset.libKind;document.querySelectorAll('[data-lib-kind]').forEach(x=>x.classList.toggle('on',x===button));libPage=1;renderLib();});
 $('libNew').onclick=()=>{ if(editingLibIndex!==-1)return toast('请先保存或取消正在编辑的收藏');$('libEditorPane').hidden=false;$('libEditorPane').querySelector('.win').classList.remove('collapsed');$('libName').focus(); };
 $('libSearch').oninput=$('libStarOnly').onchange=$('libSort').onchange=$('libCategoryFilter').onchange=()=>{libPage=1;renderLib();};
 $('libPrev').onclick=()=>{libPage--;renderLib();};$('libNext').onclick=()=>{libPage++;renderLib();};
 // 渲染灵感库列表
 function renderLib() {
+  renderArtists();
   if(!Array.isArray(libData))libData=[];
 
   const box = $('libGallery');
@@ -1428,7 +1418,7 @@ function renderLib() {
   categories.forEach(c=>filter.add(new Option(c,c)));filter.value=categories.includes(selected)?selected:'';
   $('libCategoryOptions').replaceChildren(...categories.map(c=>new Option(c,c)));
   const query=$('libSearch').value.trim().toLocaleLowerCase();
-  let rows=libData.filter(item=>(!filter.value||collectionCategory(item)===filter.value)&&(!$('libStarOnly').checked||item.starred===true)&&(!query||[item.name,item.artist,item.prompt,item.neg].join('\n').toLocaleLowerCase().includes(query)));
+  let rows=libData.filter(item=>(libKindFilter==='all'||collectionKind(item)===libKindFilter)&&(!filter.value||collectionCategory(item)===filter.value)&&(!$('libStarOnly').checked||item.starred===true)&&(!query||[item.name,item.artist,item.prompt,item.neg].join('\n').toLocaleLowerCase().includes(query)));
   if($('libSort').value==='name')rows.sort((a,b)=>(a.name||'').localeCompare(b.name||'','zh-CN'));
   if($('libSort').value==='new')rows.sort((a,b)=>(Number(b.time)||0)-(Number(a.time)||0));
   const pages=Math.max(1,Math.ceil(rows.length/12));libPage=Math.max(1,Math.min(libPage,pages));
@@ -1450,7 +1440,7 @@ function renderLib() {
     div.innerHTML = `
 
   <img src="${attr(safeImageSrc(imgSrc))}" loading="lazy">
-  <div class="info">${esc(item.name || '未命名收藏')}<span class="lib-category-badge">${esc(collectionCategory(item))}</span></div>
+  <div class="info">${esc(item.name || '未命名收藏')}<span class="lib-category-badge">${esc(LIB_KIND_NAMES[collectionKind(item)])}</span><span class="lib-category-badge">${esc(collectionCategory(item))}</span>${item.quick===true?'<span class="lib-category-badge">快捷</span>':''}</div>
   <div class="lib-snippet">${esc(item.prompt||item.artist||item.neg||'暂无提示词')}</div>
   <div class="lib-actions"><button class="btn sm star-btn" aria-label="标记常用收藏">${item.starred===true?'★':'☆'}</button><button class="btn sm edit-btn">编辑</button><button class="btn sm del-btn">删除</button></div>
     `;
@@ -1463,6 +1453,7 @@ div.querySelector('.edit-btn').onclick = (e) => {
   
   // 把数据塞回左侧表单
   $('libName').value = item.name || '';
+  $('libKind').value=collectionKind(item);$('libQuick').checked=item.quick===true;
   $('libCategory').value=collectionCategory(item);
   $('libArtist').value = item.artist || '';
   $('libPrompt').value = item.prompt || '';
@@ -1529,9 +1520,10 @@ div.onclick = (e) => {
 // 保存到灵感库
 $('libSaveBtn').onclick=()=>{
  const name=$('libName').value.trim(),artist=$('libArtist').value.trim(),curPrompt=$('libPrompt').value.trim(),neg=$('libNeg').value.trim();
- if(!name&&!artist&&!curPrompt)return toast('写点内容再保存吧~');
+ if($('libQuick').checked&&(!['prompt','bundle'].includes($('libKind').value)||!curPrompt))return toast('快捷显示需要选择提示词或完整方案，并填写正向词');
+ if(!name&&!artist&&!curPrompt&&!neg)return toast('写点内容再保存吧~');
  try{
-  const entry={id:makeId(),name:name||'未命名收藏',category:$('libCategory').value.trim()||'未分类',artist,prompt:curPrompt,neg,img:currentLibImgBase64,time:Date.now()};
+  const entry={id:makeId(),name:name||'未命名收藏',category:$('libCategory').value.trim()||'未分类',kind:$('libKind').value,quick:$('libQuick').checked,artist,prompt:curPrompt,neg,img:currentLibImgBase64,time:Date.now()};
   const next=libData.slice();
   if(editingLibIndex!==-1){const i=next.findIndex(x=>x.id===editingLibIndex);if(i<0)return toast('原收藏已删除，请取消编辑后重新添加');entry.id=next[i].id;entry.time=next[i].time;next[i]={...next[i],...entry};}else next.unshift(entry);
   commitLib(next);resetLibForm();renderLib();toast('✅ 收藏已保存');
@@ -1681,9 +1673,10 @@ function resetLibForm() {
   coverUploadVersion++;
   editingLibIndex = -1;
   $('libName').value = '';
-  $('libCategory').value='';
+  $('libCategory').value='';$('libKind').value='bundle';
   $('libArtist').value = '';
   $('libPrompt').value = '';
+  $('libQuick').checked=false;
   $('libNeg').value = '';
   currentLibImgBase64 = null;
   $('libImgPreview').style.display = 'none';
@@ -1709,7 +1702,7 @@ CFG_IDS.forEach(id=>{if(id==='apiKey')return;$(id).addEventListener('input',sche
 $('chars').addEventListener('input',scheduleSave);
 $('model').addEventListener('change',scheduleSave);
 window.addEventListener('pagehide',()=>{try{saveCfg();localStorage.ovoArtist=$('artistStr').value;}catch(e){}});
-const cancelButton=document.createElement('button');cancelButton.className='btn sm';cancelButton.textContent='取消等待';cancelButton.style.marginTop='8px';cancelButton.onclick=()=>{if(generationController)generationController.abort();else toast('当前没有等待中的生成请求');};$('gen').after(cancelButton);
+
 dbReq.onerror=()=>toast('历史数据库不可用，图片生成后请手动下载',6000);
 // Free one-shot download URLs; image generation URLs are freed by toDataUrl.
 for(const el of document.querySelectorAll('.navb'))el.addEventListener('click',()=>{$('fabGen').style.visibility=el.dataset.v==='viewGen'?'':'hidden';});
