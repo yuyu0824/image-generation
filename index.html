@@ -885,7 +885,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <label class="lib-pill"><input type="checkbox" id="libPreviewToggle">先预览</label>
         <label class="lib-pill"><input type="checkbox" id="libJumpGen">套用后跳到生图页</label>
       </div>
-      <p class="lib-hint">点卡片上的 <b>套用 / 插入 / 加画师</b> 可一键合并到当前提示词；点卡片查看全部内容、复制或替换。画师类收藏只会追加到画师串，不会覆盖原有画师。</p>
+      <p class="lib-hint">点卡片上的 <b>套用 / 插入 / 加画师</b> 可一键应用到当前提示词；完整方案会切换画师串与反向词、补充正向词。点卡片查看全部内容、复制或替换；画师类收藏只会追加到画师串。</p>
 
       <div class="gallery" id="libGallery"></div>
       <div class="art-pager"><button class="btn sm" id="libFirst" aria-label="跳到首页">« 首页</button><button class="btn sm" id="libPrev" aria-label="上一页">‹ 上一页</button><span id="libPageInfo" aria-live="polite"></span><button class="btn sm" id="libNext" aria-label="下一页">下一页 ›</button><button class="btn sm" id="libLast" aria-label="跳到尾页">尾页 »</button></div>
@@ -2689,6 +2689,7 @@ function libApplyTargets(item){
     if(document.getElementById('libApplyNeg')&&document.getElementById('libApplyNeg').checked)add('反向词','negative',item.neg);
   }else if(kind==='artistCombo'||kind==='artist'){
     add('画师串','artistStr',item.artist);
+    if(item.neg)add('反向词','negative',item.neg);
   }else if(kind==='prompt'){
     add('正向词','prompt',item.prompt);
   }else if(kind==='negative'){
@@ -2704,9 +2705,11 @@ function libBuildApplyPlan(item,mode){
   const targets=libApplyTargets(item);
   if(targets.error)return {error:targets.error};
   const fields=targets.fields.map(f=>{
-    if(mode==='replace')return Object.assign({},f,{current:f.el.value,after:f.value,added:[],dup:[]});
+    // 完整方案里的画师串/反向词是全局设定：套用时直接切到方案值；正向词仍只补缺失，避免误删。
+    const replace=mode==='replace'||(targets.kind==='bundle'&&(f.key==='artistStr'||f.key==='negative'));
+    if(replace)return Object.assign({},f,{current:f.el.value,after:f.value,added:[],dup:[],replace:true});
     const m=libMergePlanText(f.el.value,f.value);
-    return Object.assign({},f,{current:f.el.value,after:m.text,added:m.added,dup:m.dup});
+    return Object.assign({},f,{current:f.el.value,after:m.text,added:m.added,dup:m.dup,replace:false});
   });
   return {fields,params:targets.applyParams?item.params:null,mode,error:''};
 }
@@ -2714,7 +2717,7 @@ function libApplyPlan(plan){
   if(!plan||plan.error)return [];
   const changed=[];
   plan.fields.forEach(f=>{
-    if(plan.mode==='replace'){
+    if(f.replace){
       libSetInput(f.el,f.value);changed.push(f.label);
     }else if(f.added.length){
       libSetInput(f.el,f.after);changed.push(f.label);
@@ -2731,10 +2734,10 @@ function libPreviewHtml(item,plan){
     const dup=f.dup.length?'<div class="lib-pv-row"><code>已存在</code><span class="lib-pv-text lib-pv-dup">'+f.dup.map(esc).join('、')+'</span></div>':'';
     return '<div class="lib-pv-field"><h5>'+esc(f.label)+'</h5>'+
       '<div class="lib-pv-row"><code>当前</code><span class="lib-pv-text'+(f.current?'':' lib-pv-none')+'">'+(f.current?esc(f.current):'（空）')+'</span></div>'+
-      '<div class="lib-pv-row"><code>套用后</code><span class="lib-pv-text'+(f.after?'':' lib-pv-none')+'">'+(f.after?esc(f.after):'（空）')+'</span></div>'+added+dup+'</div>';
+      '<div class="lib-pv-row"><code>'+(f.replace?'替换后':'套用后')+'</code><span class="lib-pv-text'+(f.after?'':' lib-pv-none')+'">'+(f.after?esc(f.after):'（空）')+'</span></div>'+added+dup+'</div>';
   }).join('');
   const params=plan.params?'<div class="lib-pv-field"><h5>生成参数</h5><span class="lib-pv-text">'+esc(libRecipeSummary(plan.params))+'</span></div>':'';
-  return '<p class="lib-pv-lead">'+(replace?'替换套用会直接覆盖当前对应字段。':'合并套用只补充当前没有的内容，不会覆盖已有词。')+' 确认后才会写入，也可在底部撤销。</p>'+
+  return '<p class="lib-pv-lead">'+(replace?'替换套用会直接覆盖当前对应字段。':'画师串与反向词会切换为方案值，正向词只补充当前没有的标签。')+' 确认后才会写入，也可在底部撤销。</p>'+
     (rows||'<p class="lib-pv-note">这次只套用生成参数，不改动画师串与提示词。</p>')+params+
     '<p class="lib-pv-note">来源：'+esc(item.name||'未命名收藏')+'</p>';
 }
@@ -2742,7 +2745,7 @@ function openLibApplyPreview(item,mode,opts){
   opts=opts||{};
   const plan=libBuildApplyPlan(item,mode);
   if(plan.error){libToast(plan.error);return;}
-  if(plan.mode!=='replace'&&!plan.params&&!plan.fields.some(f=>f.added.length)){
+  if(plan.mode!=='replace'&&!plan.params&&!plan.fields.some(f=>f.replace?f.current!==f.after:f.added.length)){
     libToast('当前提示词里已经包含这些内容了');return;
   }
   libPreviewState={item,mode:plan.mode,plan,snapshot:libSnapshotCfg(),fromDetail:!!opts.fromDetail,returnFocus:document.activeElement};
@@ -3173,7 +3176,7 @@ function libCard(item){
       '<div class="lib-badges">'+libBadgesHtml(item)+'</div>'+
       '<div class="lib-snippet">'+esc(libSnippet(item))+'</div>'+
       '<div class="lib-actions">'+
-        '<button type="button" class="btn apply" data-act="apply" title="合并到当前提示词">'+esc(libApplyLabel(item))+'</button>'+
+        '<button type="button" class="btn apply" data-act="apply" title="套用到当前提示词">'+esc(libApplyLabel(item))+'</button>'+
         '<button type="button" class="btn ghost" data-act="edit">编辑</button>'+
         '<button type="button" class="btn ghost" data-act="del">删除</button>'+
       '</div>'+
