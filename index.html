@@ -846,8 +846,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <div class="lib-kind-tabs" role="tablist" aria-label="素材类型">
-        <button type="button" class="lib-kind on" data-lib-kind="all" role="tab">全部 <b>0</b></button>
-        <button type="button" class="lib-kind" data-lib-kind="bundle" role="tab">完整方案 <b>0</b></button>
+        <button type="button" class="lib-kind on" data-lib-kind="bundle" role="tab">完整方案 <b>0</b></button>
         <button type="button" class="lib-kind" data-lib-kind="prompt" role="tab">提示词 <b>0</b></button>
         <button type="button" class="lib-kind" data-lib-kind="artistCombo" role="tab">画师串 <b>0</b></button>
         <button type="button" class="lib-kind" data-lib-kind="artist" role="tab">画师 <b>0</b></button>
@@ -2341,15 +2340,15 @@ function normalizeCollectionKinds(){
   libData=libData.map(item=>{if(LIB_KIND_NAMES[item.kind])return item;changed=true;return Object.assign({},item,{kind:collectionKind(item)});});
   if(changed)try{commitLib(libData);}catch(e){toast('素材类型迁移未保存：'+e.message,5000);}
 }
-let libPage=1,libKindFilter='all',libCategoryFilter='',libSearchQuery='',libAuthorFilter='',libTagFilter='',libTagCloudOpen=false;
+let libPage=1,libKindFilter='bundle',libCategoryFilter='',libSearchQuery='',libAuthorFilter='',libTagFilter='',libTagCloudOpen=false;
 let libMgTab='authors',libMgQuery='',libMgEditing=null,libMgAvatar=null;
 let libBatchMode=false;
 const libSelected=new Set();
 let libEditingId=null,libEditorCover='',libEditorCoverDirty=false,libEditorCoverSeq=0,libDetailCoverSeq=0,libUiDetailId=null,libUiLastFocus=null,libSaveBusy=false;
 const LIB_PAGE_SIZE=12;
-const LIB_KIND_ORDER=['all','bundle','prompt','artistCombo','artist','negative'];
+const LIB_KIND_ORDER=['bundle','prompt','artistCombo','artist','negative'];
 const LIB_KIND_GLYPH={bundle:'❀',prompt:'✎',artistCombo:'✦',artist:'✧',negative:'⊘'};
-const LIB_KIND_LABEL={all:'全部',bundle:'完整方案',prompt:'提示词',artistCombo:'画师串',artist:'画师',negative:'负面词'};
+const LIB_KIND_LABEL={bundle:'完整方案',prompt:'提示词',artistCombo:'画师串',artist:'画师',negative:'负面词'};
 
 /* ---------- P0：作者 · 标签 · 完整配方 ---------- */
 const LIB_TAG_MAX=24;
@@ -3207,7 +3206,7 @@ function libCard(item){
 }
 function libEmptyHtml(hasFilter){
   if(!libData.length)return '<div class="lib-empty"><b>{ }</b>收藏夹还是空的<div class="hint">在生图页给画师串、正向词、反向词点「♡ 收藏」，或点上方「＋ 新增收藏」手动建立。</div></div>';
-  if(hasFilter)return '<div class="lib-empty"><b>{ }</b>没有匹配的收藏<div class="hint">换个关键词，或点「全部」查看所有收藏。</div></div>';
+  if(hasFilter)return '<div class="lib-empty"><b>{ }</b>没有匹配的收藏<div class="hint">换个关键词，或切换上方类型查看。</div></div>';
   return '<div class="lib-empty"><b>{ }</b>这个分类还没有收藏<div class="hint">切换到其他分类看看。</div></div>';
 }
 function renderLibTagCloud(){
@@ -3227,10 +3226,11 @@ function renderLibTagCloud(){
 function renderLib(){
   const gallery=document.getElementById('libGallery');
   if(!gallery)return;
-  const counts={all:libData.length};
-  LIB_KIND_ORDER.forEach(k=>{if(k!=='all')counts[k]=libData.filter(x=>collectionKind(x)===k).length;});
+  if(!LIB_KIND_ORDER.includes(libKindFilter))libKindFilter='bundle';
+  const counts={};
+  LIB_KIND_ORDER.forEach(k=>{counts[k]=libData.filter(x=>collectionKind(x)===k).length;});
   document.querySelectorAll('.lib-kind-tabs .lib-kind').forEach(btn=>{
-    const k=btn.getAttribute('data-lib-kind')||'all';
+    const k=btn.getAttribute('data-lib-kind')||'';
     btn.classList.toggle('on',k===libKindFilter);
     btn.setAttribute('aria-selected',k===libKindFilter?'true':'false');
     const num=btn.querySelector('b');
@@ -3267,7 +3267,7 @@ function renderLib(){
   const starOnly=!!(document.getElementById('libStarOnly')&&document.getElementById('libStarOnly').checked);
   const q=String(libSearchQuery||'').trim().toLowerCase();
   let items=libData.slice();
-  if(libKindFilter!=='all')items=items.filter(x=>collectionKind(x)===libKindFilter);
+  items=items.filter(x=>collectionKind(x)===libKindFilter);
   if(libCategoryFilter)items=items.filter(x=>collectionCategory(x)===libCategoryFilter);
   if(libAuthorFilter)items=items.filter(x=>x.authorId===libAuthorFilter);
   if(libTagFilter){const want=libTagKey(libTagFilter);items=items.filter(x=>(Array.isArray(x.tags)?x.tags:[]).some(t=>libTagKey(t)===want));}
@@ -3290,7 +3290,7 @@ function renderLib(){
 
   gallery.innerHTML='';
   pageItems.forEach(item=>gallery.appendChild(libCard(item)));
-  if(!pageItems.length)gallery.innerHTML=libEmptyHtml(!!(q||starOnly||libCategoryFilter||libKindFilter!=='all'));
+  if(!pageItems.length)gallery.innerHTML=libEmptyHtml(!!(q||starOnly||libCategoryFilter||libAuthorFilter||libTagFilter));
   else hydrateLibCovers(gallery);
 
   const info=document.getElementById('libPageInfo');
