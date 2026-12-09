@@ -206,6 +206,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 #libGallery .lib-card:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
 #libGallery .lib-cover{width:74px;height:94px;flex:0 0 auto;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#f8e2e9,#efc6d3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:700;user-select:none}
 #libGallery .lib-cover img{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:auto;border:0}
+.lib-cover-img[hidden]{display:none!important}
 .lib-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .lib-title-row{display:flex;align-items:center;gap:6px;min-width:0}
 #libGallery .lib-title{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -284,8 +285,40 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .lib-detail-actions .main{flex:1 1 160px;width:auto}
 .lib-detail-actions .btn{padding:8px 12px}
 /* 整理作者 / 标签 */
-.lib-manage-toggle{font:inherit;font-size:12px;line-height:1;padding:6px 10px;background:#fff;color:var(--ink2);white-space:nowrap}
-.lib-manage-toggle:hover{border-color:var(--pink2);color:var(--rose)}
+.lib-manage-toggle,.lib-data-toggle{font:inherit;font-size:12px;line-height:1;padding:6px 10px;background:#fff;color:var(--ink2);white-space:nowrap}
+.lib-manage-toggle:hover,.lib-data-toggle:hover{border-color:var(--pink2);color:var(--rose)}
+.lib-preview-dialog{width:min(760px,100%)}
+.lib-pv-lead{font-size:12px;color:var(--ink2);line-height:1.6;margin:0}
+.lib-pv-field{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;margin-top:8px}
+.lib-pv-field:first-child{margin-top:0}
+.lib-pv-field h5{margin:0 0 5px;font-size:12px;color:var(--rose);display:flex;align-items:center;gap:6px}
+.lib-pv-row{display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.55;margin-top:3px}
+.lib-pv-row code{font:inherit;font-size:11px;color:var(--ink2);flex:0 0 auto;min-width:52px}
+.lib-pv-text{flex:1;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.lib-pv-add{color:#2f7a52;background:#eef8f2;border-radius:6px;padding:0 4px}
+.lib-pv-dup{color:#8a6d3b;background:#fdf6e6;border-radius:6px;padding:0 4px}
+.lib-pv-none{color:var(--ink2)}
+.lib-pv-note{font-size:11px;color:var(--ink2);line-height:1.55;margin:10px 0 0}
+.lib-data-dialog{width:min(700px,100%)}
+.lib-data-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.lib-data-stat{border:1px solid var(--pink2);border-radius:10px;background:#fff;padding:8px 12px;min-width:94px}
+.lib-data-stat b{display:block;font-size:17px;color:var(--rose);line-height:1.2}
+.lib-data-stat small{font-size:10.5px;color:var(--ink2)}
+.lib-data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lib-data-actions .btn{padding:8px 12px;font-size:12px}
+.lib-data-note{font-size:11px;color:var(--ink2);line-height:1.6;margin:10px 0 0}
+.lib-data-modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.lib-data-modes label{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.lib-data-modes label:has(input:checked){border-color:var(--pink2);background:#fdf2f6;color:var(--rose)}
+.lib-data-warn{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fff7e8;border:1px solid #f0dcb4;color:#8a6d3b;font-size:11px;line-height:1.55}
+.lib-data-preview{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
+.lib-data-preview .lib-mg-row{cursor:default}
+.lib-undo-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1300;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100vw - 28px));padding:9px 12px;border-radius:999px;border:1px solid var(--pink2);background:rgba(255,250,252,.97);color:#5a3543;font-size:12px;box-shadow:0 14px 40px rgba(120,60,85,.22);backdrop-filter:blur(6px)}
+.lib-undo-bar[hidden]{display:none}
+.lib-undo-bar span{overflow-wrap:anywhere}
+.lib-undo-btn{font:inherit;font-size:12px;border:1px solid var(--pink2);border-radius:999px;background:#fff;color:#8c4c61;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.lib-undo-btn:hover{background:#fde8ee}
+.lib-undo-x{border:0;background:transparent;color:#b58a99;font-size:15px;line-height:1;padding:2px 4px;cursor:pointer}
 .lib-manage-dialog{width:min(820px,100%)}
 .lib-manage-tabs{display:flex;gap:6px;padding:10px 14px 0;border-bottom:1px solid var(--line)}
 .lib-manage-tabs button{font:inherit;font-size:12px;padding:7px 12px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;background:transparent;color:var(--ink2);cursor:pointer}
@@ -353,7 +386,171 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   .lib-mg-editor{position:static}
   .lib-mg-list{max-height:44vh}
   .lib-manage-dialog{max-height:92vh}
+  .lib-data-dialog{max-height:92vh}
+  .lib-data-actions .btn{flex:1 1 140px}
+  .lib-undo-bar{bottom:14px;max-width:calc(100vw - 20px);font-size:11.5px}
+  .lib-pv-row{font-size:11.5px}
+  .lib-pv-row code{min-width:44px}
 }
+/* 参数方案库 */
+.gen-recipe-entry{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 10px;border:1px dashed var(--pink2);border-radius:10px;background:rgba(255,255,255,.55)}
+.gen-recipe-entry>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gen-recipe-entry b{font-size:12px;color:var(--ink)}
+.gen-recipe-entry span{font-size:11px;color:var(--ink2)}
+.gen-recipe-entry .btn{flex:0 0 auto;font-size:11.5px;padding:5px 9px}
+.gen-recipe-entry .btn b{font-size:10px;color:var(--rose);margin-left:2px}
+.gen-recipe-dialog{width:min(620px,100%)}
+.gen-recipe-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.gen-recipe-save{display:flex;gap:8px;align-items:stretch}
+.gen-recipe-save input{flex:1 1 auto;width:auto;min-width:0}
+.gen-recipe-save .btn{flex:0 0 auto;width:auto;white-space:nowrap;padding:7px 12px;font-size:12px}
+.gen-recipe-tools{display:flex;gap:8px;align-items:center}
+.gen-recipe-tools input{flex:1;min-width:0}
+.gen-recipe-tools span{font-size:11px;color:var(--ink2);white-space:nowrap}
+.gen-recipe-list{max-height:min(46vh,380px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.gen-recipe-row{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.gen-recipe-row:last-child{border-bottom:0}
+.gen-recipe-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.gen-recipe-main b{font-size:12.5px;color:var(--ink);word-break:break-all}
+.gen-recipe-main small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gen-recipe-main em{font-size:10.5px;color:var(--ink2);opacity:.8;font-style:normal}
+.gen-recipe-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+.gen-recipe-actions .btn{padding:4px 7px;font-size:11px}
+.gen-recipe-empty{padding:24px 12px;text-align:center;color:var(--ink2);font-size:12px}
+.gen-recipe-note{font-size:10.5px;color:var(--ink2);line-height:1.5;margin:0}
+@media (max-width:640px){
+  .gen-recipe-entry{align-items:flex-start;flex-direction:column}
+  .gen-recipe-entry .btn{width:100%}
+  .gen-recipe-save{flex-wrap:wrap}
+  .gen-recipe-save input{flex:1 1 100%}
+  .gen-recipe-save .btn{flex:1}
+  .gen-recipe-row{align-items:flex-start;flex-direction:column}
+  .gen-recipe-actions{width:100%;justify-content:flex-start}
+}
+/* 历史页增强 */
+.hist-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.hist-range{display:inline-flex;align-items:center;gap:4px}
+.hist-range[hidden]{display:none}
+.hist-range input{font-size:11px;padding:5px 6px;border:1px solid var(--pink2);border-radius:7px;background:#fffafc;color:#6d4050}
+.hist-tools input[type=search]{flex:1 1 150px;min-width:120px;padding:6px 8px;font-size:12px}
+.hist-tools select{width:auto;min-width:92px;padding:6px 8px;font-size:12px;border-radius:999px}
+.hist-size{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2);white-space:nowrap}
+.hist-size input{width:72px;accent-color:var(--rose)}
+.hist-star-btn[aria-pressed=true]{background:#fbe3ea;border-color:var(--pink2);color:var(--rose)}
+#gallery{grid-template-columns:repeat(auto-fill,minmax(var(--hs,110px),1fr))}
+#gallery .g .hist-star{position:absolute;right:3px;top:2px;z-index:3;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.78);color:#c98a9e;font-size:15px;line-height:22px;text-align:center;cursor:pointer;opacity:.55;transition:opacity .15s,transform .15s}
+#gallery .g .hist-star:hover{opacity:1;transform:scale(1.08)}
+#gallery .g .hist-star.on{color:#d4a017;opacity:1}
+#gallery .g:hover .hist-star{opacity:1}
+#gallery.hist-masonry{display:block;column-gap:8px;column-width:var(--hs,110px)}
+#gallery.hist-masonry .g{break-inside:avoid;margin:0 0 8px}
+#gallery.hist-masonry .g img{aspect-ratio:auto;height:auto}
+#gallery.hist-masonry .hist-group{display:none}
+#gallery .hist-group{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:6px 0 0;color:var(--ink2);font-size:11px;font-weight:600}
+#gallery .hist-group:after{content:"";flex:1;height:1px;background:var(--line)}
+.hist-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:120px;color:var(--ink2);font-size:12px;border:1px dashed var(--line);border-radius:12px;background:rgba(255,255,255,.4)}
+.hist-empty b{font-size:13px;color:var(--ink)}
+.hist-clean-actions{display:flex;flex-direction:column;gap:8px}
+.hist-clean-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.hist-clean-row span{font-size:11.5px;color:var(--ink2)}
+/* 标签云 / 标签颜色 */
+.lib-tag-cloud{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 10px;margin:0 0 10px;border:1px dashed var(--pink2);border-radius:12px;background:rgba(255,255,255,.55)}
+.lib-tag-cloud[hidden]{display:none}
+.lib-tag-cloud button{border:1px solid color-mix(in srgb,var(--tc) 28%,#fff);background:color-mix(in srgb,var(--tc) 12%,#fff);color:color-mix(in srgb,var(--tc) 72%,#4a3540);border-radius:999px;padding:3px 8px;cursor:pointer;font:inherit;line-height:1.1;white-space:nowrap}
+.lib-tag-cloud button:hover{background:color-mix(in srgb,var(--tc) 22%,#fff)}
+.lib-tag-cloud button.on{background:var(--tc);color:#fff;border-color:var(--tc)}
+.lib-tag-cloud .cloud-empty{font-size:11px;color:var(--ink2)}
+.lib-tag-color{width:42px;height:28px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;flex:0 0 auto}
+.lib-color-swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 6px}
+.lib-color-dot{width:24px;height:24px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--tc);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:0 0 auto}
+.lib-color-dot.on{box-shadow:0 0 0 2px var(--rose)}
+.lib-color-dot:hover{transform:scale(1.08)}
+.lib-tag-color::-webkit-color-swatch-wrapper{padding:3px}
+.lib-tag-color::-webkit-color-swatch{border:0;border-radius:5px}
+/* 局部套用 */
+.gen-partial-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink)}
+.gen-partial-row:last-child{border-bottom:0}
+.gen-partial-row input{accent-color:var(--rose)}
+.gen-partial-row small{margin-left:auto;color:var(--ink2);font-size:10.5px}
+/* 本机快照 */
+.snap-row{display:flex;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line)}
+.snap-row:last-child{border-bottom:0}
+.snap-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.snap-main b{font-size:12px;color:var(--ink)}
+.snap-main small{font-size:10.5px;color:var(--ink2)}
+#snapshotMax{font-size:11px;padding:2px 4px;border:1px solid var(--pink2);border-radius:6px;background:#fffafc;color:#6d4050;vertical-align:middle}
+.snap-actions{display:flex;gap:4px;flex-wrap:wrap}
+.snap-actions .btn{padding:4px 7px;font-size:11px}
+@media(max-width:600px){
+  .hist-tools input[type=search]{flex:1 1 100%}
+  .hist-size{flex:1 1 100%}
+  .hist-size input{flex:1}
+  .lib-tag-cloud button{font-size:11px}
+}
+/* ---------- prompt toolbox ---------- */
+.ptb-dialog{width:min(940px,100%)}
+.ptb-targets{display:flex;gap:4px;margin-left:2px}
+.ptb-tab{font:inherit;font-size:10.5px;line-height:1;padding:4px 8px;border:1px solid var(--pink2);border-radius:999px;background:#fff;color:#8c4c61;cursor:pointer}
+.ptb-tab.on{background:#f3cbd8;border-color:var(--rose);color:#6d2f43;font-weight:700}
+.ptb-target{font-size:11px;font-weight:500;color:#8c4c61;background:#fff;border:1px solid var(--pink2);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.ptb-toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ptb-toolbar .btn,.ptb-ops .btn{padding:5px 9px;font-size:11.5px;white-space:nowrap}
+.ptb-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:12px;align-items:start}
+.ptb-label{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:700;color:var(--rose);margin:0 0 5px}
+.ptb-label span{font-weight:400;color:var(--ink2);font-size:11px}
+#ptbText{width:100%;min-height:168px;max-height:260px;resize:vertical;font:inherit;font-size:12.5px;line-height:1.65;padding:9px 10px;border:1px solid var(--pink2);border-radius:10px;background:#fff;color:var(--ink)}
+#ptbText:focus{outline:2px solid rgba(201,121,143,.28);outline-offset:1px}
+.ptb-hint{font-size:10.5px;color:var(--ink2);line-height:1.55;margin:6px 0}
+.ptb-tags{display:flex;gap:5px;flex-wrap:wrap;max-height:118px;overflow:auto;padding:7px;border:1px dashed var(--pink2);border-radius:10px;background:#fffafc;margin-top:4px}
+.ptb-chip{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:11px;line-height:1.2;padding:5px 7px;border:1px solid #edd4dc;border-radius:7px;background:#fff;color:#5a3543;cursor:pointer;max-width:100%}
+.ptb-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.ptb-chip i{font-style:normal;font-size:9.5px;color:#a24662;background:#fbeaf0;border-radius:5px;padding:1px 4px}
+.ptb-chip:hover{border-color:var(--pink2)}
+.ptb-chip.on{background:#f7dbe4;border-color:var(--rose);box-shadow:0 0 0 1px rgba(201,121,143,.25)}
+.ptb-empty{font-size:11px;color:var(--ink2);padding:4px}
+.ptb-ops{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ptb-ops small{font-size:10.5px;color:var(--ink2);margin-right:auto}
+.ptb-wnum{width:64px;font:inherit;font-size:11px;padding:5px 6px;border:1px solid var(--pink2);border-radius:7px;background:#fff}
+.ptb-lib{border:1px solid var(--line);border-radius:11px;background:#fff;padding:8px;min-width:0}
+.ptb-lib-head{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.ptb-lib-head b{font-size:12px;color:var(--rose);white-space:nowrap}
+.ptb-lib-head input{flex:1;min-width:0;font-size:11.5px;padding:6px 8px;border:1px solid var(--pink2);border-radius:8px;background:#fffafc}
+.ptb-cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px}
+.ptb-cat{font:inherit;font-size:10.5px;border:1px solid transparent;border-radius:999px;background:#fbf1f4;color:var(--ink2);padding:4px 8px;cursor:pointer}
+.ptb-cat.on{background:#f6d8e1;border-color:var(--pink2);color:var(--rose);font-weight:700}
+.ptb-words{display:flex;flex-direction:column;gap:4px;max-height:300px;overflow:auto;padding-right:2px}
+.ptb-word{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font:inherit;font-size:11.5px;border:1px solid #f0dde3;border-radius:7px;background:#fffafc;color:#5a3543;padding:5px 7px;cursor:pointer}
+.ptb-word:hover{border-color:var(--pink2);background:#fdf2f6}
+.ptb-word b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptb-word small{margin-left:auto;font-size:10px;color:var(--ink2);white-space:nowrap}
+.ptb-delword{flex:0 0 auto;margin-left:4px;width:16px;height:16px;border-radius:50%;background:#fbeaf0;color:#a24662;font-size:12px;line-height:16px;text-align:center}
+.ptb-delword:hover{background:#f3cbd8}
+.ptb-lib-head select{flex:0 0 auto;max-width:92px;font-size:11px;padding:6px 4px;border:1px solid var(--pink2);border-radius:8px;background:#fffafc;color:#6d4050}
+.ptb-fav{flex:0 0 auto;width:16px;height:16px;line-height:16px;text-align:center;color:#c9a24a;font-size:13px;border-radius:50%}
+.ptb-fav:hover{background:#fbf0d8}
+.ptb-fav.on{color:#d8a21f}
+.ptb-prefix{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ptb-prefix input{flex:1 1 190px;min-width:120px;font-size:11.5px;padding:7px 9px;border:1px solid var(--pink2);border-radius:8px;background:#fff}
+.ptb-prefix .btn{padding:6px 9px;font-size:11px;white-space:nowrap}
+.ptb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.ptb-actions .main{flex:1 1 170px;width:auto;padding:9px;font-size:13px}
+.ptb-actions .btn{white-space:nowrap}
+@media(max-width:720px){
+  .ptb-grid{grid-template-columns:1fr}
+  .ptb-words{max-height:190px}
+  #ptbText{min-height:130px;max-height:190px}
+  .ptb-dialog{max-height:94vh}
+  .ptb-tags{max-height:88px}
+}
+
+/* P0 history thumbnails / cleanup undo */
+#gallery .g.no-thumb{background:linear-gradient(135deg,#fbeaf0,#f6dbe4);display:flex;align-items:center;justify-content:center}
+#gallery .g.no-thumb::before{content:'♡';color:rgba(160,80,110,.35);font-size:22px}
+.hist-clean-preview{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px;min-height:32px}
+.hist-clean-p{width:42px;height:42px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fffafc;display:flex;align-items:center;justify-content:center;color:#c58a9c}
+.hist-clean-p img{width:100%;height:100%;object-fit:cover}
+#histUndoBar{bottom:78px}
+
 </style>
 </head>
 <body>
@@ -416,9 +613,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="pane on" id="p-prompt">
         <div class="flex prompt-row" style="align-items:flex-end"><label style="margin:0">画师串（常驻，自动加在正向最前面）</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveArtistBtn" title="收藏画师串；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrArtist">清空</button></div></div>
         <textarea id="artistStr" rows="2" style="min-height:56px" placeholder="artist:xxx, [artist:yyy], ..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button></div></div>
         <textarea id="prompt" rows="5" placeholder="1girl, pink hair, lace dress, ribbon, soft lighting..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词 (Undesired Content)</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrNeg">一键清空</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词 (Undesired Content)</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrNeg">一键清空</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button></div></div>
         <textarea id="negative" rows="3" placeholder="lowres, bad anatomy..."></textarea>
         <div class="row">
           <div><label>反向预设</label>
@@ -438,6 +635,10 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <div class="pane" id="p-param">
+        <div class="gen-recipe-entry">
+          <div><b>参数方案</b><span>保存整套生成参数，随时一键复用</span></div>
+          <button type="button" class="btn sm" id="genRecipeOpen">📋 方案库 <b id="genRecipeCount">0</b></button>
+        </div>
         <label>尺寸预设</label>
         <select id="sizePreset">
           <option value="832x1216">竖图 Portrait 832×1216</option>
@@ -550,12 +751,32 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
     <div class="body">
       <div class="flex" style="margin-bottom:8px;flex-wrap:wrap">
         <span class="hint" id="hcount"></span>
+        <span class="hint" id="histStorage"></span>
         <span style="margin-left:auto"></span>
         <button class="btn sm" id="manageHist">选择</button>
         <button class="btn sm" id="selAll" style="display:none">全选</button>
+        <button class="btn sm" id="invSel" style="display:none">反选</button>
         <button class="btn sm" id="delSel" style="display:none">删除选中</button>
         <button class="btn sm" id="dlSel" style="display:none">下载选中</button>
         <button class="btn sm" id="clearHist">清空</button>
+      </div>
+      <div class="hist-tools">
+        <input id="histSearch" type="search" placeholder="搜索提示词、种子…" aria-label="搜索历史">
+        <select id="histDate" aria-label="按日期筛选">
+          <option value="all">全部日期</option>
+          <option value="today">今天</option>
+          <option value="yesterday">昨天</option>
+          <option value="week">近 7 天</option>
+          <option value="month">近 30 天</option>
+          <option value="custom">自定义…</option>
+        </select>
+        <span class="hist-range" id="histRange" hidden>
+          <input type="date" id="histFrom" aria-label="起始日期"><span>—</span><input type="date" id="histTo" aria-label="结束日期">
+        </span>
+        <button type="button" class="btn sm hist-star-btn" id="histStarOnly" aria-pressed="false">☆ 只看收藏</button>
+        <button type="button" class="btn sm" id="histLayout" title="切换瀑布流 / 等尺寸">▦ 等尺寸</button>
+        <label class="hist-size">图大小 <input id="histSize" type="range" min="88" max="190" step="2" value="110"></label>
+        <button type="button" class="btn sm" id="histClean">清理</button>
       </div>
       <div class="gallery" id="gallery"></div>
     </div>
@@ -564,10 +785,12 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <div class="win">
     <div class="bar">♡ backup.dat<span class="dots"><i></i><i></i><i></i></span></div>
     <div class="body">
-      <div class="hint">备份包含：接口设置、提示词、画师串收藏、历史图片（含图）。</div>
-      <div class="flex" style="margin-top:8px">
+      <div class="hint">备份包含：接口设置、提示词、收藏库（含封面）、作者与标签、参数方案、历史图片（含图）。</div>
+      <div class="flex" style="margin-top:8px;flex-wrap:wrap">
         <button class="btn sm" id="backupBtn">⇩ 导出备份</button>
         <button class="btn sm" id="restoreBtn">⇧ 导入备份</button>
+        <button class="btn sm" id="snapshotNow">🕘 立即快照</button>
+        <button class="btn sm" id="snapshotOpen">🕘 本机快照 <span id="snapshotCount"></span></button>
       </div>
       <details id="recoveryPanel" style="margin-top:10px">
         <summary>收藏恢复备份 <span id="recoveryCount"></span></summary>
@@ -635,13 +858,19 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <select id="libSort" aria-label="收藏排序">
           <option value="original">原有顺序</option>
           <option value="new">最近添加</option>
+          <option value="recent">最近使用</option>
+          <option value="used">最常用</option>
+          <option value="unused">最久未用</option>
           <option value="star">星标优先</option>
           <option value="name">名称排序</option>
         </select>
         <label class="lib-pill"><input type="checkbox" id="libStarOnly">★ 只看星标</label>
         <button type="button" class="lib-pill lib-batch-toggle" id="libBatchBtn" aria-pressed="false">☐ 多选</button>
+        <button type="button" class="lib-pill lib-tagcloud-toggle" id="libTagCloudBtn" aria-pressed="false" title="展开标签云">☁ 标签云</button>
         <button type="button" class="lib-pill lib-manage-toggle" id="libManageBtn" title="整理作者和标签">⚙ 整理</button>
+        <button type="button" class="lib-pill lib-data-toggle" id="libDataBtn" title="导入 / 导出 / 查重">⇅ 数据</button>
       </div>
+      <div class="lib-tag-cloud" id="libTagCloud" hidden></div>
 
       <div class="lib-applybar">
         <span class="t">完整方案套用</span>
@@ -650,6 +879,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <label class="lib-pill"><input type="checkbox" id="libApplyNeg" checked>反向词</label>
         <label class="lib-pill" id="libApplyParamsWrap"><input type="checkbox" id="libApplyParams" checked>参数</label>
         <span class="grow"></span>
+        <label class="lib-pill"><input type="checkbox" id="libPreviewToggle">先预览</label>
         <label class="lib-pill"><input type="checkbox" id="libJumpGen">套用后跳到生图页</label>
       </div>
       <p class="lib-hint">点卡片上的 <b>套用 / 插入 / 加画师</b> 可一键合并到当前提示词；点卡片查看全部内容、复制或替换。画师类收藏只会追加到画师串，不会覆盖原有画师。</p>
@@ -661,6 +891,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <button type="button" class="btn sm" data-batch="tag">＋标签</button>
         <button type="button" class="btn sm" data-batch="untag">－标签</button>
         <button type="button" class="btn sm" data-batch="author">设作者</button>
+        <button type="button" class="btn sm" data-batch="export">⇩ 导出选中</button>
         <button type="button" class="btn sm danger" data-batch="delete">删除</button>
         <button type="button" class="btn sm" data-batch="done">完成</button>
       </div>
@@ -732,6 +963,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="lib-detail-actions">
         <button type="button" class="btn main" id="libDetailApply">♡ 套用</button>
         <button type="button" class="btn" id="libDetailReplace">替换</button>
+        <button type="button" class="btn" id="libDetailRefreshRecipe" hidden>↻ 更新配方</button>
         <button type="button" class="btn" id="libDetailEdit">编辑</button>
       </div>
     </div>
@@ -754,6 +986,150 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="lib-mg-editor" id="libMgEditor" hidden></div>
     </div>
     <div class="lib-manage-foot">改名 / 合并会同步到所有收藏；删除作者只清除关联，不删除收藏本身。</div>
+  </div>
+</div>
+
+<div id="libApplyPreview" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="libPreviewTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog lib-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="libPreviewTitle">
+    <div class="lib-dialog-head"><span class="lib-detail-title" id="libPreviewTitle">套用预览</span><button type="button" class="lib-x" id="libPreviewClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <div id="libPreviewBody"></div>
+      <div class="lib-detail-actions">
+        <button type="button" class="btn main" id="libPreviewApply">♡ 合并套用</button>
+        <button type="button" class="btn" id="libPreviewReplace">替换套用</button>
+        <button type="button" class="btn" id="libPreviewCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="libData" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="libDataTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog lib-data-dialog" role="dialog" aria-modal="true" aria-labelledby="libDataTitle">
+    <div class="lib-dialog-head"><span id="libDataTitle">⇅ 收藏数据</span><span class="grow"></span><button type="button" class="lib-x" id="libDataClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body" id="libDataBody"></div>
+  </div>
+</div>
+
+<div class="lib-undo-bar" id="libUndoBar" hidden role="status">
+  <span id="libUndoText">已套用</span>
+  <button type="button" class="lib-undo-btn" id="libUndoBtn">撤销</button>
+  <button type="button" class="lib-undo-x" id="libUndoClose" aria-label="关闭撤销条">×</button>
+</div>
+<input type="file" id="libImportInput" accept="application/json,.json" hidden>
+
+<div id="genRecipeModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="genRecipeTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog gen-recipe-dialog" role="dialog" aria-modal="true" aria-labelledby="genRecipeTitle">
+    <div class="lib-dialog-head"><span id="genRecipeTitle">📋 参数方案</span><span class="grow"></span><button type="button" class="lib-x" id="genRecipeClose" aria-label="关闭">×</button></div>
+    <div class="gen-recipe-body">
+      <div class="gen-recipe-save">
+        <input id="genRecipeName" maxlength="40" placeholder="给当前参数起个名字，留空自动命名">
+        <button type="button" class="btn main" id="genRecipeSave">＋ 保存当前参数</button>
+        <button type="button" class="btn" id="genRecipeCancelEdit" hidden>取消改名</button>
+      </div>
+      <div class="gen-recipe-tools">
+        <input id="genRecipeSearch" type="search" placeholder="搜索方案…" aria-label="搜索参数方案">
+        <span id="genRecipeStat"></span>
+      </div>
+      <div class="gen-recipe-list" id="genRecipeList"></div>
+      <p class="gen-recipe-note">只保存生成参数与角色栏，不含接口、提示词和参考图；套用后可在底部撤销。</p>
+    </div>
+  </div>
+</div>
+
+<div id="histCleanModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="histCleanTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog hist-clean-dialog" role="dialog" aria-modal="true" aria-labelledby="histCleanTitle">
+    <div class="lib-dialog-head"><span id="histCleanTitle">🧹 清理历史图片</span><span class="grow"></span><button type="button" class="lib-x" id="histCleanClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <p class="hint">清理后可在底部撤销；如需长期保留，建议先选择并下载，或先导出完整备份。</p>
+      <div class="hist-clean-actions" id="histCleanActions"></div>
+      <div class="hist-clean-preview" id="histCleanPreview"></div>
+    </div>
+  </div>
+</div>
+<div id="histUndoBar" class="lib-undo-bar" hidden><span id="histUndoText"></span><button type="button" class="lib-undo-btn" id="histUndoBtn">撤销</button><button type="button" class="lib-undo-x" id="histUndoClose" aria-label="关闭">×</button></div>
+
+<div id="snapshotModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog snapshot-dialog" role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
+    <div class="lib-dialog-head"><span id="snapshotTitle">🕘 本机快照</span><span class="grow"></span><button type="button" class="lib-x" id="snapshotClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <p class="hint">快照保存在本机浏览器，包含收藏、作者、标签、参数方案和设置，不含历史图片。保留最近 <select id="snapshotMax" aria-label="快照保留数量"><option value="5">5</option><option value="8">8</option><option value="12">12</option><option value="20">20</option></select> 份。</p>
+      <div id="snapshotList"></div>
+      <div class="lib-detail-actions" style="margin-top:10px">
+        <button type="button" class="btn main" id="snapshotCreate">＋ 立即创建快照</button>
+        <button type="button" class="btn" id="snapshotRefresh">刷新</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="genRecipePartial" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="genPartialTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog gen-recipe-dialog" role="dialog" aria-modal="true" aria-labelledby="genPartialTitle">
+    <div class="lib-dialog-head"><span id="genPartialTitle">局部套用参数</span><span class="grow"></span><button type="button" class="lib-x" id="genPartialClose" aria-label="关闭">×</button></div>
+    <div class="gen-recipe-body">
+      <div id="genPartialRows"></div>
+      <div class="lib-detail-actions">
+        <button type="button" class="btn main" id="genPartialApply">套用所选</button>
+        <button type="button" class="btn" id="genPartialCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="promptToolbox" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ptbTitle">
+  <div class="lib-modal-backdrop" data-ptb-close></div>
+  <div class="lib-dialog ptb-dialog">
+    <div class="lib-dialog-head"><span id="ptbTitle">🧰 提示词工具箱</span><div class="ptb-targets"><button type="button" class="ptb-tab on" data-ptb-target="prompt">正向</button><button type="button" class="ptb-tab" data-ptb-target="negative">反向</button></div><span id="ptbTarget" hidden></span><span class="grow"></span><button type="button" class="lib-x" id="ptbClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <div class="ptb-toolbar">
+        <button type="button" class="btn" data-ptb-op="clean">清理空项</button>
+        <button type="button" class="btn" data-ptb-op="dedupe">去重</button>
+        <button type="button" class="btn" data-ptb-op="comma">统一逗号</button>
+        <button type="button" class="btn" data-ptb-op="strip">去掉权重/括号</button>
+        <button type="button" class="btn" data-ptb-op="sort">按字母排序</button>
+        <button type="button" class="btn" data-ptb-op="undo">↶ 撤销上一步</button>
+      </div>
+      <div class="ptb-grid">
+        <div class="ptb-left">
+          <div class="ptb-label">当前提示词 <span id="ptbStats"></span></div>
+          <textarea id="ptbText" spellcheck="false" placeholder="在这里整理、调整权重，或从右侧词库插入标签…"></textarea>
+          <div class="ptb-hint">点下方标签可选中；未选中时「权重 +/-」作用于全部标签。括号内逗号不会被拆开。</div>
+          <div id="ptbTags" class="ptb-tags"></div>
+          <div class="ptb-ops">
+            <small id="ptbSelInfo">未选中标签，权重操作作用于全部</small>
+            <input id="ptbWeightNum" class="ptb-wnum" type="number" min="0.1" max="2" step="0.05" placeholder="权重" aria-label="精确权重">
+            <button type="button" class="btn" data-ptb-op="setweight">设为</button>
+            <button type="button" class="btn" data-ptb-op="weightup">权重 +</button>
+            <button type="button" class="btn" data-ptb-op="weightdown">权重 −</button>
+            <button type="button" class="btn" data-ptb-op="copyother">复制到反向</button>
+            <button type="button" class="btn" data-ptb-op="moveother">移到反向</button>
+            <button type="button" class="btn" data-ptb-op="remove">删除选中</button>
+            <button type="button" class="btn" data-ptb-op="clear">清空</button>
+          </div>
+        </div>
+        <aside class="ptb-lib">
+          <div class="ptb-lib-head"><b>常用词库</b><input id="ptbSearch" type="search" placeholder="搜索中文/英文…"><select id="ptbWordSort" aria-label="词库排序"><option value="cat">分类顺序</option><option value="fav">收藏优先</option><option value="az">A-Z</option></select><button type="button" class="btn" id="ptbAddWord" title="添加自定义词">＋</button></div>
+          <div id="ptbCats" class="ptb-cats"></div>
+          <div id="ptbWords" class="ptb-words"></div>
+          <p class="hint">点词条插入到光标处；英文为主，中文可搜。</p>
+        </aside>
+      </div>
+      <div class="ptb-prefix">
+        <input id="ptbPrefix" placeholder="前缀，如 masterpiece, best quality">
+        <button type="button" class="btn" data-ptb-op="prefix">加到最前</button>
+        <input id="ptbSuffix" placeholder="后缀，如 detailed background">
+        <button type="button" class="btn" data-ptb-op="suffix">加到最后</button>
+      </div>
+      <div class="ptb-actions">
+        <button type="button" class="btn main" id="ptbApply">应用到正向词</button>
+        <button type="button" class="btn" id="ptbCancel">取消</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -848,6 +1224,74 @@ function splitArtistPrompt(fullPrompt){
 function syncCurrentRecord(){const rec=currentRecords[curIdx];lastSeed=rec?.seed??null;$('stSeed').textContent='seed: '+(lastSeed??'-');}
 function transactionDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('数据库事务失败'));});}
 async function waitDB(){if(db)return db;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('历史数据库尚未就绪')),10000);dbReq.addEventListener('success',()=>{clearTimeout(timer);resolve(dbReq.result);},{once:true});dbReq.addEventListener('error',()=>{clearTimeout(timer);reject(dbReq.error);},{once:true});});}
+/* ---------- collection covers (IndexedDB) ---------- */
+const coverCache=new Map();
+async function coverGet(id){
+  if(!id)return '';
+  if(coverCache.has(id))return coverCache.get(id)||'';
+  const database=await waitDB();
+  return new Promise((resolve,reject)=>{
+    const req=database.transaction('covers').objectStore('covers').get(id);
+    req.onsuccess=()=>{const v=typeof req.result==='string'?req.result:'';coverCache.set(id,v);resolve(v);};
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function coverPut(id,data){
+  if(!id||typeof data!=='string'||!data)return;
+  const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx);
+  tx.objectStore('covers').put(data,id);await done;coverCache.set(id,data);
+}
+async function coverDelete(id){
+  if(!id)return;coverCache.delete(id);
+  const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx);
+  tx.objectStore('covers').delete(id);await done;
+}
+async function coverAll(){
+  const database=await waitDB();
+  return new Promise((resolve,reject)=>{
+    const out={},req=database.transaction('covers').objectStore('covers').openCursor();
+    req.onsuccess=()=>{const c=req.result;if(!c){resolve(out);return;}out[String(c.key)]=c.value;c.continue();};
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function coverGc(){
+  const all=await coverAll(),keep=new Set((libData||[]).map(x=>x&&x.id).filter(Boolean));
+  const stale=Object.keys(all).filter(k=>!keep.has(k));
+  if(!stale.length)return;
+  const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx);
+  stale.forEach(k=>{tx.objectStore('covers').delete(k);coverCache.delete(k);});
+  await done;
+}
+async function migrateLibCovers(){
+  if(!Array.isArray(libData)||!libData.length)return;
+  let changed=false;
+  for(const item of libData){
+    if(!item||typeof item.id!=='string')continue;
+    if(typeof item.img==='string'&&item.img.startsWith('data:image/')){
+      try{await coverPut(item.id,item.img);delete item.img;changed=true;}
+      catch(e){console.warn('cover migrate item',item.id,e);}
+    }
+  }
+  if(changed){
+    try{commitLib(libData);}catch(e){console.warn('cover commit',e);}
+    renderLib();if(libUiDetailId)showLibDetail(libData.find(x=>x.id===libUiDetailId));
+  }
+  try{await coverGc();}catch(e){console.warn('cover gc',e);}
+}
+async function hydrateLibCovers(root){
+  const host=root||document;
+  const els=Array.from(host.querySelectorAll('img[data-cover-id]'));
+  await Promise.all(els.map(async el=>{
+    const id=el.getAttribute('data-cover-id');if(!id)return;
+    try{
+      const data=await coverGet(id);
+      if(!data)return;
+      el.src=data;el.hidden=false;
+      const glyph=el.parentNode&&el.parentNode.querySelector('.lib-cover-glyph');
+      if(glyph)glyph.hidden=true;
+    }catch(e){}
+  }));
+}
 async function saveHistoryRecord(record){const database=await waitDB();const tx=database.transaction('h','readwrite');const done=transactionDone(tx);const request=tx.objectStore('h').add(record);request.onsuccess=()=>record.id=request.result;await done;renderHist();}
 function validateGeneration(){
  for(const id of ['width','height']){const n=Number($(id).value);if(!Number.isInteger(n)||n<64||n>8192||n%64)throw new Error('宽高须为 64～8192 的 64 倍数；服务端可能有更低限制');}
@@ -987,6 +1431,33 @@ $('presetSelect').onchange=()=>{
   saveCfg();
   toast('已切换到预设：'+name);
 };
+
+/* ---------- 参数方案（生成参数预设） ---------- */
+const GEN_RECIPE_KEY='ovoGenRecipes';
+function genRecipesGet(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(GEN_RECIPE_KEY)||'[]');
+    if(!Array.isArray(raw))return [];
+    return raw.filter(r=>r&&typeof r==='object'&&typeof r.id==='string'&&typeof r.name==='string'&&r.params&&typeof r.params==='object'&&!Array.isArray(r.params))
+      .map(r=>({id:r.id,name:r.name,params:r.params,time:Number(r.time)||Date.now(),useCount:Math.max(0,Math.floor(Number(r.useCount)||0)),lastUsed:Math.max(0,Number(r.lastUsed)||0)}));
+  }catch(e){return []}
+}
+function genRecipesSet(list){
+  try{localStorage.setItem(GEN_RECIPE_KEY,JSON.stringify((list||[]).slice(0,60)));}catch(e){throw new Error('保存方案失败：'+(e.message||'存储空间可能已满'));}
+}
+function genRecipeNewId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function genRecipeDefaultName(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return '方案 '+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function genRecipeApplyToPage(recipe){
+  if(!recipe||!window.ovoRecipe)return false;
+  const snapshot=window.ovoRecipe.snapshot();
+  if(!window.ovoRecipe.apply(recipe.params))return false;
+  try{window.ovoRecipe.showUndo('已套用参数方案「'+(recipe.name||'未命名')+'」',snapshot);}catch(e){}
+  return true;
+}
+
 
 /* ---------- tabs & sliders ---------- */
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab,.pane').forEach(x=>x.classList.remove('on'));t.classList.add('on');$(t.dataset.p).classList.add('on')});
@@ -1275,39 +1746,139 @@ $('toVibe').onclick=()=>{if(!current[curIdx])return;vibes.push({src:current[curI
 $('reuseSeed').onclick=()=>{if(lastSeed!=null){$('seed').value=lastSeed;toast('种子已填入')}};
 
 /* ---------- history (IndexedDB) ---------- */
-let db;const dbReq=indexedDB.open('ovo-nai',1);
-dbReq.onupgradeneeded=()=>dbReq.result.createObjectStore('h',{keyPath:'id',autoIncrement:true});
-dbReq.onsuccess=()=>{db=dbReq.result;renderHist()};
-function addHist(src,seed){if(!db)return;db.transaction('h','readwrite').objectStore('h').add({src,seed,prompt:$('prompt').value,t:Date.now()}).onsuccess=renderHist}
-let manageMode=false,selIds=new Set();
-let histShow=30,histIO=null;
-function renderHist(){if(!db)return;const st=db.transaction('h').objectStore('h');st.count().onsuccess=ce=>{const total=ce.target.result;const all=[];
-  st.openCursor(null,'prev').onsuccess=e=>{const c=e.target.result;if(c&&all.length<histShow){all.push(c.value);c.continue();return}
-  const gal=$('gallery');gal.innerHTML='';gal.classList.toggle('manage',manageMode);
-  const upd=()=>$('hcount').textContent='共 '+total+' 张'+(manageMode?' · 已选 '+selIds.size:'');upd();
-  if(histIO)histIO.disconnect();histIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.src=x.target.dataset.src;histIO.unobserve(x.target)}}),{rootMargin:'200px'}):null;
-  const frag=document.createDocumentFragment();
-  all.forEach(h=>{const g=document.createElement('div');g.className='g'+(selIds.has(h.id)?' sel':'');
-  const im=new Image();im.decoding='async';im.title='seed '+h.seed+'\n'+h.prompt;if(histIO){im.dataset.src=h.src;histIO.observe(im)}else im.src=h.src;g.appendChild(im);
-  if(manageMode){const cb=document.createElement('input');cb.type='checkbox';cb.className='cb';cb.checked=selIds.has(h.id);
-    const tog=on=>{on?selIds.add(h.id):selIds.delete(h.id);cb.checked=on;g.classList.toggle('sel',on);upd()};
-    cb.onclick=ev=>ev.stopPropagation();cb.onchange=()=>tog(cb.checked);g.appendChild(cb);g.onclick=()=>tog(!selIds.has(h.id))}
-  else g.onclick=()=>{
-  previewSource='gallery';
-  currentRecords = all.map(record=>({...record}));
-  current = all.map(x => x.src); // 把画廊当前展示的图全给弹窗
-  curIdx = all.findIndex(x => x.id === h.id);
-  lastSeed = h.seed;
-  showCur(); // ★ 改成只更新大图
-  openModal(current[curIdx]); // 直接弹窗
-  $('stSeed').textContent='seed: '+h.seed;
+let db;const dbReq=indexedDB.open('ovo-nai',3);
+dbReq.onupgradeneeded=()=>{
+  const d=dbReq.result;
+  if(!d.objectStoreNames.contains('h'))d.createObjectStore('h',{keyPath:'id',autoIncrement:true});
+  if(!d.objectStoreNames.contains('snap'))d.createObjectStore('snap',{keyPath:'id',autoIncrement:true});
+  if(!d.objectStoreNames.contains('covers'))d.createObjectStore('covers');
 };
-  frag.appendChild(g)});gal.appendChild(frag);
-  if(total>all.length){const b=document.createElement('button');b.className='btn sm';b.style.gridColumn='1/-1';b.textContent='加载更多（还有 '+(total-all.length)+' 张）';b.onclick=()=>{histShow+=30;renderHist()};gal.appendChild(b)}
-  }}}
-$('manageHist').onclick=()=>{manageMode=!manageMode;selIds.clear();$('manageHist').textContent=manageMode?'完成':'选择';$('selAll').style.display=manageMode?'':'none';$('delSel').style.display=manageMode?'':'none';$('dlSel').style.display=manageMode?'':'none';renderHist()};
+dbReq.onsuccess=()=>{db=dbReq.result;renderHist();if(window.snapshotRefresh)window.snapshotRefresh();migrateLibCovers().catch(e=>console.warn('cover migration',e));};
+function addHist(src,seed){if(!db)return;db.transaction('h','readwrite').objectStore('h').add({src,seed,prompt:$('prompt').value,model:($('model')||{}).value||'',star:false,t:Date.now()}).onsuccess=renderHist}
+let manageMode=false,selIds=new Set();
+let histShow=30,histIO=null,histQuery='',histDate='all',histStar=false,histLayoutMode='grid',histSize=110,histRenderSeq=0;
+function fmtBytes(n){n=Math.max(0,Number(n)||0);if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function histStart(mode){
+  const d=new Date();d.setHours(0,0,0,0);
+  if(mode==='today')return d.getTime();
+  if(mode==='yesterday')return d.getTime()-86400000;
+  if(mode==='week')return d.getTime()-6*86400000;
+  if(mode==='month')return d.getTime()-29*86400000;
+  return 0;
+}
+function histDayLabel(t){const d=new Date(t||0);const n=new Date();const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();if(same(d,n))return '今天';const y=new Date(n.getTime()-86400000);if(same(d,y))return '昨天';return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+async function renderHist(){
+  if(!db)return;
+  const seq=++histRenderSeq;
+  let rows;try{rows=await dbAll();}catch(e){return;}
+  if(seq!==histRenderSeq)return;
+  const total=rows.length,start=histStart(histDate),q=histQuery.trim().toLowerCase();
+  const filtered=rows.filter(h=>{
+    if(histStar&&!h.star)return false;
+    if(start&&(Number(h.t)||0)<start)return false;
+    if(q){const hay=((h.prompt||'')+' '+(h.seed==null?'':h.seed)+' '+(h.model||'')).toLowerCase();if(!hay.includes(q))return false;}
+    return true;
+  }).sort((a,b)=>(Number(b.t)||0)-(Number(a.t)||0));
+  const shown=filtered.slice(0,histShow);
+  const gal=$('gallery');if(!gal)return;
+  gal.innerHTML='';gal.classList.toggle('manage',manageMode);
+  gal.classList.toggle('hist-masonry',histLayoutMode==='masonry');
+  gal.style.setProperty('--hs',histSize+'px');
+  const upd=()=>{
+    const hc=$('hcount');
+    if(hc)hc.textContent='共 '+total+' 张'+(filtered.length!==total?' · 筛选 '+filtered.length+' 张':'')+(manageMode?' · 已选 '+selIds.size:'');
+    const hs=$('histStorage');
+    if(hs)hs.textContent='约 '+fmtBytes(rows.reduce((n,h)=>n+Math.floor((h.src||'').length*0.75),0));
+  };upd();
+  if(histIO)histIO.disconnect();histIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.src=x.target.dataset.src;histIO.unobserve(x.target)}}),{rootMargin:'200px'}):null;
+  const frag=document.createDocumentFragment();let lastDay='';
+  shown.forEach(h=>{
+    if(histLayoutMode!=='masonry'){
+      const day=histDayLabel(h.t);
+      if(day!==lastDay){lastDay=day;const gh=document.createElement('div');gh.className='hist-group';gh.textContent=day;frag.appendChild(gh);}
+    }
+    const g=document.createElement('div');g.className='g'+(selIds.has(h.id)?' sel':'');
+    const im=new Image();im.decoding='async';im.title='seed '+h.seed+'\n'+(h.prompt||'');if(histIO){im.dataset.src=h.src;histIO.observe(im)}else im.src=h.src;g.appendChild(im);
+    if(!manageMode){
+      const star=document.createElement('button');star.type='button';star.className='hist-star'+(h.star?' on':'');star.textContent=h.star?'★':'☆';star.title=h.star?'取消收藏':'收藏这张图';star.setAttribute('aria-label',star.title);
+      star.onclick=async ev=>{ev.stopPropagation();await toggleHistStar(h);};g.appendChild(star);
+      g.onclick=()=>{
+        previewSource='gallery';
+        currentRecords=filtered.map(record=>({...record}));
+        current=filtered.map(x=>x.src);
+        curIdx=filtered.findIndex(x=>x.id===h.id);
+        lastSeed=h.seed;showCur();openModal(current[curIdx]);
+        $('stSeed').textContent='seed: '+h.seed;
+      };
+    }else{
+      const cb=document.createElement('input');cb.type='checkbox';cb.className='cb';cb.checked=selIds.has(h.id);
+      const tog=on=>{on?selIds.add(h.id):selIds.delete(h.id);cb.checked=on;g.classList.toggle('sel',on);upd()};
+      cb.onclick=ev=>ev.stopPropagation();cb.onchange=()=>tog(cb.checked);g.appendChild(cb);g.onclick=()=>tog(!selIds.has(h.id));
+    }
+    frag.appendChild(g);
+  });
+  gal.appendChild(frag);
+  if(!shown.length){const e=document.createElement('div');e.className='hist-empty';e.innerHTML='<b>没有匹配的历史图片</b><span>换个筛选条件，或先画一张图。</span>';gal.appendChild(e);}
+  if(filtered.length>shown.length){const b=document.createElement('button');b.className='btn sm';b.style.gridColumn='1/-1';b.textContent='加载更多（还有 '+(filtered.length-shown.length)+' 张）';b.onclick=()=>{histShow+=30;renderHist()};gal.appendChild(b)}
+}
+async function toggleHistStar(h){
+  try{
+    const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx),st=tx.objectStore('h');
+    const req=st.get(h.id);
+    req.onsuccess=()=>{const row=req.result;if(row){row.star=!row.star;st.put(row);}};
+    await done;renderHist();
+  }catch(e){toast('收藏状态保存失败：'+e.message);}
+}
+$('manageHist').onclick=()=>{manageMode=!manageMode;selIds.clear();$('manageHist').textContent=manageMode?'完成':'选择';$('selAll').style.display=manageMode?'':'none';$('invSel').style.display=manageMode?'':'none';$('delSel').style.display=manageMode?'':'none';$('dlSel').style.display=manageMode?'':'none';renderHist()};
 $('selAll').onclick=()=>{if(!db)return;db.transaction('h').objectStore('h').getAllKeys().onsuccess=e=>{selIds=new Set(e.target.result);renderHist()}};
 $('delSel').onclick=async()=>{if(!selIds.size)return toast('请先勾选图片');if(!confirm('删除选中的 '+selIds.size+' 张？'))return;try{const database=await waitDB();const ids=new Set(selIds);const tx=database.transaction('h','readwrite');const done=transactionDone(tx);ids.forEach(id=>tx.objectStore('h').delete(id));await done;removePreviewRecords(ids);selIds.clear();renderHist();toast('已删除');}catch(e){toast('删除失败：'+e.message);}};
+let histSearchTimer=null;
+$('histSearch').oninput=()=>{clearTimeout(histSearchTimer);histSearchTimer=setTimeout(()=>{histQuery=$('histSearch').value;histShow=30;renderHist()},180)};
+$('histDate').onchange=()=>{histDate=$('histDate').value;histShow=30;renderHist()};
+$('histStarOnly').onclick=()=>{histStar=!histStar;$('histStarOnly').setAttribute('aria-pressed',histStar?'true':'false');$('histStarOnly').textContent=histStar?'★ 只看收藏':'☆ 只看收藏';histShow=30;renderHist()};
+$('histLayout').onclick=()=>{histLayoutMode=histLayoutMode==='masonry'?'grid':'masonry';$('histLayout').textContent=histLayoutMode==='masonry'?'▤ 瀑布流':'▦ 等尺寸';renderHist()};
+let histSizeTimer=null;
+$('histSize').oninput=()=>{histSize=Number($('histSize').value)||110;clearTimeout(histSizeTimer);histSizeTimer=setTimeout(renderHist,80)};
+async function deleteHistIds(ids){
+  if(!ids||!ids.size)return;
+  const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx);
+  ids.forEach(id=>tx.objectStore('h').delete(id));await done;
+  ids.forEach(id=>selIds.delete(id));removePreviewRecords(ids);renderHist();
+}
+async function histCleanBuckets(){
+  const rows=await dbAll(),now=Date.now(),oldCut=now-30*86400000;
+  const seen=new Set(),dups=new Set();
+  rows.forEach(h=>{const key=String(h.src||'');if(seen.has(key))dups.add(h.id);else seen.add(key)});
+  return {
+    unstar:rows.filter(h=>!h.star).map(h=>h.id),
+    old:rows.filter(h=>Number(h.t)&&Number(h.t)<oldCut).map(h=>h.id),
+    dup:[...dups]
+  };
+}
+async function openHistClean(){
+  const modal=$('histCleanModal');if(!modal)return;
+  const b=await histCleanBuckets();
+  const rows=[
+    ['unstar','清理未收藏','未收藏的图片',b.unstar.length],
+    ['old','清理 30 天前','30 天以前的历史图',b.old.length],
+    ['dup','清理重复图','内容完全相同的图',b.dup.length]
+  ];
+  $('histCleanActions').innerHTML=rows.map(([k,t,s,n])=>'<div class="hist-clean-row"><span>'+t+'<br><small>'+s+'</small></span><button type="button" class="btn sm" data-hist-clean="'+k+'"'+(n?'':' disabled')+'>清理 '+n+' 张</button></div>').join('');
+  modal.hidden=false;
+}
+$('histClean').onclick=()=>{openHistClean().catch(e=>toast('读取历史失败：'+e.message))};
+$('histCleanClose').onclick=()=>{$('histCleanModal').hidden=true};
+$('histCleanModal').addEventListener('click',async e=>{
+  if(e.target.classList.contains('lib-modal-backdrop')){$('histCleanModal').hidden=true;return;}
+  const btn=e.target.closest('[data-hist-clean]');if(!btn)return;
+  const kind=btn.getAttribute('data-hist-clean');
+  const b=await histCleanBuckets();const ids=new Set(b[kind]||[]);
+  if(!ids.size)return;
+  const label=kind==='unstar'?'未收藏的图片':kind==='old'?'30 天前的图片':'重复图片';
+  if(!confirm('确定清理 '+ids.size+' 张'+label+'？删除后可在底部撤销。'))return;
+  try{await deleteHistIds(ids);$('histCleanModal').hidden=true;toast('已清理 '+ids.size+' 张');}catch(err){toast('清理失败：'+err.message)}
+});
+
 
   $('dlSel').onclick=async()=>{
   if(!selIds.size)return toast('请先勾选要下载的图片');
@@ -1506,6 +2077,59 @@ try{$('artPanel').open=localStorage.getItem('ovoPromptLibraryCollapsed')!=='1';}
 $('artPanel').addEventListener('toggle',()=>{try{localStorage.setItem('ovoPromptLibraryCollapsed',$('artPanel').open?'0':'1');}catch(e){}});
 /* ---------- backup / restore ---------- */
 async function dbAll(){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('h').objectStore('h').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+/* ---------- local snapshots (metadata only) ---------- */
+const SNAPSHOT_MAX=8;
+function snapshotMax(){const n=Number(localStorage.ovoSnapMax);return Number.isFinite(n)&&n>=3?Math.min(30,Math.floor(n)):SNAPSHOT_MAX;}
+async function snapshotPayload(label){
+  return {time:Date.now(),label:String(label||'手动快照').slice(0,40),cfg:localStorage.ovoCfg||'',presets:getPresets(),genRecipes:(typeof genRecipesGet==='function'?genRecipesGet():[]),authors:localStorage.ovoAuthors||'',artists:localStorage.ovoArtists||'[]',libData:JSON.parse(JSON.stringify(libData||[])),artistStr:($('artistStr')||{}).value||'',tagColors:localStorage.getItem('ovoTagColors')||'{}',covers:await coverAll()};
+}
+async function snapshotList(){
+  const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('snap').objectStore('snap').getAll();req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>b.time-a.time));req.onerror=()=>reject(req.error);});
+}
+async function snapshotAdd(label){
+  const payload=await snapshotPayload(label);
+  const database=await waitDB(),tx=database.transaction('snap','readwrite'),done=transactionDone(tx),st=tx.objectStore('snap');
+  st.add(payload);await done;
+  await snapshotPrune();
+  try{if(window.snapshotRefresh)await window.snapshotRefresh();}catch(e){}
+  return payload;
+}
+async function snapshotPrune(){
+  const all=await snapshotList(),max=snapshotMax();
+  if(all.length>max){const database=await waitDB(),old=all.slice(max),t2=database.transaction('snap','readwrite'),d2=transactionDone(t2);old.forEach(x=>t2.objectStore('snap').delete(x.id));await d2;}
+}
+async function snapshotDelete(id){const database=await waitDB(),tx=database.transaction('snap','readwrite'),done=transactionDone(tx);tx.objectStore('snap').delete(id);await done;}
+function autoSnapshot(label){snapshotAdd(label).catch(e=>console.warn('snapshot',e));}
+async function snapshotRestore(id){
+  const rows=await snapshotList(),row=rows.find(x=>x.id===id);if(!row)throw new Error('快照不存在');
+  if(!confirm('恢复这份快照会覆盖当前设置、收藏、作者、标签和参数方案。确定继续？'))return false;
+  await snapshotAdd('恢复快照前');
+  if(row.cfg)localStorage.ovoCfg=row.cfg;else localStorage.removeItem('ovoCfg');
+  if(row.presets)localStorage.ovoPresets=JSON.stringify(row.presets);else localStorage.removeItem('ovoPresets');
+  if(row.genRecipes)localStorage.ovoGenRecipes=JSON.stringify(row.genRecipes);else localStorage.removeItem('ovoGenRecipes');
+  localStorage.ovoAuthors=row.authors||'[]';
+  localStorage.ovoArtists=row.artists||'[]';
+  localStorage.ovoLib=JSON.stringify(row.libData||[]);
+  localStorage.ovoArtist=row.artistStr||'';
+  if(row.tagColors)localStorage.ovoTagColors=row.tagColors;else localStorage.removeItem('ovoTagColors');
+  if(row.covers){const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx),store=tx.objectStore('covers');store.clear();for(const [k,v] of Object.entries(row.covers)){if(typeof v==='string')store.put(v,k);}await done;coverCache.clear();}
+  location.reload();return true;
+}
+async function renderSnapshotList(){
+  const box=$('snapshotList');if(!box)return;
+  let rows;try{rows=await snapshotList();}catch(e){box.innerHTML='<p class="hint">读取快照失败：'+esc(e.message)+'</p>';return;}
+  const cnt=$('snapshotCount');if(cnt)cnt.textContent=rows.length?'('+rows.length+')':'';
+  if(!rows.length){box.innerHTML='<p class="hint">还没有快照。删除收藏、合并作者、删除标签或导入备份前会自动创建。</p>';return;}
+  box.innerHTML=rows.map(r=>{
+    const d=new Date(r.time),t=d.toLocaleString('zh-CN',{hour12:false});
+    const n=(r.libData||[]).length;
+    return '<div class="snap-row"><div class="snap-main"><b>'+esc(r.label||'快照')+'</b><small>'+esc(t)+' · 收藏 '+n+' 条 · 作者 '+((()=>{try{return (JSON.parse(r.authors||'[]')||[]).length}catch(e){return 0}})())+' 位</small></div><div class="snap-actions"><button type="button" class="btn sm" data-snap-act="restore" data-id="'+attr(r.id)+'">恢复</button><button type="button" class="btn sm danger" data-snap-act="delete" data-id="'+attr(r.id)+'">删除</button></div></div>';
+  }).join('');
+}
+async function snapshotNow(){
+  try{await snapshotAdd('手动快照');await renderSnapshotList();toast('已创建本机快照');}catch(e){toast('快照失败：'+e.message,5000);}
+}
+
 function validateBackup(data){
  if(!data||typeof data!=='object'||data.app!=='OVONovelAI')throw new Error('不是有效的 OVO 备份');
  for(const k of ['artists','history','libData','authors'])if(data[k]!==undefined&&!Array.isArray(data[k]))throw new Error(k+' 格式不正确');
@@ -1514,6 +2138,9 @@ function validateBackup(data){
  if(data.cfg?.chars!==undefined&&(!Array.isArray(data.cfg.chars)||data.cfg.chars.some(c=>!c||typeof c.p!=='string'||(c.n!==undefined&&typeof c.n!=='string'))))throw new Error('角色数据格式不正确');
  if(data.cfg?.models!==undefined&&(!Array.isArray(data.cfg.models)||data.cfg.models.some(m=>typeof m!=='string')))throw new Error('模型列表格式不正确');
  if(data.presets!==undefined&&(!data.presets||typeof data.presets!=='object'||Array.isArray(data.presets)))throw new Error('接口预设格式不正确');
+ if(data.genRecipes!==undefined&&(!Array.isArray(data.genRecipes)||data.genRecipes.some(r=>!r||typeof r.name!=='string'||!r.params||typeof r.params!=='object'||Array.isArray(r.params))))throw new Error('参数方案格式不正确');
+ if(data.tagColors!==undefined&&(!data.tagColors||typeof data.tagColors!=='object'||Array.isArray(data.tagColors)))throw new Error('标签颜色格式不正确');
+ if(data.covers!==undefined&&(!data.covers||typeof data.covers!=='object'||Array.isArray(data.covers)))throw new Error('封面数据格式不正确');
  for(const row of data.artists||[])if(!row||typeof row.name!=='string'||typeof row.tags!=='string')throw new Error('提示词库条目不正确');
  for(const row of data.libData||[])if(!row||['name','artist','prompt','neg'].some(k=>row[k]!==undefined&&typeof row[k]!=='string')||(row.img&&!safeImageSrc(row.img)))throw new Error('收藏条目不正确');
  for(const row of data.history||[])if(!row||typeof row.src!=='string'||!safeImageSrc(row.src))throw new Error('历史图片数据不正确');
@@ -1524,39 +2151,106 @@ $('backupBtn').onclick=async()=>{
   const includeKeys=confirm('备份是否包含 API 密钥？\n确定：包含，请私密保管。\n取消：仍导出备份，但去掉密钥。');
   const cfg=JSON.parse(localStorage.ovoCfg||'{}'),presets=getPresets();
   if(!includeKeys){cfg.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
-  toast('正在打包备份…');const history=await dbAll();
-  const data={app:'OVONovelAI',ver:5,time:new Date().toISOString(),cfg,presets,artists,authors,history,artistStr:$('artistStr').value,libData};
-  downloadBlob(new Blob([JSON.stringify(data)],{type:'application/json'}),'OVO_backup_'+new Date().toISOString().slice(0,10)+'.json');
+  toast('正在打包备份…');const history=await dbAll();const covers=await coverAll();
+  const data={app:'OVONovelAI',ver:8,time:new Date().toISOString(),cfg,presets,genRecipes:genRecipesGet(),tagColors:libTagColorMap(),artists,authors,history,artistStr:$('artistStr').value,libData,covers};
+  const payload=JSON.stringify(data);
+  toast('备份约 '+fmtBytes(payload.length)+'，开始下载…',4000);
+  downloadBlob(new Blob([payload],{type:'application/json'}),'OVO_backup_'+new Date().toISOString().slice(0,10)+'.json');
   toast('备份已导出（'+history.length+' 张历史）');
  }catch(e){toast('备份失败：'+e.message,6000);}
 };
+async function readTextWithProgress(file,label){
+  if(!file.stream)return file.text();
+  const reader=file.stream().getReader(),chunks=[];let got=0,last=-1;
+  for(;;){
+    const {done,value}=await reader.read();if(done)break;
+    chunks.push(value);got+=value.length;
+    const pct=file.size?Math.min(100,Math.round(got/file.size*100)):0;
+    if(pct>=last+4||pct===100){last=pct;toast(label+' '+pct+'%',60000);}
+  }
+  toast(label+' 100%',60000);
+  return new Blob(chunks).text();
+}
 $('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=async()=>{
  const file=fi.files[0];if(!file)return;
  try{
-  const data=JSON.parse(await file.text());validateBackup(data);
+  const data=JSON.parse(await readTextWithProgress(file,'正在读取备份'));validateBackup(data);
   if(!confirm('导入会覆盖备份中包含的设置、收藏和历史图片。\n建议先导出当前备份。确定继续？'))return;
-  const updates={};
+  autoSnapshot('导入备份前');
+  const updates={};const idMap={};
   if(data.cfg)updates.ovoCfg=JSON.stringify(data.cfg);
   if(data.artists)updates.ovoArtists=JSON.stringify(data.artists);
   if(data.authors)updates.ovoAuthors=JSON.stringify(data.authors);
-  if(data.libData)updates.ovoLib=JSON.stringify(data.libData.map(x=>({...x,id:makeId()})));
+  if(data.libData)updates.ovoLib=JSON.stringify(data.libData.map(x=>{const id=makeId();if(x&&x.id)idMap[x.id]=id;return {...x,id};}));
   if(data.presets)updates.ovoPresets=JSON.stringify(data.presets);
+  if(data.genRecipes)updates.ovoGenRecipes=JSON.stringify(data.genRecipes);
+  if(data.tagColors)updates.ovoTagColors=JSON.stringify(data.tagColors);
   if(typeof data.artistStr==='string')updates.ovoArtist=data.artistStr;
   const old=Object.fromEntries(Object.keys(updates).map(k=>[k,localStorage.getItem(k)]));
   try{
    if(data.history)await waitDB();
    if(Object.hasOwn(updates,'ovoLib'))preserveDamagedLib();
    for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
-   if(data.history){const tx=db.transaction('h','readwrite');const done=transactionDone(tx);const store=tx.objectStore('h');store.clear();for(const row of data.history){const h={...row};delete h.id;store.add(h);}await done;}
+   if(data.history){
+     const tx=db.transaction('h','readwrite'),done=transactionDone(tx);tx.objectStore('h').clear();await done;
+     const rows=data.history,step=40;
+     for(let i=0;i<rows.length;i+=step){
+       const tx2=db.transaction('h','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('h');
+       rows.slice(i,i+step).forEach(row=>{const h={...row};delete h.id;st.add(h);});
+       await d2;
+       const n=Math.min(i+step,rows.length);toast('正在恢复历史 '+n+'/'+rows.length+' · '+Math.round(n/Math.max(1,rows.length)*100)+'%',60000);
+     }
+     await new Promise(r=>setTimeout(r,250));
+     if(window.resetHistMeta)await window.resetHistMeta();
+     if(window.migrateHistMeta)await window.migrateHistMeta();
+   }
+   if(data.covers){
+     const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx),store=tx.objectStore('covers');store.clear();await done;
+     const entries=Object.entries(data.covers),step=40;
+     for(let i=0;i<entries.length;i+=step){
+       const tx2=database.transaction('covers','readwrite'),d2=transactionDone(tx2),st2=tx2.objectStore('covers');
+       entries.slice(i,i+step).forEach(([k,v])=>{const nk=idMap[k]||k;if(nk&&typeof v==='string')st2.put(v,nk);});
+       await d2;
+       const n=Math.min(i+step,entries.length);toast('正在恢复封面 '+n+'/'+entries.length+' · '+Math.round(n/Math.max(1,entries.length)*100)+'%',60000);
+     }
+   }
+   coverCache.clear();
   }catch(e){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_) {}}throw e;}
   artists=JSON.parse(localStorage.ovoArtists||'[]');
   try{const ar=JSON.parse(localStorage.ovoAuthors||'[]');authors=Array.isArray(ar)?ar:[];}catch(e){authors=[];}
   loadLibrary();normalizeCollectionKinds();migrateQuickPrompts();$('artistStr').value=localStorage.ovoArtist||'';
   loadCfg();renderPresets();renderChars();renderArtists();renderLib();renderHist();resetLibForm();
+  try{if(window.genRecipeRefresh)window.genRecipeRefresh();}catch(e){}
   current=[];currentRecords=[];curIdx=0;lastSeed=null;$('results').innerHTML='';$('stage').innerHTML='<div class="empty">备份已恢复，请从画廊选择图片</div>';$('stSeed').textContent='seed: -';
   CFG_IDS.forEach(id=>$(id).dispatchEvent(new Event('input')));toast('备份已恢复');
  }catch(e){toast('导入失败：'+e.message,6000);}
 };fi.click();};
+$('snapshotNow').onclick=()=>snapshotNow();
+$('snapshotOpen').onclick=async()=>{const m=$('snapshotModal');if(!m)return;m.hidden=false;const sm=$('snapshotMax');if(sm)sm.value=String(snapshotMax());await renderSnapshotList();};
+$('snapshotClose').onclick=()=>{$('snapshotModal').hidden=true};
+$('snapshotCreate').onclick=()=>snapshotNow();
+$('snapshotRefresh').onclick=()=>renderSnapshotList();
+$('snapshotModal').addEventListener('click',async e=>{
+  if(e.target.classList.contains('lib-modal-backdrop')){$('snapshotModal').hidden=true;return;}
+  const btn=e.target.closest('[data-snap-act]');if(!btn)return;
+  const id=Number(btn.getAttribute('data-id'));
+  if(btn.getAttribute('data-snap-act')==='restore'){
+    try{await snapshotRestore(id);}catch(err){toast('恢复失败：'+err.message,5000)}
+  }else{
+    if(!confirm('删除这份快照？'))return;
+    try{await snapshotDelete(id);await renderSnapshotList();toast('快照已删除');}catch(err){toast('删除失败：'+err.message)}
+  }
+});
+const snapMaxSel=$('snapshotMax');
+if(snapMaxSel)snapMaxSel.onchange=async()=>{try{localStorage.ovoSnapMax=snapMaxSel.value;await snapshotPrune();await renderSnapshotList();toast('快照保留上限已改为 '+snapMaxSel.value+' 份');}catch(e){toast('设置失败：'+e.message)}};
+window.snapshotRefresh=renderSnapshotList;
+renderSnapshotList();
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const sm=$('snapshotModal'),hc=$('histCleanModal');
+  if(sm&&!sm.hidden){sm.hidden=true;return;}
+  if(hc&&!hc.hidden){hc.hidden=true;return;}
+});
 // 监听页面重新可见事件，自动修复裂图
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
@@ -1644,11 +2338,11 @@ function normalizeCollectionKinds(){
   libData=libData.map(item=>{if(LIB_KIND_NAMES[item.kind])return item;changed=true;return Object.assign({},item,{kind:collectionKind(item)});});
   if(changed)try{commitLib(libData);}catch(e){toast('素材类型迁移未保存：'+e.message,5000);}
 }
-let libPage=1,libKindFilter='all',libCategoryFilter='',libSearchQuery='',libAuthorFilter='',libTagFilter='';
+let libPage=1,libKindFilter='all',libCategoryFilter='',libSearchQuery='',libAuthorFilter='',libTagFilter='',libTagCloudOpen=false;
 let libMgTab='authors',libMgQuery='',libMgEditing=null,libMgAvatar=null;
 let libBatchMode=false;
 const libSelected=new Set();
-let libEditingId=null,libEditorCover='',libUiDetailId=null,libUiLastFocus=null;
+let libEditingId=null,libEditorCover='',libEditorCoverDirty=false,libEditorCoverSeq=0,libDetailCoverSeq=0,libUiDetailId=null,libUiLastFocus=null,libSaveBusy=false;
 const LIB_PAGE_SIZE=12;
 const LIB_KIND_ORDER=['all','bundle','prompt','artistCombo','artist','negative'];
 const LIB_KIND_GLYPH={bundle:'❀',prompt:'✎',artistCombo:'✦',artist:'✧',negative:'⊘'};
@@ -1700,14 +2394,14 @@ function libRecipeFromCfg(){
   const p={};
   p.model=$('model')?$('model').value:'';
   p.customModel=$('customModel')?$('customModel').value:'';
-  if(p.sizePreset&&p.sizePreset!=='custom'){
-    const wh=String(p.sizePreset).split('x');
-    if(wh.length===2&&(String(p.width)!==wh[0]||String(p.height)!==wh[1]))p.sizePreset='custom';
-  }
   LIB_RECIPE_IDS.forEach(id=>{
     const el=$(id);if(!el)return;
     p[id]=el.type==='checkbox'?!!el.checked:el.value;
   });
+  if(p.sizePreset&&p.sizePreset!=='custom'){
+    const wh=String(p.sizePreset).split('x');
+    if(wh.length!==2||String(p.width)!==wh[0]||String(p.height)!==wh[1])p.sizePreset='custom';
+  }
   try{p.chars=JSON.parse(JSON.stringify(chars||[]));}catch(e){p.chars=[];}
   return p;
 }
@@ -1736,28 +2430,57 @@ function libRecipeSummary(p){
   if(n)lines.push('角色栏：'+n+' 个');
   return lines.join('\n');
 }
-function libRecipeApply(p){
+function libRecipeGroup(id){
+  if(id==='sizePreset'||id==='width'||id==='height')return 'size';
+  if(id==='seed'||id==='lockSeed')return 'seed';
+  if(id==='chars'||id==='useCoords')return 'chars';
+  if(id==='model'||id==='customModel')return 'model';
+  return 'sampling';
+}
+function libRecipeApply(p,groups){
   if(!p||typeof p!=='object')return false;
+  const allow=g=>!groups||groups.indexOf(g)>=0;
   const set=(id,v)=>{
     const el=$(id);if(!el||v===undefined)return;
     if(el.type==='checkbox')el.checked=!!v;else el.value=v;
     try{el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));}catch(e){}
   };
-  if(p.model||p.customModel){
+  if((p.model||p.customModel)&&allow('model')){
     const m=String(p.customModel||p.model||'').trim();
     if(m){ensureModelOption(m);$('model').value=m;$('customModel').value=p.customModel||'';}
   }
-  if(p.width&&p.height){
-    if($('sizePreset'))$('sizePreset').value='custom';
+  if(p.width&&p.height&&allow('size')){
+    if($('sizePreset')){
+      const want=String(p.sizePreset||'');
+      const wh=want.split('x');
+      const has=want&&want!=='custom'&&wh.length===2&&String(p.width)===wh[0]&&String(p.height)===wh[1]&&[...$('sizePreset').options].some(o=>o.value===want);
+      $('sizePreset').value=has?want:'custom';
+    }
     set('width',p.width);set('height',p.height);
   }
-  LIB_RECIPE_IDS.forEach(id=>{if(id==='width'||id==='height'||id==='sizePreset')return;if(p[id]!==undefined)set(id,p[id]);});
-  if(Array.isArray(p.chars)){
+  LIB_RECIPE_IDS.forEach(id=>{if(id==='width'||id==='height'||id==='sizePreset')return;if(!allow(libRecipeGroup(id)))return;if(p[id]!==undefined)set(id,p[id]);});
+  if(Array.isArray(p.chars)&&allow('chars')){
     try{chars=JSON.parse(JSON.stringify(p.chars));}catch(e){chars=[];}
     if(typeof renderChars==='function')renderChars();
   }
   try{saveCfg();}catch(e){}
   return true;
+}
+function libRecordUse(item){
+  if(!item||!item.id)return;
+  const idx=libData.findIndex(x=>x.id===item.id);
+  if(idx<0)return;
+  const next=libData.slice();
+  next[idx]=Object.assign({},next[idx],{useCount:(Math.max(0,Number(next[idx].useCount)||0))+1,lastUsed:Date.now()});
+  try{commitLib(next);}catch(e){libToast('使用记录保存失败：'+e.message);}
+}
+function libItemFingerprint(item){
+  const norm=s=>String(s||'').toLowerCase().replace(/[，,]/g,',').replace(/\s+/g,' ').replace(/\s*,\s*/g,',').trim();
+  return collectionKind(item||{})+'|'+norm(item&&item.artist)+'|'+norm(item&&item.prompt)+'|'+norm(item&&item.neg);
+}
+function libFindDuplicate(item,excludeId){
+  const fp=libItemFingerprint(item);
+  return libData.find(x=>x.id!==excludeId&&libItemFingerprint(x)===fp)||null;
 }
 function libNormalizeLibMeta(){
   let changed=false;
@@ -1768,11 +2491,14 @@ function libNormalizeLibMeta(){
     if(authorId&&!libAuthorById(authorId))authorId='';
     let params=item.params;
     if(params!==undefined&&(!params||typeof params!=='object'||Array.isArray(params)))params=undefined;
+    const useCount=Math.max(0,Math.floor(Number(item.useCount)||0));
+    const lastUsed=Math.max(0,Number(item.lastUsed)||0);
     const beforeTags=Array.isArray(item.tags)?item.tags:[];
     if(JSON.stringify(tags)!==JSON.stringify(beforeTags))changed=true;
     if(authorId!==(item.authorId||''))changed=true;
     if(params!==item.params)changed=true;
-    const copy=Object.assign({},item,{tags,authorId});
+    if(useCount!==(Number(item.useCount)||0)||lastUsed!==(Number(item.lastUsed)||0))changed=true;
+    const copy=Object.assign({},item,{tags,authorId,useCount,lastUsed});
     if(params)copy.params=params;else delete copy.params;
     return copy;
   });
@@ -1839,7 +2565,7 @@ function libBadgesHtml(item,opts){
   if(author)out.push('<button type="button" class="lib-badge author" data-lib-author="'+attr(item.authorId)+'" title="筛选作者：'+attr(author)+'">'+esc(author)+'</button>');
   const tags=Array.isArray(item&&item.tags)?item.tags:[];
   const max=opts.maxTags==null?3:opts.maxTags;
-  tags.slice(0,max).forEach(t=>out.push('<button type="button" class="lib-badge tag" data-lib-tag="'+attr(t)+'" title="筛选标签：'+attr(t)+'">#'+esc(t)+'</button>'));
+  tags.slice(0,max).forEach(t=>out.push('<button type="button" class="lib-badge tag" data-lib-tag="'+attr(t)+'" title="筛选标签：'+attr(t)+'"'+(libTagColorStyle(t)?' style="'+libTagColorStyle(t)+'"':'')+'>#'+esc(t)+'</button>'));
   if(tags.length>max)out.push('<span class="lib-badge tag-more" title="'+attr(tags.slice(max).join('、'))+'">+'+(tags.length-max)+'</span>');
   if(item&&item.quick)out.push('<span class="lib-badge quick">快捷</span>');
   if(item&&item.params)out.push('<span class="lib-badge recipe" title="带完整生成参数">配方</span>');
@@ -1884,51 +2610,197 @@ function libSetInput(el,val){
   try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
   return true;
 }
+let libUndo=null,libUndoTimer=null,libPreviewState=null,libImportPending=null;
+function libPreviewEnabled(){
+  const el=document.getElementById('libPreviewToggle');
+  return !el||!!el.checked;
+}
+function libFmtTime(ts){
+  if(!ts)return '从未使用';
+  try{return new Date(ts).toLocaleString('zh-CN',{hour12:false});}catch(e){return '';}
+}
+function libUsageHtml(item){
+  const count=Math.max(0,Number(item&&item.useCount)||0);
+  return '<p class="lib-pv-note lib-detail-usage">使用 '+count+' 次 · 最近 '+esc(libFmtTime(item&&item.lastUsed))+'</p>';
+}
+function libMergePlanText(current,incoming){
+  const have=new Set(libSplitTags(current).map(libTagKey));
+  const added=[],dup=[];
+  libSplitTags(incoming).forEach(t=>{
+    const k=libTagKey(t);if(!k)return;
+    if(have.has(k)){dup.push(t);return;}
+    have.add(k);added.push(t);
+  });
+  let text=String(current||'').trim();
+  if(added.length)text=text?(text.replace(/[,\s]+$/,'')+', '+added.join(', ')):added.join(', ');
+  return {text,added,dup};
+}
+function libSnapshotCfg(){
+  const get=id=>{const el=document.getElementById(id);return el?el.value:'';};
+  return {artist:get('artistStr'),prompt:get('prompt'),neg:get('negative'),recipe:libRecipeFromCfg()};
+}
+function libRestoreCfg(snapshot){
+  if(!snapshot)return;
+  const set=(id,val)=>{
+    if(typeof val!=='string')return;
+    const el=document.getElementById(id);if(!el||el.value===val)return;
+    el.value=val;
+    try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
+  };
+  set('artistStr',snapshot.artist);set('prompt',snapshot.prompt);set('negative',snapshot.neg);
+  if(snapshot.recipe)libRecipeApply(snapshot.recipe);
+  try{saveCfg();}catch(e){}
+}
+function libHideUndo(){
+  clearTimeout(libUndoTimer);libUndoTimer=null;libUndo=null;
+  const bar=document.getElementById('libUndoBar');if(bar)bar.hidden=true;
+}
+function libShowUndo(msg,snapshot){
+  if(!snapshot)return;
+  libUndo={snapshot,msg:msg||'已套用'};
+  const text=document.getElementById('libUndoText');
+  if(text)text.textContent=msg||'已套用';
+  const bar=document.getElementById('libUndoBar');
+  if(bar)bar.hidden=false;
+  clearTimeout(libUndoTimer);
+  libUndoTimer=setTimeout(libHideUndo,9000);
+}
+function libUndoLast(){
+  if(!libUndo)return;
+  const snapshot=libUndo.snapshot;
+  libHideUndo();
+  libRestoreCfg(snapshot);
+  libToast('已撤销上一次套用');
+}
+function libApplyTargets(item){
+  const kind=collectionKind(item||{});
+  const fields=[];
+  const add=(label,key,value)=>{
+    if(!value)return;
+    const el=document.getElementById(key);
+    if(el)fields.push({label,key,el,value});
+  };
+  if(kind==='bundle'){
+    if(document.getElementById('libApplyArtist')&&document.getElementById('libApplyArtist').checked)add('画师串','artistStr',item.artist);
+    if(document.getElementById('libApplyPrompt')&&document.getElementById('libApplyPrompt').checked)add('正向词','prompt',item.prompt);
+    if(document.getElementById('libApplyNeg')&&document.getElementById('libApplyNeg').checked)add('反向词','negative',item.neg);
+  }else if(kind==='artistCombo'||kind==='artist'){
+    add('画师串','artistStr',item.artist);
+  }else if(kind==='prompt'){
+    add('正向词','prompt',item.prompt);
+  }else if(kind==='negative'){
+    add('反向词','negative',item.neg);
+  }
+  const applyParams=kind==='bundle'&&!!item.params&&!!(document.getElementById('libApplyParams')&&document.getElementById('libApplyParams').checked);
+  let error='';
+  if(!fields.length&&!applyParams)error=kind==='bundle'?'没有勾选要套用的字段':'这条收藏没有可套用的内容';
+  return {kind,fields,applyParams,error};
+}
+function libBuildApplyPlan(item,mode){
+  mode=mode==='replace'?'replace':'smart';
+  const targets=libApplyTargets(item);
+  if(targets.error)return {error:targets.error};
+  const fields=targets.fields.map(f=>{
+    if(mode==='replace')return Object.assign({},f,{current:f.el.value,after:f.value,added:[],dup:[]});
+    const m=libMergePlanText(f.el.value,f.value);
+    return Object.assign({},f,{current:f.el.value,after:m.text,added:m.added,dup:m.dup});
+  });
+  return {fields,params:targets.applyParams?item.params:null,mode,error:''};
+}
+function libApplyPlan(plan){
+  if(!plan||plan.error)return [];
+  const changed=[];
+  plan.fields.forEach(f=>{
+    if(plan.mode==='replace'){
+      libSetInput(f.el,f.value);changed.push(f.label);
+    }else if(f.added.length){
+      libSetInput(f.el,f.after);changed.push(f.label);
+    }
+  });
+  if(plan.params){libRecipeApply(plan.params);changed.push('参数');}
+  if(changed.length&&typeof saveCfg==='function'){try{saveCfg();}catch(e){}}
+  return changed;
+}
+function libPreviewHtml(item,plan){
+  const replace=plan.mode==='replace';
+  const rows=plan.fields.map(f=>{
+    const added=f.added.length?'<div class="lib-pv-row"><code>新增</code><span class="lib-pv-text">'+f.added.map(t=>'<span class="lib-pv-add">+ '+esc(t)+'</span>').join(' ')+'</span></div>':'';
+    const dup=f.dup.length?'<div class="lib-pv-row"><code>已存在</code><span class="lib-pv-text lib-pv-dup">'+f.dup.map(esc).join('、')+'</span></div>':'';
+    return '<div class="lib-pv-field"><h5>'+esc(f.label)+'</h5>'+
+      '<div class="lib-pv-row"><code>当前</code><span class="lib-pv-text'+(f.current?'':' lib-pv-none')+'">'+(f.current?esc(f.current):'（空）')+'</span></div>'+
+      '<div class="lib-pv-row"><code>套用后</code><span class="lib-pv-text'+(f.after?'':' lib-pv-none')+'">'+(f.after?esc(f.after):'（空）')+'</span></div>'+added+dup+'</div>';
+  }).join('');
+  const params=plan.params?'<div class="lib-pv-field"><h5>生成参数</h5><span class="lib-pv-text">'+esc(libRecipeSummary(plan.params))+'</span></div>':'';
+  return '<p class="lib-pv-lead">'+(replace?'替换套用会直接覆盖当前对应字段。':'合并套用只补充当前没有的内容，不会覆盖已有词。')+' 确认后才会写入，也可在底部撤销。</p>'+
+    (rows||'<p class="lib-pv-note">这次只套用生成参数，不改动画师串与提示词。</p>')+params+
+    '<p class="lib-pv-note">来源：'+esc(item.name||'未命名收藏')+'</p>';
+}
+function openLibApplyPreview(item,mode,opts){
+  opts=opts||{};
+  const plan=libBuildApplyPlan(item,mode);
+  if(plan.error){libToast(plan.error);return;}
+  if(plan.mode!=='replace'&&!plan.params&&!plan.fields.some(f=>f.added.length)){
+    libToast('当前提示词里已经包含这些内容了');return;
+  }
+  libPreviewState={item,mode:plan.mode,plan,snapshot:libSnapshotCfg(),fromDetail:!!opts.fromDetail,returnFocus:document.activeElement};
+  const modal=document.getElementById('libApplyPreview');
+  if(!modal)return;
+  const title=document.getElementById('libPreviewTitle');
+  if(title)title.textContent=plan.mode==='replace'?'替换预览':'套用预览';
+  const body=document.getElementById('libPreviewBody');
+  if(body)body.innerHTML=libPreviewHtml(item,plan);
+  const apply=document.getElementById('libPreviewApply');
+  if(apply)apply.textContent=plan.mode==='replace'?'♡ 确认替换':'♡ 确认合并';
+  const replace=document.getElementById('libPreviewReplace');
+  if(replace)replace.hidden=plan.mode==='replace';
+  modal.hidden=false;
+  const close=document.getElementById('libPreviewClose');
+  if(close&&close.focus)close.focus();
+}
+function hideLibApplyPreview(){
+  const modal=document.getElementById('libApplyPreview');if(modal)modal.hidden=true;
+  const focus=libPreviewState&&libPreviewState.returnFocus;
+  libPreviewState=null;
+  try{if(focus&&focus.focus)focus.focus();}catch(e){}
+}
+function libConfirmApplyPreview(){
+  const state=libPreviewState;
+  if(!state)return;
+  const changed=libApplyPlan(state.plan);
+  const fromDetail=state.fromDetail;
+  hideLibApplyPreview();
+  if(!changed.length){libToast('没有需要变更的内容');return;}
+  if(fromDetail)hideLibDetail();
+  afterLibApply(state.item,{changed},state.mode,state.snapshot);
+}
+function applyLibEntry(item,mode,opts){
+  opts=opts||{};
+  if(libPreviewEnabled()&&!opts.force){
+    openLibApplyPreview(item,mode,{fromDetail:!!opts.closeDetail});
+    return;
+  }
+  const snapshot=libSnapshotCfg();
+  const res=applyLibItem(item,mode);
+  if(res.error){libToast(res.error);return;}
+  afterLibApply(item,res,mode,snapshot);
+  if(opts.closeDetail)hideLibDetail();
+}
 function applyLibItem(item,mode){
   mode=mode==='replace'?'replace':'smart';
   if(!item)return {changed:[],error:'这条收藏不存在'};
-  const kind=collectionKind(item);
-  const artistEl=document.getElementById('artistStr');
-  const promptEl=document.getElementById('prompt');
-  const negEl=document.getElementById('negative');
-  const fields=[];
-  if(kind==='bundle'){
-    if(item.artist&&document.getElementById('libApplyArtist')&&document.getElementById('libApplyArtist').checked)fields.push(['画师串',artistEl,item.artist]);
-    if(item.prompt&&document.getElementById('libApplyPrompt')&&document.getElementById('libApplyPrompt').checked)fields.push(['正向词',promptEl,item.prompt]);
-    if(item.neg&&document.getElementById('libApplyNeg')&&document.getElementById('libApplyNeg').checked)fields.push(['反向词',negEl,item.neg]);
-    if(!fields.length)return {changed:[],error:'没有勾选要套用的字段'};
-  }else if(kind==='artistCombo'||kind==='artist'){
-    if(item.artist)fields.push(['画师串',artistEl,item.artist]);
-  }else if(kind==='prompt'){
-    if(item.prompt)fields.push(['正向词',promptEl,item.prompt]);
-  }else if(kind==='negative'){
-    if(item.neg)fields.push(['反向词',negEl,item.neg]);
-  }
-  if(!fields.length)return {changed:[],error:'这条收藏没有可套用的内容'};
-  const applyParams=kind==='bundle'&&!!item.params&&!!(document.getElementById('libApplyParams')&&document.getElementById('libApplyParams').checked);
-  if(!fields.length&&!applyParams)return {changed:[],error:'这条收藏没有可套用的内容'};
-  const changed=[];
-  fields.forEach(([label,el,value])=>{
-    if(!el)return;
-    const ok=mode==='replace'?libSetInput(el,value):libMergeToInput(el,value);
-    if(ok)changed.push(label);
-  });
-  if(applyParams){
-    libRecipeApply(item.params);
-    changed.push('参数');
-  }
-  if(changed.length&&typeof saveCfg==='function'){try{saveCfg();}catch(e){}}
+  const plan=libBuildApplyPlan(item,mode);
+  if(plan.error)return {changed:[],error:plan.error};
+  const changed=libApplyPlan(plan);
   return {changed,error:(mode==='replace'||changed.length)?'':'当前提示词里已经包含这些内容了'};
 }
-function afterLibApply(item,res,mode){
+function afterLibApply(item,res,mode,snapshot){
   if(res&&res.error){libToast(res.error);return;}
   let msg=(mode==='replace'?'已替换：':'已套用：')+(res.changed||[]).join(' + ');
   const jump=document.getElementById('libJumpGen');
   if(jump&&jump.checked){libGoGen();msg+=' · 已跳到生图页';}
+  if(snapshot)libShowUndo(msg,snapshot);
+  libRecordUse(item);
   libToast('♡ '+msg);
-}
-function applyLibEntry(item,mode){
-  afterLibApply(item,applyLibItem(item,mode),mode);
 }
 function hideLibDetail(){
   const pane=document.getElementById('libDetail');
@@ -1969,11 +2841,12 @@ function libRecipeSection(item){
   return '<div class="lib-section lib-recipe-section"><div class="lib-section-head"><span>生成参数</span><button type="button" class="btn sm" data-copy="params">复制</button></div><pre>'+esc(text)+'</pre></div>';
 }
 function libDetailHtml(item){
-  return libDetailSection('画师串',item.artist,'artist')+
+  const body=libDetailSection('画师串',item.artist,'artist')+
     libDetailSection('正向提示词',item.prompt,'prompt')+
     libDetailSection('反向提示词',item.neg,'neg')+
     libRecipeSection(item)||
     '<p class="hint">这条收藏还没有内容，点「编辑」补充。</p>';
+  return body+libUsageHtml(item);
 }
 function libDetailScope(item){
   const kind=collectionKind(item||{});
@@ -1994,9 +2867,16 @@ function showLibDetail(item){
   if(badges)badges.innerHTML=libBadgesHtml(item);
   const img=document.getElementById('libDetailImage');
   const src=safeImageSrc(item.img);
+  const seq=++libDetailCoverSeq;
   if(img){
     if(src){img.src=src;img.style.display='block';img.onclick=()=>openModal(src,true);}
-    else{img.removeAttribute('src');img.style.display='none';img.onclick=null;}
+    else{
+      img.removeAttribute('src');img.style.display='none';img.onclick=null;
+      coverGet(item.id).then(data=>{
+        if(!data||seq!==libDetailCoverSeq||libUiDetailId!==item.id)return;
+        img.src=data;img.style.display='block';img.onclick=()=>openModal(data,true);
+      }).catch(()=>{});
+    }
   }
   const body=document.getElementById('libDetailText');
   if(body){
@@ -2015,6 +2895,12 @@ function showLibDetail(item){
   if(scope)scope.textContent=libDetailScope(item);
   const main=document.getElementById('libDetailApply');
   if(main)main.textContent=libApplyMainText(item);
+  const refresh=document.getElementById('libDetailRefreshRecipe');
+  if(refresh){
+    const isBundle=collectionKind(item)==='bundle';
+    refresh.hidden=!isBundle;
+    refresh.textContent=item.params?'↻ 更新配方':'＋ 保存当前参数';
+  }
   pane.hidden=false;
   const close=document.getElementById('libDetailClose');
   if(close&&close.focus)close.focus();
@@ -2022,6 +2908,17 @@ function showLibDetail(item){
 function libCurrentDetailItem(){
   if(!libUiDetailId)return null;
   return libData.find(x=>x.id===libUiDetailId)||null;
+}
+function libRefreshRecipe(item){
+  if(!item)return;
+  if(item.params&&!confirm('用当前生成参数覆盖这条收藏的配方？提示词和封面不会改变。'))return;
+  try{
+    const params=libRecipeFromCfg();
+    commitLib(libData.map(x=>x.id===item.id?Object.assign({},x,{params}):x));
+    const fresh=libData.find(x=>x.id===item.id);
+    if(fresh)showLibDetail(fresh);
+    libToast('已用当前参数更新配方');
+  }catch(e){libToast('配方更新失败：'+e.message);}
 }
 
 /* ---------- 作者 / 标签整理 ---------- */
@@ -2036,6 +2933,19 @@ function libTagStats(){
   }));
   return Array.from(map.values()).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
 }
+const LIB_TAG_COLORS_KEY='ovoTagColors';
+const LIB_TAG_PALETTE=['#c77d95','#b58a3c','#5f9e8f','#7488c9','#9b7bbd','#b8784f','#7d9b58','#b56b6b'];
+function libTagColorMap(){try{const x=JSON.parse(localStorage.getItem(LIB_TAG_COLORS_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{};}catch(e){return {}}}
+function libTagColor(name){const m=libTagColorMap();return m[libTagKey(name)]||''}
+function libTagColorStyle(name){const c=libTagColor(name);return /^#[0-9a-f]{6}$/i.test(c||'')?('background:'+c+';border-color:'+c+';color:#fff'):''}
+function libTagColorSet(name,color){
+  const key=libTagKey(name);if(!key)return;
+  const m=libTagColorMap();
+  if(/^#[0-9a-f]{6}$/i.test(color||''))m[key]=color;else delete m[key];
+  try{localStorage.setItem(LIB_TAG_COLORS_KEY,JSON.stringify(m));}catch(e){libToast('标签颜色保存失败：'+e.message);}
+}
+function libTagColorClear(name){const m=libTagColorMap();delete m[libTagKey(name)];try{localStorage.setItem(LIB_TAG_COLORS_KEY,JSON.stringify(m));}catch(e){}}
+
 function libMgAvatarHtml(a){
   const src=safeImageSrc(a&&a.avatar);
   if(src)return '<span class="lib-mg-avatar"><img src="'+attr(src)+'" alt=""></span>';
@@ -2082,8 +2992,10 @@ function libMgAuthorEditorHtml(id){
       '<p class="lib-mg-tip">合并后原作者的收藏会转给目标作者，原作者删除。</p>');
 }
 function libMgTagEditorHtml(stat){
+  const cur=(libTagColor(stat.name)||'').toLowerCase();
   return '<h4>编辑标签</h4>'+
     '<label for="libMgTagName">标签名称</label><input id="libMgTagName" maxlength="40" value="'+attr(stat.name)+'" placeholder="标签名">'+
+    '<label>标签颜色</label><div class="lib-color-swatches">'+LIB_TAG_PALETTE.map(c=>'<button type="button" class="lib-color-dot'+(cur===c.toLowerCase()?' on':'')+'" data-mg-tagcolor="'+c+'" style="--tc:'+c+'" title="'+c+'" aria-label="标签颜色 '+c+'"></button>').join('')+'<button type="button" class="btn sm" data-mg-tagcolor-clear>默认</button></div>'+
     '<p class="lib-mg-tip">'+stat.count+' 条收藏使用此标签。改成已有标签会自动合并。</p>'+
     '<div class="lib-mg-actions"><button type="button" class="btn main" data-mg-save>保存</button><button type="button" class="btn danger" data-mg-del>删除标签</button></div>';
 }
@@ -2115,7 +3027,8 @@ function renderLibManage(){
     if(!rows.length)html='<div class="lib-mg-empty">还没有标签<div class="lib-mg-tip">在收藏编辑框里填写标签，多个标签用逗号分隔。</div></div>';
     else html=rows.map(t=>{
       const on=libMgEditing&&libMgEditing.type==='tag'&&libMgEditing.key===t.key;
-      return '<button type="button" class="lib-mg-row'+(on?' on':'')+'" data-mg-tag="'+attr(t.name)+'"><span class="lib-mg-avatar">#</span>'+
+      const c=libTagColor(t.name);
+      return '<button type="button" class="lib-mg-row'+(on?' on':'')+'" data-mg-tag="'+attr(t.name)+'"><span class="lib-mg-avatar"'+(c?' style="background:'+c+';color:#fff"':'')+'>#</span>'+
         '<span class="lib-mg-main"><b>#'+esc(t.name)+'</b><small>'+t.count+' 条收藏</small></span><span class="lib-mg-arrow">编辑 ›</span></button>';
     }).join('');
   }
@@ -2165,6 +3078,7 @@ function libMergeMgAuthor(sourceId,targetId){
   const source=libAuthorById(sourceId),target=libAuthorById(targetId);
   if(!source||!target)return;
   if(!confirm('把作者「'+source.name+'」合并到「'+target.name+'」？\n原作者会被删除，收藏会转给目标作者。'))return;
+  autoSnapshot('合并作者前');
   const next=libData.map(x=>x.authorId===sourceId?Object.assign({},x,{authorId:targetId}):x);
   const prevAuthors=authors.slice();
   authors=authors.filter(x=>x.id!==sourceId);
@@ -2179,6 +3093,7 @@ function libDeleteMgAuthor(){
   const a=libAuthorById(libMgEditing.id);if(!a)return;
   const count=libAuthorCount(a.id);
   if(!confirm('删除作者「'+a.name+'」？'+(count?'\n'+count+' 条收藏会变为未归类，收藏本身不会删除。':'') ) )return;
+  autoSnapshot('删除作者前');
   const next=libData.map(x=>x.authorId===a.id?Object.assign({},x,{authorId:''}):x);
   const prevAuthors=authors.slice();
   authors=authors.filter(x=>x.id!==a.id);
@@ -2193,6 +3108,7 @@ function libSaveMgTag(){
   const key=libMgEditing.key;
   const name=String((document.getElementById('libMgTagName')||{}).value||'').replace(/\s+/g,' ').trim();
   if(!name){libToast('标签名不能为空');return;}
+  autoSnapshot('修改标签前');
   const next=libData.map(item=>{
     const tags=Array.isArray(item.tags)?item.tags:[];
     if(!tags.some(t=>libTagKey(t)===key))return item;
@@ -2204,6 +3120,10 @@ function libSaveMgTag(){
     return Object.assign({},item,{tags:out});
   });
   try{commitLib(next);}catch(e){libToast('标签保存失败：'+e.message);return;}
+  try{
+    const cm=libTagColorMap(),nk=libTagKey(name);
+    if(cm[key]){const c=cm[key];delete cm[key];if(!cm[nk])cm[nk]=c;localStorage.setItem(LIB_TAG_COLORS_KEY,JSON.stringify(cm));}
+  }catch(e){}
   if(libTagFilter&&libTagKey(libTagFilter)===key)libTagFilter=name;
   libMgEditing=null;
   renderLib();renderLibManage();libToast('标签已更新');
@@ -2212,6 +3132,7 @@ function libDeleteMgTag(){
   if(!libMgEditing||libMgEditing.type!=='tag')return;
   const key=libMgEditing.key;
   const stat=libTagStats().find(t=>t.key===key);if(!stat)return;
+  autoSnapshot('删除标签前');
   if(!confirm('删除标签「'+stat.name+'」？\n它会从 '+stat.count+' 条收藏中移除，收藏本身不会删除。'))return;
   const next=libData.map(item=>{
     const tags=Array.isArray(item.tags)?item.tags:[];
@@ -2219,6 +3140,7 @@ function libDeleteMgTag(){
     return Object.assign({},item,{tags:tags.filter(t=>libTagKey(t)!==key)});
   });
   try{commitLib(next);}catch(e){libToast('标签删除失败：'+e.message);return;}
+  try{const cm=libTagColorMap();if(cm[key]){delete cm[key];localStorage.setItem(LIB_TAG_COLORS_KEY,JSON.stringify(cm));}}catch(e){}
   if(libTagFilter&&libTagKey(libTagFilter)===key)libTagFilter='';
   libMgEditing=null;
   renderLib();renderLibManage();libToast('标签已删除');
@@ -2228,7 +3150,8 @@ function libDeleteMgTag(){
 function libCoverHtml(item){
   const src=safeImageSrc(item.img);
   if(src)return '<img src="'+attr(src)+'" alt="" loading="lazy">';
-  return '<span aria-hidden="true">'+(LIB_KIND_GLYPH[collectionKind(item)]||'♡')+'</span>';
+  return '<span class="lib-cover-glyph" aria-hidden="true">'+(LIB_KIND_GLYPH[collectionKind(item)]||'♡')+'</span>'+
+    '<img class="lib-cover-img" data-cover-id="'+attr(item.id)+'" alt="" loading="lazy" hidden>';
 }
 function libCard(item){
   const el=document.createElement('article');
@@ -2280,6 +3203,20 @@ function libEmptyHtml(hasFilter){
   if(!libData.length)return '<div class="lib-empty"><b>{ }</b>收藏夹还是空的<div class="hint">在生图页给画师串、正向词、反向词点「♡ 收藏」，或点上方「＋ 新增收藏」手动建立。</div></div>';
   if(hasFilter)return '<div class="lib-empty"><b>{ }</b>没有匹配的收藏<div class="hint">换个关键词，或点「全部」查看所有收藏。</div></div>';
   return '<div class="lib-empty"><b>{ }</b>这个分类还没有收藏<div class="hint">切换到其他分类看看。</div></div>';
+}
+function renderLibTagCloud(){
+  const box=document.getElementById('libTagCloud'),btn=document.getElementById('libTagCloudBtn');
+  if(!box)return;
+  box.hidden=!libTagCloudOpen;
+  if(btn){btn.setAttribute('aria-pressed',libTagCloudOpen?'true':'false');btn.classList.toggle('on',libTagCloudOpen);}
+  if(!libTagCloudOpen)return;
+  const stats=libTagStats().slice(0,30);
+  if(!stats.length){box.innerHTML='<span class="cloud-empty">还没有标签，给收藏加标签后会显示在这里。</span>';return;}
+  box.innerHTML=stats.map((s,i)=>{
+    const c=libTagColor(s.name)||LIB_TAG_PALETTE[i%LIB_TAG_PALETTE.length];
+    const on=libTagFilter&&libTagKey(libTagFilter)===s.key;
+    return '<button type="button" data-cloud-tag="'+attr(s.name)+'" style="--tc:'+c+'" class="'+(on?'on':'')+'">#'+esc(s.name)+' <b>'+s.count+'</b></button>';
+  }).join('');
 }
 function renderLib(){
   const gallery=document.getElementById('libGallery');
@@ -2333,6 +3270,9 @@ function renderLib(){
   const sortEl=document.getElementById('libSort');
   const sort=sortEl?sortEl.value:'original';
   if(sort==='new')items.sort((a,b)=>(b.time||0)-(a.time||0));
+  else if(sort==='recent')items.sort((a,b)=>(b.lastUsed||0)-(a.lastUsed||0)||(b.time||0)-(a.time||0));
+  else if(sort==='used')items.sort((a,b)=>(b.useCount||0)-(a.useCount||0)||(b.lastUsed||0)-(a.lastUsed||0)||(b.time||0)-(a.time||0));
+  else if(sort==='unused')items.sort((a,b)=>((a.useCount||0)-(b.useCount||0))||((a.lastUsed||0)-(b.lastUsed||0))||((a.time||0)-(b.time||0)));
   else if(sort==='star')items.sort((a,b)=>((b.starred?1:0)-(a.starred?1:0))||((b.time||0)-(a.time||0)));
   else if(sort==='name')items.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-CN'));
 
@@ -2345,6 +3285,7 @@ function renderLib(){
   gallery.innerHTML='';
   pageItems.forEach(item=>gallery.appendChild(libCard(item)));
   if(!pageItems.length)gallery.innerHTML=libEmptyHtml(!!(q||starOnly||libCategoryFilter||libKindFilter!=='all'));
+  else hydrateLibCovers(gallery);
 
   const info=document.getElementById('libPageInfo');
   if(info)info.textContent=items.length?('第 '+libPage+' / '+pages+' 页 · '+items.length+' 条'):'没有匹配的收藏';
@@ -2358,6 +3299,7 @@ function renderLib(){
   const validIds=new Set(libData.map(x=>x.id));
   libSelected.forEach(id=>{if(!validIds.has(id))libSelected.delete(id);});
   libSyncBatchUI();
+  renderLibTagCloud();
 }
 function libSyncBatchUI(){
   const count=document.getElementById('libBatchCount');
@@ -2387,10 +3329,12 @@ async function libBatchApply(action){
   if(action==='done'){libSetBatchMode(false);return;}
   let next=libData.slice();
   try{
+    if(action==='export'){libExportItems(items);return;}
     if(action==='delete'){
       if(!confirm('删除选中的 '+ids.length+' 条收藏？此操作不可撤销。'))return;
+      autoSnapshot('批量删除收藏前');
       next=next.filter(x=>!libSelected.has(x.id));
-      commitLib(next);libSelected.clear();renderLib();libToast('已删除 '+ids.length+' 条');
+      commitLib(next);ids.forEach(id=>coverDelete(id).catch(()=>{}));libSelected.clear();renderLib();libToast('已删除 '+ids.length+' 条');
       return;
     }
     if(action==='tag'||action==='untag'){
@@ -2417,6 +3361,165 @@ async function libBatchApply(action){
     }
   }catch(e){libToast('批量整理失败：'+e.message);}
 }
+async function libExportItems(items){
+  const list=(items||[]).filter(Boolean);
+  if(!list.length){libToast('没有可导出的收藏');return;}
+  const rows=await Promise.all(list.map(async item=>({
+    id:item.id,name:item.name,category:item.category,kind:collectionKind(item),quick:!!item.quick,
+    artist:item.artist||'',prompt:item.prompt||'',neg:item.neg||'',img:item.img||await coverGet(item.id)||'',
+    tags:Array.isArray(item.tags)?item.tags:[],authorId:item.authorId||'',authorName:libAuthorName(item.authorId),
+    params:item.params,time:item.time||Date.now(),starred:!!item.starred,useCount:Math.max(0,Number(item.useCount)||0),lastUsed:Math.max(0,Number(item.lastUsed)||0)
+  })));
+  const data={app:'OVONovelAI',type:'collection-export',ver:1,time:new Date().toISOString(),items:rows};
+  try{
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    a.href=url;a.download='ovo-collections-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    libToast('已导出 '+rows.length+' 条收藏');
+  }catch(e){libToast('导出失败：'+e.message);}
+}
+function libDataMenuHtml(){
+  const tags=libTagStats().length;
+  return '<p class="lib-pv-lead">把收藏导出为 JSON，可用于备份或迁移到另一台设备；导入时会自动识别重复内容，不会改动接口和生图设置。</p>'+
+    '<div class="lib-data-stats">'+
+      '<div class="lib-data-stat"><b>'+libData.length+'</b><small>收藏</small></div>'+
+      '<div class="lib-data-stat"><b>'+authors.length+'</b><small>作者</small></div>'+
+      '<div class="lib-data-stat"><b>'+tags+'</b><small>标签</small></div>'+
+      '<div class="lib-data-stat"><b>'+libSelected.size+'</b><small>已选</small></div>'+
+    '</div>'+
+    '<div class="lib-data-actions">'+
+      '<button type="button" class="btn main" data-data="export-all">⇩ 导出全部收藏</button>'+
+      '<button type="button" class="btn" data-data="export-selected"'+(libSelected.size?'':' disabled')+'>⇩ 导出选中</button>'+
+      '<button type="button" class="btn" data-data="import">⇧ 导入 JSON</button>'+
+    '</div>'+
+    '<p class="lib-data-note">导出包含封面、标签、作者和配方参数。导入只处理收藏，不覆盖当前接口、提示词、历史图片。</p>';
+}
+function openLibData(){
+  const modal=document.getElementById('libData');if(!modal)return;
+  libUiLastFocus=document.activeElement;libImportPending=null;
+  const body=document.getElementById('libDataBody');
+  if(body)body.innerHTML=libDataMenuHtml();
+  modal.hidden=false;
+  const close=document.getElementById('libDataClose');
+  if(close&&close.focus)close.focus();
+}
+function closeLibData(){
+  const modal=document.getElementById('libData');if(modal)modal.hidden=true;
+  libImportPending=null;
+  try{if(libUiLastFocus&&libUiLastFocus.focus)libUiLastFocus.focus();}catch(e){}
+}
+function libPickImport(){const input=document.getElementById('libImportInput');if(!input)return;input.value='';input.click();}
+function libNormalizeImportItem(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return null;
+  const kind=['bundle','prompt','artistCombo','artist','negative'].includes(raw.kind)?raw.kind:collectionKind(raw);
+  const artist=String(raw.artist||'');
+  const prompt=String(raw.prompt||'');
+  const neg=String(raw.neg||'');
+  if(!artist&&!prompt&&!neg)return null;
+  const name=String(raw.name||'').trim()||libAutoName(kind,{artist,prompt,neg});
+  return {
+    id:makeId(),name,category:String(raw.category||''),kind,quick:!!raw.quick,
+    artist,prompt,neg,img:typeof raw.img==='string'?raw.img:'',
+    tags:libNormalizeTags(raw.tags),authorId:typeof raw.authorId==='string'?raw.authorId:'',
+    authorName:String(raw.authorName||''),time:Number(raw.time)||Date.now(),
+    starred:!!raw.starred,params:(raw.params&&typeof raw.params==='object'&&!Array.isArray(raw.params))?raw.params:undefined,
+    useCount:Math.max(0,Math.floor(Number(raw.useCount)||0)),lastUsed:Math.max(0,Number(raw.lastUsed)||0)
+  };
+}
+function libImportRows(items){
+  const seen=new Set();const rows=[];const existing=new Map(libData.map(x=>[libItemFingerprint(x),x]));
+  items.forEach(item=>{
+    const fp=libItemFingerprint(item);
+    if(seen.has(fp))return;
+    seen.add(fp);
+    rows.push({item,match:existing.get(fp)||null});
+  });
+  return rows;
+}
+function libImportPreviewHtml(info){
+  const rows=info.rows.slice(0,8).map(r=>{
+    const status=r.match?'重复':'新增';
+    return '<div class="lib-mg-row"><span class="lib-mg-avatar">'+(r.match?'⟳':'＋')+'</span><div class="lib-mg-main"><b>'+esc(r.item.name||'未命名')+'</b><small>'+status+(r.match?'：已有「'+esc(r.match.name||'未命名')+'」':' · '+esc(LIB_KIND_NAMES[r.item.kind]||r.item.kind))+'</small></div></div>';
+  }).join('');
+  const modes=info.dupCount?'<div class="lib-data-modes"><label><input type="radio" name="libImportMode" value="skip" checked> 跳过重复</label><label><input type="radio" name="libImportMode" value="update"> 更新重复</label><label><input type="radio" name="libImportMode" value="new"> 全部新建</label></div>':'';
+  return '<p class="lib-pv-lead">已读取 '+info.rows.length+' 条收藏，其中新增 '+info.newCount+' 条、重复 '+info.dupCount+' 条。</p>'+
+    '<div class="lib-data-stats">'+
+      '<div class="lib-data-stat"><b>'+info.newCount+'</b><small>新增</small></div>'+
+      '<div class="lib-data-stat"><b>'+info.dupCount+'</b><small>重复</small></div>'+
+      '<div class="lib-data-stat"><b>'+info.rows.length+'</b><small>总数</small></div>'+
+    '</div>'+
+    (info.dupCount?'<div class="lib-data-warn">重复按「类型 + 画师串 + 正向词 + 反向词」判断，不比较名称和标签。</div>':'')+
+    modes+
+    '<div class="lib-data-preview">'+rows+(info.rows.length>8?'<div class="lib-mg-empty">还有 '+(info.rows.length-8)+' 条未显示</div>':'')+'</div>'+
+    '<div class="lib-data-actions"><button type="button" class="btn main" data-data="import-confirm">确认导入</button><button type="button" class="btn" data-data="import-back">返回</button></div>';
+}
+function libShowImportPreview(rows){
+  const info={rows,newCount:rows.filter(r=>!r.match).length,dupCount:rows.filter(r=>r.match).length};
+  libImportPending=info;
+  const body=document.getElementById('libDataBody');
+  if(body)body.innerHTML=libImportPreviewHtml(info);
+}
+async function libReadImportFile(file){
+  try{
+    const text=await file.text();
+    const data=JSON.parse(text);
+    const arr=Array.isArray(data)?data:Array.isArray(data.items)?data.items:Array.isArray(data.libData)?data.libData:null;
+    if(!arr)throw new Error('没有找到 items 或 libData 数组');
+    const items=arr.map(libNormalizeImportItem).filter(Boolean);
+    if(!items.length)throw new Error('没有可导入的收藏');
+    libShowImportPreview(libImportRows(items));
+  }catch(e){libToast('导入失败：'+e.message);}
+}
+async function libConfirmImport(){
+  const info=libImportPending;if(!info)return;
+  const checked=document.querySelector('input[name="libImportMode"]:checked');
+  const mode=checked?checked.value:'skip';
+  const additions=[];let added=0,updated=0,skipped=0;
+  info.rows.forEach(row=>{
+    const item=row.item;
+    let authorId=item.authorId;
+    if(!authorId||!libAuthorById(authorId))authorId=item.authorName?libEnsureAuthor(item.authorName):'';
+    const clean=Object.assign({},item,{authorId});delete clean.authorName;
+    if(row.match){
+      if(mode==='skip'){skipped++;return;}
+      if(mode==='update'){
+        const idx=libData.findIndex(x=>x.id===row.match.id);
+        if(idx<0){skipped++;return;}
+        const merged=Object.assign({},row.match,clean);
+        if(!clean.img)merged.img=row.match.img||'';
+        if(clean.params===undefined&&row.match.params)merged.params=row.match.params;
+        merged.id=row.match.id;merged.time=row.match.time;merged.starred=row.match.starred;
+        merged.useCount=row.match.useCount||0;merged.lastUsed=row.match.lastUsed||0;
+        additions.push({idx,item:merged});updated++;
+        return;
+      }
+      clean.id=makeId();additions.push({idx:-1,item:clean});added++;
+      return;
+    }
+    additions.push({idx:-1,item:clean});added++;
+  });
+  try{
+    let next=libData.slice();
+    const appended=[];
+    additions.forEach(a=>{if(a.idx>=0)next[a.idx]=a.item;else appended.push(a.item);});
+    for(const a of additions){
+      const it=a.item;
+      if(typeof it.img==='string'&&it.img.startsWith('data:image/')){
+        try{await coverPut(it.id,it.img);delete it.img;}catch(e){console.warn('import cover',e);}
+      }
+    }
+    next=appended.concat(next);
+    commitLib(next);
+    closeLibData();renderLib();
+    if(typeof renderArtists==='function')renderArtists();
+    libToast('♡ 导入完成：新增 '+added+' 条'+(updated?('，更新 '+updated+' 条'):'')+(skipped?('，跳过 '+skipped+' 条'):''));
+  }catch(e){libToast('导入保存失败：'+e.message);}
+}
+
 function toggleLibStar(id){
   const item=libData.find(x=>x.id===id);
   if(!item)return;
@@ -2430,8 +3533,10 @@ function deleteLibItem(id){
   const item=libData.find(x=>x.id===id);
   if(!item)return;
   if(!confirm('删除收藏「'+(item.name||'未命名')+'」？'))return;
+  autoSnapshot('删除收藏前');
   try{
     commitLib(libData.filter(x=>x.id!==id));
+    coverDelete(id).catch(()=>{});
     if(libUiDetailId===id)hideLibDetail();
     renderLib();
     if(typeof renderArtists==='function')renderArtists();
@@ -2454,10 +3559,11 @@ function libAutoName(kind,data){
   const first=libSplitTags(data.prompt)[0]||libSplitTags(data.artist)[0]||'';
   return first?first.slice(0,30):'未命名收藏';
 }
-function updateLibCover(src){
+function updateLibCover(src,dirty=true){
   const img=document.getElementById('libImgPreview');
   const txt=document.getElementById('libImgText');
   libEditorCover=src||'';
+  if(dirty)libEditorCoverDirty=true;
   if(!img||!txt)return;
   const clr=document.getElementById('libCoverClear');
   if(clr)clr.hidden=!src;
@@ -2524,7 +3630,15 @@ function openLibEditor(opts){
   if(save)save.textContent=editing?'保存修改':'保存收藏';
   const hint=document.getElementById('libEditorHint');
   if(hint)hint.textContent=editing?'修改后点「保存修改」即可；封面可以点击、拖入或直接粘贴图片。':'画师串可一键拆成多位画师收藏；封面可以点击、拖入或直接粘贴图片。';
-  updateLibCover(opts.cover||(editing?item.img:'')||'');
+  updateLibCover(opts.cover||(editing?item.img:'')||'',!!opts.cover);
+  libEditorCoverDirty=!!opts.cover;
+  if(editing&&!opts.cover&&!item.img){
+    const seq=++libEditorCoverSeq,id=item.id;
+    coverGet(id).then(data=>{
+      if(!data||seq!==libEditorCoverSeq||libEditingId!==id||libEditorCoverDirty)return;
+      updateLibCover(data,false);
+    }).catch(()=>{});
+  }
   syncLibEditorFields();
   const pane=document.getElementById('libEditorPane');
   if(pane)pane.hidden=false;
@@ -2535,6 +3649,7 @@ function closeLibEditor(){
   if(pane)pane.hidden=true;
   libEditingId=null;
   libEditorCover='';
+  libEditorCoverDirty=false;libEditorCoverSeq++;
   try{if(libUiLastFocus&&libUiLastFocus.focus)libUiLastFocus.focus();}catch(e){}
 }
 function resetLibForm(){
@@ -2547,7 +3662,8 @@ function resetLibForm(){
   libEditingId=null;
   closeLibEditor();
 }
-function libSaveEntry(){
+async function libSaveEntry(){
+  if(libSaveBusy)return;
   const kindEl=document.getElementById('libKind');
   const kind=kindEl?kindEl.value:'bundle';
   const val=id=>{const el=document.getElementById(id);return el?el.value.trim():'';};
@@ -2568,22 +3684,45 @@ function libSaveEntry(){
   const saveRecipe=!!(document.getElementById('libSaveRecipe')&&document.getElementById('libSaveRecipe').checked)&&kind==='bundle';
   const params=saveRecipe?libRecipeFromCfg():undefined;
   const cover=libEditorCover||'';
+  const coverDirty=!!libEditorCoverDirty;
   const editingId=libEditingId;
-  const existing=editingId?libData.find(x=>x.id===editingId):null;
+  let existing=editingId?libData.find(x=>x.id===editingId):null;
   if(editingId&&!existing)return libToast('原收藏已被删除，请取消编辑后重新添加');
-  const entry=Object.assign({},existing||{},{id:existing?existing.id:makeId(),name,category,kind,quick,artist:data.artist,prompt:data.prompt,neg:data.neg,img:cover,tags,authorId,params,time:existing?existing.time:Date.now(),starred:existing?existing.starred===true:false});
+  const entry=Object.assign({},existing||{},{id:existing?existing.id:makeId(),name,category,kind,quick,artist:data.artist,prompt:data.prompt,neg:data.neg,tags,authorId,params,time:existing?existing.time:Date.now(),starred:existing?existing.starred===true:false,useCount:existing?Math.max(0,Number(existing.useCount)||0):0,lastUsed:existing?Math.max(0,Number(existing.lastUsed)||0):0});
+  if(coverDirty)delete entry.img;
+  else if(existing&&existing.img)entry.img=existing.img;
+  let duplicateUpdated=false;
+  if(!existing){
+    const duplicate=libFindDuplicate(entry);
+    if(duplicate&&confirm('已有内容相同的收藏「'+(duplicate.name||'未命名')+'」。\n确定用当前内容更新它吗？\n取消则另存为一条新收藏。')){
+      existing=duplicate;
+      entry.id=duplicate.id;entry.time=duplicate.time||entry.time;entry.starred=duplicate.starred===true;
+      if(coverDirty)delete entry.img;
+      else if(!cover)entry.img=duplicate.img||'';
+      if(entry.params===undefined&&duplicate.params)entry.params=duplicate.params;
+      entry.useCount=Math.max(0,Number(duplicate.useCount)||0);entry.lastUsed=Math.max(0,Number(duplicate.lastUsed)||0);
+      duplicateUpdated=true;
+    }
+  }
   const extras=[];
   const splitEl=document.getElementById('libSplitOnSave');
   if(kind==='artistCombo'&&splitEl&&!splitEl.hidden&&splitEl.checked){
     libArtistTags(data.artist).forEach(tag=>{
-      extras.push({id:makeId(),name:libArtistName(tag)||'未命名画师',category,kind:'artist',quick:false,artist:tag,prompt:'',neg:'',img:'',tags,authorId,time:Date.now(),starred:false});
+      extras.push({id:makeId(),name:libArtistName(tag)||'未命名画师',category,kind:'artist',quick:false,artist:tag,prompt:'',neg:'',img:'',tags,authorId,time:Date.now(),starred:false,useCount:0,lastUsed:0});
     });
   }
   const existingKeys=new Set(libData.filter(x=>x.kind==='artist').map(x=>libTagKey(x.artist)));
   let skipped=0;
   const extrasKept=[];
   extras.forEach(x=>{const k=libTagKey(x.artist);if(existingKeys.has(k)){skipped++;return;}existingKeys.add(k);extrasKept.push(x);});
+  libSaveBusy=true;
   try{
+    if(coverDirty){
+      if(cover)await coverPut(entry.id,cover);
+      else await coverDelete(entry.id);
+    }else if(!existing&&cover){
+      await coverPut(entry.id,cover);
+    }
     if(existing){
       const next=libData.slice();
       const idx=next.findIndex(x=>x.id===existing.id);
@@ -2594,11 +3733,12 @@ function libSaveEntry(){
       commitLib([entry].concat(extrasKept,libData));
     }
   }catch(e){libToast('收藏保存失败：'+(e.message||'存储空间可能已满'));return;}
+  finally{libSaveBusy=false;}
   closeLibEditor();
   resetLibForm();
   renderLib();
   if(typeof renderArtists==='function')renderArtists();
-  let msg=existing?'已更新收藏':'已收藏';
+  let msg=existing?(duplicateUpdated?'已更新重复收藏':'已更新收藏'):'已收藏';
   if(extrasKept.length)msg+='，另存 '+extrasKept.length+' 位画师';
   if(skipped)msg+='（'+skipped+' 位已存在）';
   libToast('♡ '+msg);
@@ -2663,6 +3803,13 @@ function captureNegToLib(){return captureToLibrary('negative');}
   if(authorFilter)authorFilter.addEventListener('change',()=>{libAuthorFilter=authorFilter.value;libPage=1;renderLib();});
   const tagFilter=byId('libTagFilter');
   if(tagFilter)tagFilter.addEventListener('change',()=>{libTagFilter=tagFilter.value;libPage=1;renderLib();});
+  const cloudBtn=byId('libTagCloudBtn');
+  if(cloudBtn)cloudBtn.addEventListener('click',()=>{libTagCloudOpen=!libTagCloudOpen;renderLibTagCloud();});
+  const cloudBox=byId('libTagCloud');
+  if(cloudBox)cloudBox.addEventListener('click',e=>{
+    const btn=e.target.closest?e.target.closest('[data-cloud-tag]'):null;if(!btn)return;
+    libTagFilter=btn.getAttribute('data-cloud-tag')||'';libPage=1;renderLib();
+  });
 
   /* 整理作者 / 标签 */
   on('libManageBtn','click',openLibManage);
@@ -2687,8 +3834,19 @@ function captureNegToLib(){return captureToLibrary('negative');}
   });
   const mgEditor=byId('libMgEditor');
   if(mgEditor)mgEditor.addEventListener('click',e=>{
-    const act=e.target.closest?e.target.closest('[data-mg-save],[data-mg-del],[data-mg-merge],[data-mg-avatar],[data-mg-avatar-remove]'):null;
+    const sw=e.target.closest?e.target.closest('[data-mg-tagcolor]'):null;
+    if(sw){
+      const st=libTagStats().find(x=>libMgEditing&&libMgEditing.type==='tag'&&x.key===libMgEditing.key);
+      if(st){libTagColorSet(st.name,sw.getAttribute('data-mg-tagcolor'));renderLibManage();renderLib();}
+      return;
+    }
+    const act=e.target.closest?e.target.closest('[data-mg-save],[data-mg-del],[data-mg-merge],[data-mg-avatar],[data-mg-avatar-remove],[data-mg-tagcolor-clear]'):null;
     if(!act)return;
+    if(act.hasAttribute('data-mg-tagcolor-clear')){
+      const st=libTagStats().find(x=>libMgEditing&&libMgEditing.type==='tag'&&x.key===libMgEditing.key);
+      if(st){libTagColorClear(st.name);renderLibManage();renderLib();}
+      return;
+    }
     if(act.hasAttribute('data-mg-avatar')){const inp=byId('libMgAvatarInput');if(inp)inp.click();return;}
     if(act.hasAttribute('data-mg-avatar-remove')){libMgAvatar='';renderLibManage();return;}
     if(act.hasAttribute('data-mg-save')){libMgEditing&&libMgEditing.type==='tag'?libSaveMgTag():libSaveMgAuthor();return;}
@@ -2696,6 +3854,11 @@ function captureNegToLib(){return captureToLibrary('negative');}
     if(act.hasAttribute('data-mg-merge')){const sel=byId('libMgMerge');if(!sel||!sel.value){libToast('先选择要合并到的作者');return;}libMergeMgAuthor(libMgEditing&&libMgEditing.id,sel.value);}
   });
   if(mgEditor)mgEditor.addEventListener('change',e=>{
+    if(e.target.id==='libMgTagColor'){
+      const st=libTagStats().find(x=>libMgEditing&&libMgEditing.type==='tag'&&x.key===libMgEditing.key);
+      if(st){libTagColorSet(st.name,e.target.value);renderLibManage();renderLib();}
+      return;
+    }
     if(e.target.id!=='libMgAvatarInput')return;
     const file=e.target.files&&e.target.files[0];if(!file)return;
     const reader=new FileReader();
@@ -2716,11 +3879,52 @@ function captureNegToLib(){return captureToLibrary('negative');}
   on('libPrev','click',()=>{if(libPage>1){libPage--;renderLib();const g=byId('libGallery');if(g&&g.scrollIntoView)g.scrollIntoView({behavior:'smooth',block:'nearest'});}});
   on('libNext','click',()=>{libPage++;renderLib();});
 
+  /* 套用预览 / 收藏数据 / 撤销 */
+  on('libPreviewClose','click',hideLibApplyPreview);
+  on('libPreviewCancel','click',hideLibApplyPreview);
+  on('libPreviewApply','click',libConfirmApplyPreview);
+  on('libPreviewReplace','click',()=>{
+    const st=libPreviewState;if(!st)return;
+    const ret=st.returnFocus;
+    openLibApplyPreview(st.item,'replace',{fromDetail:st.fromDetail});
+    if(libPreviewState)libPreviewState.returnFocus=ret;
+  });
+  const previewModal=byId('libApplyPreview');
+  if(previewModal)previewModal.querySelectorAll('.lib-modal-backdrop').forEach(b=>b.addEventListener('click',hideLibApplyPreview));
+  on('libUndoBtn','click',libUndoLast);
+  on('libUndoClose','click',libHideUndo);
+  on('libDataBtn','click',openLibData);
+  on('libDataClose','click',closeLibData);
+  const dataModal=byId('libData');
+  if(dataModal)dataModal.querySelectorAll('.lib-modal-backdrop').forEach(b=>b.addEventListener('click',closeLibData));
+  const dataBody=byId('libDataBody');
+  if(dataBody)dataBody.addEventListener('click',e=>{
+    const btn=e.target.closest?e.target.closest('[data-data]'):null;
+    if(!btn)return;
+    const act=btn.getAttribute('data-data');
+    if(act==='export-all'){libExportItems(libData);return;}
+    if(act==='export-selected'){libExportItems(libData.filter(x=>libSelected.has(x.id)));return;}
+    if(act==='import'){libPickImport();return;}
+    if(act==='import-back'){libImportPending=null;dataBody.innerHTML=libDataMenuHtml();return;}
+    if(act==='import-confirm'){libConfirmImport();return;}
+  });
+  const importInput=byId('libImportInput');
+  if(importInput)importInput.addEventListener('change',()=>{
+    const file=importInput.files&&importInput.files[0];
+    importInput.value='';
+    if(file)libReadImportFile(file);
+  });
+
   ['libApplyArtist','libApplyPrompt','libApplyNeg','libApplyParams','libJumpGen'].forEach(id=>{
     const el=byId(id);if(!el)return;
     try{const saved=localStorage.getItem('ovo'+id);if(saved!==null)el.checked=saved==='1';}catch(e){}
     el.addEventListener('change',()=>{try{localStorage.setItem('ovo'+id,el.checked?'1':'0');}catch(e){}});
   });
+  const previewToggle=byId('libPreviewToggle');
+  if(previewToggle){
+    try{const saved=localStorage.getItem('ovoLibPreview');if(saved!==null)previewToggle.checked=saved==='1';}catch(e){}
+    previewToggle.addEventListener('change',()=>{try{localStorage.setItem('ovoLibPreview',previewToggle.checked?'1':'0');}catch(e){}});
+  }
 
   /* 编辑器 */
   on('libKind','change',()=>{syncLibEditorFields();});
@@ -2789,17 +3993,17 @@ function captureNegToLib(){return captureToLibrary('negative');}
   on('libDetailApply','click',()=>{
     const item=libCurrentDetailItem();
     if(!item)return;
-    const res=applyLibItem(item,'smart');
-    afterLibApply(item,res,'smart');
-    if(!res.error)hideLibDetail();
+    applyLibEntry(item,'smart',{closeDetail:true});
   });
   on('libDetailReplace','click',()=>{
     const item=libCurrentDetailItem();
     if(!item)return;
-    if(!confirm('「替换」会覆盖当前对应的提示词内容，确定继续吗？'))return;
-    const res=applyLibItem(item,'replace');
-    afterLibApply(item,res,'replace');
-    if(!res.error)hideLibDetail();
+    if(!libPreviewEnabled()&&!confirm('「替换」会覆盖当前对应的提示词内容，确定继续吗？'))return;
+    applyLibEntry(item,'replace',{closeDetail:true});
+  });
+  on('libDetailRefreshRecipe','click',()=>{
+    const item=libCurrentDetailItem();
+    if(item)libRefreshRecipe(item);
   });
   on('libDetailEdit','click',()=>{
     const item=libCurrentDetailItem();
@@ -2812,9 +4016,13 @@ function captureNegToLib(){return captureToLibrary('negative');}
 
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
+    const preview=byId('libApplyPreview');
+    const data=byId('libData');
     const manage=byId('libManage');
     const editor=byId('libEditorPane');
     const detail=byId('libDetail');
+    if(preview&&!preview.hidden){hideLibApplyPreview();return;}
+    if(data&&!data.hidden){closeLibData();return;}
     if(manage&&!manage.hidden){closeLibManage();return;}
     if(editor&&!editor.hidden){closeLibEditor();return;}
     if(detail&&!detail.hidden)hideLibDetail();
@@ -2828,7 +4036,134 @@ function captureNegToLib(){return captureToLibrary('negative');}
 
   try{normalizeCollectionKinds();}catch(e){console.warn('normalizeCollectionKinds',e);}
   try{migrateQuickPrompts();}catch(e){console.warn('migrateQuickPrompts',e);}
+  try{window.ovoRecipe={fromCfg:libRecipeFromCfg,apply:libRecipeApply,summary:libRecipeSummary,snapshot:libSnapshotCfg,showUndo:libShowUndo,hideUndo:libHideUndo};}catch(e){}
   renderLib();
+})();
+/* ---------- 参数方案 UI ---------- */
+(function(){
+  const modal=$('genRecipeModal');if(!modal)return;
+  const nameInput=$('genRecipeName'),saveBtn=$('genRecipeSave'),cancelBtn=$('genRecipeCancelEdit'),search=$('genRecipeSearch'),listEl=$('genRecipeList'),stat=$('genRecipeStat');
+  let editing='';
+  const when=ts=>{if(!ts)return '';const d=new Date(ts);return (d.getMonth()+1)+'/'+d.getDate();};
+  function updateCount(){const el=$('genRecipeCount');if(el)el.textContent=genRecipesGet().length;}
+  function resetEdit(){editing='';nameInput.value='';saveBtn.textContent='＋ 保存当前参数';cancelBtn.hidden=true;}
+  function rowsHtml(list){
+    if(!list.length)return '<div class="gen-recipe-empty">还没有参数方案。<br>填好模型、尺寸、步数和角色栏后，在上方命名并保存。</div>';
+    return list.map(r=>{
+      let sum='';
+      try{sum=window.ovoRecipe?window.ovoRecipe.summary(r.params).split('\n').slice(0,3).join(' · '):'';}catch(e){}
+      const meta=(r.useCount?('使用 '+r.useCount+' 次'):'未使用')+(r.lastUsed?(' · '+when(r.lastUsed)):'');
+      return '<div class="gen-recipe-row"><div class="gen-recipe-main"><b>'+esc(r.name)+'</b><small>'+esc(sum||'（无参数摘要）')+'</small><em>'+esc(meta)+'</em></div>'+
+        '<div class="gen-recipe-actions"><button type="button" class="btn sm" data-r-act="apply" data-r-id="'+attr(r.id)+'">套用</button>'+
+        '<button type="button" class="btn sm" data-r-act="partial" data-r-id="'+attr(r.id)+'">局部</button>'+
+        '<button type="button" class="btn sm" data-r-act="rename" data-r-id="'+attr(r.id)+'">改名</button>'+
+        '<button type="button" class="btn sm" data-r-act="delete" data-r-id="'+attr(r.id)+'">删除</button></div></div>';
+    }).join('');
+  }
+  function render(){
+    const q=(search.value||'').trim().toLowerCase();
+    const all=genRecipesGet();
+    const list=q?all.filter(r=>r.name.toLowerCase().includes(q)||(()=>{try{return window.ovoRecipe.summary(r.params).toLowerCase().includes(q)}catch(e){return false}})()):all;
+    updateCount();
+    if(stat)stat.textContent=all.length+' 个方案'+(q?(' · 匹配 '+list.length):'');
+    if(listEl)listEl.innerHTML=rowsHtml(list);
+  }
+  function open(){
+    resetEdit();search.value='';render();modal.hidden=false;
+    setTimeout(()=>{try{nameInput.focus();}catch(e){}},30);
+  }
+  function close(){modal.hidden=true;resetEdit();}
+  function save(){
+    const api=window.ovoRecipe;if(!api)return toast('参数方案尚未就绪，请刷新页面');
+    let list=genRecipesGet();
+    const raw=(nameInput.value||'').trim();
+    if(editing){
+      if(!raw)return toast('改名不能为空');
+      const r=list.find(x=>x.id===editing);if(!r){resetEdit();render();return toast('方案已不存在');}
+      if(list.some(x=>x.id!==editing&&x.name===raw))return toast('已有同名方案');
+      r.name=raw;r.time=Date.now();genRecipesSet(list);resetEdit();render();toast('已改名');
+      return;
+    }
+    const name=raw||genRecipeDefaultName();
+    const dup=list.find(x=>x.name===name);
+    if(dup&&!confirm('已有同名方案「'+name+'」，用当前参数覆盖它吗？'))return;
+    let params;
+    try{params=api.fromCfg();}catch(e){return toast('读取当前参数失败：'+e.message);}
+    if(dup){dup.params=params;dup.time=Date.now();}
+    else list.unshift({id:genRecipeNewId(),name,params,time:Date.now(),useCount:0,lastUsed:0});
+    try{genRecipesSet(list);}catch(e){return toast(e.message);}
+    nameInput.value='';render();toast(dup?'已覆盖方案「'+name+'」':'已保存参数方案');
+  }
+  function apply(id){
+    const list=genRecipesGet(),r=list.find(x=>x.id===id);if(!r)return toast('方案已不存在');
+    if(!genRecipeApplyToPage(r))return toast('套用失败，请刷新后重试');
+    r.useCount=(r.useCount||0)+1;r.lastUsed=Date.now();
+    try{genRecipesSet(list);}catch(e){}
+    close();toast('已套用参数方案「'+r.name+'」');
+  }
+  let partialId='';
+  const partialGroups=[['size','尺寸与画幅','宽高与尺寸预设'],['model','模型','只切换模型'],['sampling','采样与质量','步数/引导/采样器/质量开关'],['seed','种子','seed 与锁定种子'],['chars','角色栏','角色提示词与位置']];
+  function openPartial(id){
+    const r=genRecipesGet().find(x=>x.id===id);if(!r)return toast('方案已不存在');
+    const m=$('genRecipePartial');if(!m)return;
+    partialId=id;
+    $('genPartialTitle').textContent='局部套用 · '+(r.name||'未命名');
+    $('genPartialRows').innerHTML=partialGroups.map(([k,t,s])=>'<label class="gen-partial-row"><input type="checkbox" data-rgroup="'+k+'" checked> <b>'+t+'</b><small>'+s+'</small></label>').join('');
+    m.hidden=false;
+  }
+  function closePartial(){const m=$('genRecipePartial');if(m)m.hidden=true;partialId='';}
+  function confirmPartial(){
+    const r=genRecipesGet().find(x=>x.id===partialId);if(!r)return toast('方案已不存在');
+    const groups=[...document.querySelectorAll('#genPartialRows input[data-rgroup]:checked')].map(x=>x.getAttribute('data-rgroup'));
+    if(!groups.length)return toast('至少选择一类参数');
+    const api=window.ovoRecipe;if(!api)return toast('参数方案尚未就绪');
+    const snapshot=api.snapshot();
+    try{
+      if(!api.apply(r.params,groups))return toast('套用失败');
+    }catch(e){return toast('套用失败：'+e.message);}
+    r.useCount=(r.useCount||0)+1;r.lastUsed=Date.now();
+    try{genRecipesSet(genRecipesGet().map(x=>x.id===r.id?r:x));}catch(e){}
+    closePartial();close();
+    try{api.showUndo('已局部套用参数方案「'+r.name+'」',snapshot);}catch(e){}
+    toast('已套用所选参数');
+  }
+  $('genPartialClose').onclick=closePartial;
+  $('genPartialCancel').onclick=closePartial;
+  $('genPartialApply').onclick=confirmPartial;
+  const partialModal=$('genRecipePartial');
+  if(partialModal)partialModal.querySelectorAll('.lib-modal-backdrop').forEach(b=>b.addEventListener('click',closePartial));
+  function startEdit(id){    const r=genRecipesGet().find(x=>x.id===id);if(!r)return;
+    editing=id;nameInput.value=r.name;saveBtn.textContent='保存改名';cancelBtn.hidden=false;
+    try{nameInput.focus();nameInput.select();}catch(e){}
+  }
+  function remove(id){
+    const r=genRecipesGet().find(x=>x.id===id);if(!r)return;
+    if(!confirm('删除参数方案「'+r.name+'」？'))return;
+    const list=genRecipesGet().filter(x=>x.id!==id);
+    try{genRecipesSet(list);}catch(e){return toast(e.message);}
+    if(editing===id)resetEdit();
+    render();toast('已删除方案');
+  }
+  $('genRecipeOpen').onclick=open;
+  $('genRecipeClose').onclick=close;
+  cancelBtn.onclick=()=>{resetEdit();render();};
+  saveBtn.onclick=save;
+  search.oninput=render;
+  modal.querySelectorAll('.lib-modal-backdrop').forEach(b=>b.addEventListener('click',close));
+  listEl.addEventListener('click',e=>{
+    const btn=e.target.closest?e.target.closest('[data-r-act]'):null;if(!btn)return;
+    const id=btn.getAttribute('data-r-id'),act=btn.getAttribute('data-r-act');
+    if(act==='apply')apply(id);else if(act==='partial')openPartial(id);else if(act==='rename')startEdit(id);else if(act==='delete')remove(id);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const pm=$('genRecipePartial');
+    if(pm&&!pm.hidden){closePartial();return;}
+    if(modal.hidden)return;
+    if(!cancelBtn.hidden){resetEdit();render();}else close();
+  });
+  updateCount();
+  window.genRecipeRefresh=()=>{updateCount();if(!modal.hidden)render();};
 })();
 /* ---------- 一键收藏当前图到灵感库 ---------- */
 function compressBase64(base64Str) {
@@ -2997,6 +4332,488 @@ recoveryUIReady=true;renderRecoveryBackups();
  window.addEventListener('pageshow',update);
  apply();
 })();
+/* ---------- 提示词工具箱 ---------- */
+(function(){
+  const modal=document.getElementById('promptToolbox');
+  if(!modal)return;
+  const textEl=document.getElementById('ptbText');
+  const tagsEl=document.getElementById('ptbTags');
+  const statsEl=document.getElementById('ptbStats');
+  const selInfo=document.getElementById('ptbSelInfo');
+  const searchEl=document.getElementById('ptbSearch');
+  const catsEl=document.getElementById('ptbCats');
+  const wordsEl=document.getElementById('ptbWords');
+  const targetEl=document.getElementById('ptbTarget');
+  const applyBtn=document.getElementById('ptbApply');
+  let targetId='prompt';
+  let selected=new Set();
+  let history=[];
+  let cat='质量';
+  let query='';
+  let lastFocus=null;
+  let customWords=[],recentWords=[],favWords=[];
+  try{customWords=JSON.parse(localStorage.ovoPtbCustom||'[]')||[];}catch(e){customWords=[];}
+  try{recentWords=JSON.parse(localStorage.ovoPtbRecent||'[]')||[];}catch(e){recentWords=[];}
+  try{favWords=JSON.parse(localStorage.ovoPtbFav||'[]')||[];}catch(e){favWords=[];}
+  let wordSort=localStorage.ovoPtbWordSort||'cat';
+
+  const CATS=[
+    {name:'质量',items:[['masterpiece','杰作'],['best quality','最佳质量'],['highres','高分辨率'],['absurdres','超高分辨率'],['ultra detailed','超精细'],['detailed','细节丰富'],['sharp focus','清晰对焦']]},
+    {name:'画风',items:[['anime','动漫'],['illustration','插画'],['watercolor','水彩'],['oil painting','油画'],['flat color','平涂'],['lineart','线稿'],['sketch','草图'],['3d render','3D 渲染']]},
+    {name:'光影',items:[['soft lighting','柔光'],['cinematic lighting','电影光'],['rim light','轮廓光'],['backlight','逆光'],['god rays','耶稣光'],['dramatic shadows','戏剧阴影'],['glowing','发光']]},
+    {name:'构图',items:[['portrait','肖像'],['upper body','上半身'],['full body','全身'],['cowboy shot','七分身'],['from above','俯视'],['from below','仰视'],['depth of field','景深'],['wide shot','远景']]},
+    {name:'头发',items:[['silver hair','银发'],['long hair','长发'],['short hair','短发'],['twintails','双马尾'],['ponytail','马尾'],['braid','编发'],['bangs','刘海'],['messy hair','乱发']]},
+    {name:'服装',items:[['lace dress','蕾丝裙'],['school uniform','校服'],['hoodie','连帽衫'],['ribbon','丝带'],['thighhighs','过膝袜'],['gloves','手套'],['hat','帽子'],['jewelry','首饰']]},
+    {name:'表情动作',items:[['smile','微笑'],['blush','脸红'],['looking at viewer','看向镜头'],['hand up','举手'],['sitting','坐姿'],['lying','躺姿'],['arms crossed','抱臂'],['open mouth','张嘴']]},
+    {name:'场景',items:[['city lights','城市灯光'],['night','夜晚'],['forest','森林'],['beach','海滩'],['indoors','室内'],['classroom','教室'],['rain','雨'],['flowers','花']]},
+    {name:'负面',items:[['lowres','低分辨率'],['bad anatomy','解剖错误'],['bad hands','手部崩坏'],['extra fingers','多余手指'],['watermark','水印'],['text','文字'],['blurry','模糊'],['worst quality','最差质量']]}
+  ];
+  function saveCustom(){try{localStorage.ovoPtbCustom=JSON.stringify(customWords.slice(0,200));}catch(e){}}
+  function saveRecent(){try{localStorage.ovoPtbRecent=JSON.stringify(recentWords.slice(0,30));}catch(e){}}
+  function saveFav(){try{localStorage.ovoPtbFav=JSON.stringify(favWords.slice(0,200));}catch(e){}}
+  function allCats(){
+    const list=CATS.slice();
+    list.push({name:'最近',items:recentWords.map(x=>[x.en,x.cn||''])});
+    list.push({name:'自定义',items:customWords.map(x=>[x.en,x.cn||''])});
+    return list;
+  }
+  function remember(en,cn){
+    recentWords=[{en,cn:cn||''}].concat(recentWords.filter(x=>x.en!==en)).slice(0,30);saveRecent();
+  }
+
+  function formatWeight(w){
+    const n=Math.max(0,Math.min(2,Math.round(Number(w)*100)/100));
+    return String(Number(n.toFixed(2)));
+  }
+  function parseTag(raw){
+    const s=String(raw||'').trim();
+    let text=s,weight=1,wrapped='';
+    let m=s.match(/^(\d+(?:\.\d+)?)\s*::\s*([\s\S]+?)\s*::$/);
+    if(m){weight=Number(m[1]);text=m[2].trim();wrapped='nai';}
+    else{
+      m=s.match(/^\(([\s\S]+):\s*(\d+(?:\.\d+)?)\)$/);
+      if(m){text=m[1].trim();weight=Number(m[2]);wrapped='paren';}
+      else if(s.startsWith('(')&&s.endsWith(')')){text=s.slice(1,-1).trim();weight=1.1;wrapped='paren';}
+      else if(s.startsWith('{')&&s.endsWith('}')){text=s.slice(1,-1).trim();weight=1.1;wrapped='brace';}
+      else if(s.startsWith('[')&&s.endsWith(']')){text=s.slice(1,-1).trim();weight=0.9;wrapped='bracket';}
+    }
+    return {raw:s,text,weight,wrapped};
+  }
+  function formatTag(t){
+    if(Math.abs(Number(t.weight)-1)<0.001)return t.text;
+    return formatWeight(t.weight)+'::'+t.text+'::';
+  }
+  function tags(){return libSplitTags(textEl.value).map(parseTag);}
+  function record(){history.push(textEl.value);if(history.length>40)history.shift();}
+  function setText(v,recordIt){
+    if(recordIt)record();
+    textEl.value=v;
+    selected=new Set();
+    refresh();
+  }
+  function refresh(){
+    const list=tags();
+    selected.forEach(i=>{if(i>=list.length)selected.delete(i);});
+    statsEl.textContent=list.length+' 个标签 · '+textEl.value.length+' 字符';
+    selInfo.textContent=selected.size?('已选中 '+selected.size+' 个标签'):'未选中标签，权重操作作用于全部';
+    if(!list.length){tagsEl.innerHTML='<span class="ptb-empty">还没有标签，输入或从右侧词库插入。</span>';return;}
+    tagsEl.innerHTML=list.map((t,i)=>{
+      const w=Math.abs(t.weight-1)<0.001?'':formatWeight(t.weight);
+      return '<button type="button" class="ptb-chip'+(selected.has(i)?' on':'')+'" data-ptb-i="'+i+'" title="点击选中/取消">'+
+        '<span>'+esc(t.text||'（空）')+'</span>'+(w?'<i>'+esc(w)+'</i>':'')+'</button>';
+    }).join('');
+  }
+  function renderCats(){
+    const cats=allCats();
+    catsEl.innerHTML=cats.map(c=>'<button type="button" class="ptb-cat'+(c.name===cat&&!query?' on':'')+'" data-ptb-cat="'+attr(c.name)+'">'+esc(c.name)+'</button>').join('');
+  }
+  function renderWords(){
+    const q=query.trim().toLowerCase();
+    let items=[];
+    allCats().forEach(c=>{
+      if(!q&&c.name!==cat)return;
+      c.items.forEach(([en,cn])=>{
+        if(!q||en.toLowerCase().includes(q)||String(cn).includes(q))items.push([en,cn,c.name]);
+      });
+    });
+    if(!items.length){wordsEl.innerHTML='<span class="ptb-empty">没有找到匹配词条</span>';return;}
+    if(wordSort==='fav')items.sort((a,b)=>(favWords.includes(b[0])?1:0)-(favWords.includes(a[0])?1:0));
+    else if(wordSort==='az')items.sort((a,b)=>a[0].localeCompare(b[0],'en'));
+    wordsEl.innerHTML=items.slice(0,120).map(([en,cn,c])=>{
+      const fav=favWords.includes(en)?' on':'';
+      const star='<span class="ptb-fav'+fav+'" data-ptb-fav="'+attr(en)+'" title="'+(fav?'取消收藏':'收藏词条')+'">'+(fav?'★':'☆')+'</span>';
+      const del=c==='自定义'?'<span class="ptb-delword" data-ptb-delword="'+attr(en)+'" title="删除自定义词">×</span>':'';
+      return '<button type="button" class="ptb-word" data-ptb-word="'+attr(en)+'" title="'+attr(c+' · '+(cn||en))+'"><b>'+esc(en)+'</b><small>'+esc(cn||'')+'</small>'+star+del+'</button>';
+    }).join('');
+  }
+  function insertWord(word){
+    const list=tags(),key=libTagKey(word);
+    if(list.some(t=>libTagKey(t.text)===key)){toast('提示词里已经有这个标签了');return;}
+    const start=textEl.selectionStart??textEl.value.length,end=textEl.selectionEnd??start;
+    const before=textEl.value.slice(0,start),after=textEl.value.slice(end);
+    const pre=before.trim()&&!/[,，\n]\s*$/.test(before)?', ':'';
+    const post=after.trim()&&!/^[,，\n]\s*/.test(after)?', ':'';
+    setText(before+pre+word+post+after,true);
+    remember(word,'');
+    const pos=before.length+pre.length+word.length;
+    try{textEl.focus();textEl.setSelectionRange(pos,pos);}catch(e){}
+  }
+  function clampWeight(v){return Math.max(0.1,Math.min(2,Math.round(v*100)/100));}
+  function applyOp(op){
+    if(op==='undo'){
+      if(!history.length){toast('没有可撤销的操作');return;}
+      textEl.value=history.pop();selected=new Set();refresh();return;
+    }
+    if(op==='clear'){
+      if(!textEl.value.trim())return;
+      if(!confirm('清空当前提示词？'))return;
+      setText('',true);return;
+    }
+    const list=tags();
+    if(!list.length){toast('还没有标签');return;}
+    if(op==='clean'||op==='dedupe'||op==='comma'||op==='strip'||op==='sort'){
+      let out=list;
+      if(op==='clean')out=list.filter(t=>t.text);
+      else if(op==='dedupe'){const seen=new Set();out=list.filter(t=>{const k=libTagKey(t.text);if(!k||seen.has(k))return false;seen.add(k);return true;});}
+      else if(op==='strip')out=list.map(t=>({...t,weight:1,wrapped:''}));
+      else if(op==='sort')out=list.slice().sort((a,b)=>a.text.localeCompare(b.text,'en'));
+      const text=op==='strip'?out.map(t=>t.text).join(', '):out.map(t=>t.raw).join(', ');
+      if(text===textEl.value){toast('没有需要整理的内容');return;}
+      setText(text,true);return;
+    }
+    if(op==='setweight'){
+      if(!selected.size)return toast('先点选要改权重的标签');
+      const num=Number((document.getElementById('ptbWeightNum')||{}).value);
+      if(!Number.isFinite(num)||num<0.1||num>2)return toast('权重请在 0.1～2 之间');
+      const out=list.map((t,i)=>selected.has(i)?formatTag({...t,weight:clampWeight(num)}):t.raw);
+      setText(out.join(', '),true);return;
+    }
+    if(op==='copyother'||op==='moveother'){
+      if(!selected.size)return toast('先点选要处理的标签');
+      const otherId=targetId==='prompt'?'negative':'prompt',other=document.getElementById(otherId);
+      if(!other)return;
+      const sel=list.filter((_,i)=>selected.has(i));
+      const otherTags=libSplitTags(other.value),have=new Set(otherTags.map(t=>libTagKey(parseTag(t).text)));
+      const add=sel.filter(t=>!have.has(libTagKey(t.text))).map(t=>t.raw);
+      if(!add.length)return toast('另一侧已经有这些标签了');
+      const snapshot=window.ovoRecipe&&window.ovoRecipe.snapshot?window.ovoRecipe.snapshot():null;
+      other.value=otherTags.concat(add).join(', ');
+      other.dispatchEvent(new Event('input',{bubbles:true}));
+      if(op==='moveother')setText(list.filter((_,i)=>!selected.has(i)).map(t=>t.raw).join(', '),true);
+      try{if(typeof saveCfg==='function')saveCfg();}catch(e){}
+      if(snapshot&&window.ovoRecipe&&window.ovoRecipe.showUndo)window.ovoRecipe.showUndo('已'+(op==='moveother'?'移动':'复制')+'到'+(otherId==='negative'?'反向':'正向'),snapshot);
+      toast('已'+(op==='moveother'?'移动':'复制')+' '+add.length+' 个标签');
+      return;
+    }
+    if(op==='prefix'||op==='suffix'){
+      const input=document.getElementById(op==='prefix'?'ptbPrefix':'ptbSuffix');
+      const add=libSplitTags(input?input.value:'');
+      if(!add.length){toast('先在输入框里写要添加的词');return;}
+      const parts=list.map(t=>t.raw);
+      const text=(op==='prefix'?add.concat(parts):parts.concat(add)).join(', ');
+      setText(text,true);if(input)input.value='';return;
+    }
+    if(op==='weightup'||op==='weightdown'){
+      const ids=selected.size?[...selected]:list.map((_,i)=>i);
+      const out=list.map((t,i)=>{
+        if(!ids.includes(i))return t.raw;
+        return formatTag({...t,weight:clampWeight(t.weight+(op==='weightup'?0.05:-0.05))});
+      });
+      setText(out.join(', '),true);return;
+    }
+    if(op==='remove'){
+      if(!selected.size){toast('先点选要删除的标签');return;}
+      const out=list.filter((_,i)=>!selected.has(i)).map(t=>t.raw);
+      setText(out.join(', '),true);return;
+    }
+  }
+  function syncTargetUI(){
+    document.querySelectorAll('[data-ptb-target]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-ptb-target')===targetId));
+    const dir=targetId==='prompt'?'反向':'正向';
+    const cp=document.querySelector('[data-ptb-op="copyother"]'),mv=document.querySelector('[data-ptb-op="moveother"]');
+    if(cp)cp.textContent='复制到'+dir;if(mv)mv.textContent='移到'+dir;
+    targetEl.textContent=targetId==='negative'?'反向提示词':'正向提示词';
+    applyBtn.textContent='应用到'+(targetId==='negative'?'反向词':'正向词');
+  }
+  function switchTarget(id){
+    if(id!== 'prompt'&&id!=='negative')return;
+    if(id===targetId)return;
+    const old=document.getElementById(targetId);
+    if(old){old.value=textEl.value;old.dispatchEvent(new Event('input',{bubbles:true}));}
+    targetId=id;
+    textEl.value=(document.getElementById(targetId)||{}).value||'';
+    selected=new Set();history=[];query='';cat='质量';if(searchEl)searchEl.value='';
+    renderCats();renderWords();refresh();syncTargetUI();
+  }
+  function open(id){
+    targetId=id==='negative'?'negative':'prompt';
+    const target=document.getElementById(targetId);
+    if(!target)return;
+    lastFocus=document.activeElement;
+    textEl.value=target.value||'';
+    selected=new Set();history=[];query='';cat='质量';
+    if(searchEl)searchEl.value='';
+    const prefix=document.getElementById('ptbPrefix'),suffix=document.getElementById('ptbSuffix');
+    if(prefix)prefix.value='';if(suffix)suffix.value='';
+    modal.hidden=false;
+    renderCats();renderWords();refresh();syncTargetUI();
+    setTimeout(()=>{try{textEl.focus();}catch(e){}},30);
+  }
+  function close(){
+    modal.hidden=true;
+    try{if(lastFocus&&lastFocus.focus)lastFocus.focus();}catch(e){}
+  }
+  function apply(){
+    const target=document.getElementById(targetId);
+    if(!target)return;
+    const snapshot=window.ovoRecipe&&window.ovoRecipe.snapshot?window.ovoRecipe.snapshot():null;
+    target.value=textEl.value;
+    target.dispatchEvent(new Event('input',{bubbles:true}));
+    try{if(typeof saveCfg==='function')saveCfg();}catch(e){}
+    if(snapshot&&window.ovoRecipe&&window.ovoRecipe.showUndo)window.ovoRecipe.showUndo('已应用提示词工具',snapshot);
+    else toast('已应用提示词工具');
+    close();
+  }
+
+  modal.addEventListener('click',e=>{
+    if(e.target.closest('[data-ptb-close]')){close();return;}
+    const tgt=e.target.closest('[data-ptb-target]');
+    if(tgt){switchTarget(tgt.getAttribute('data-ptb-target'));return;}
+    const fav=e.target.closest('[data-ptb-fav]');
+    if(fav){e.preventDefault();e.stopPropagation();const en=fav.getAttribute('data-ptb-fav');if(favWords.includes(en))favWords=favWords.filter(x=>x!==en);else favWords.unshift(en);saveFav();renderWords();return;}
+    const del=e.target.closest('[data-ptb-delword]');
+    if(del){e.preventDefault();e.stopPropagation();const en=del.getAttribute('data-ptb-delword');customWords=customWords.filter(x=>x.en!==en);saveCustom();renderWords();return;}
+    const catBtn=e.target.closest('[data-ptb-cat]');
+    if(catBtn){cat=catBtn.getAttribute('data-ptb-cat')||'质量';query='';if(searchEl)searchEl.value='';renderCats();renderWords();return;}
+    const word=e.target.closest('[data-ptb-word]');
+    if(word){insertWord(word.getAttribute('data-ptb-word')||'');return;}
+    const chip=e.target.closest('[data-ptb-i]');
+    if(chip){const i=Number(chip.getAttribute('data-ptb-i'));if(selected.has(i))selected.delete(i);else selected.add(i);refresh();return;}
+    const op=e.target.closest('[data-ptb-op]');
+    if(op){applyOp(op.getAttribute('data-ptb-op')||'');}
+  });
+  textEl.addEventListener('input',refresh);
+  if(searchEl)searchEl.addEventListener('input',()=>{query=searchEl.value;renderCats();renderWords();});
+  const sortEl=document.getElementById('ptbWordSort');
+  if(sortEl){sortEl.value=wordSort;sortEl.addEventListener('change',()=>{wordSort=sortEl.value;try{localStorage.ovoPtbWordSort=wordSort;}catch(e){}renderWords();});}
+  const addWordBtn=document.getElementById('ptbAddWord');
+  if(addWordBtn)addWordBtn.addEventListener('click',()=>{
+    const en=prompt('英文标签（例如 silver hair）');if(!en||!en.trim())return;
+    const cn=prompt('中文别名（可留空）')||'';
+    const catName=prompt('分类（可留空，默认“自定义”）')||'自定义';
+    const word=en.trim();
+    if(customWords.some(x=>x.en===word))return toast('自定义词里已经有它了');
+    customWords.unshift({en:word,cn:cn.trim(),cat:catName.trim()||'自定义'});
+    saveCustom();cat='自定义';query='';if(searchEl)searchEl.value='';renderCats();renderWords();
+  });
+  document.getElementById('ptbClose').addEventListener('click',close);
+  document.getElementById('ptbCancel').addEventListener('click',close);
+  applyBtn.addEventListener('click',apply);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden){e.stopPropagation();close();}},true);
+  const pos=document.getElementById('promptToolsPos'),neg=document.getElementById('promptToolsNeg');
+  if(pos)pos.addEventListener('click',()=>open('prompt'));
+  if(neg)neg.addEventListener('click',()=>open('negative'));
+  window.ptbOpen=open;
+})();
+
+/* ---------- P0: history metadata, thumbnails, cleanup undo ---------- */
+(function(){
+  const $id=id=>document.getElementById(id);
+  let metaDbPromise=null;
+  function metaDb(){
+    if(metaDbPromise)return metaDbPromise;
+    metaDbPromise=new Promise((resolve,reject)=>{
+      const r=indexedDB.open('ovo-histmeta',1);
+      r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('hm'))d.createObjectStore('hm',{keyPath:'id'});};
+      r.onsuccess=()=>resolve(r.result);
+      r.onerror=()=>reject(r.error);
+    });
+    return metaDbPromise;
+  }
+  async function hmAll(){
+    const d=await metaDb();return new Promise((resolve,reject)=>{const q=d.transaction('hm').objectStore('hm').getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error);});
+  }
+  async function hmGet(id){const d=await metaDb();return new Promise((resolve,reject)=>{const q=d.transaction('hm').objectStore('hm').get(id);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
+  async function hmPut(row){const d=await metaDb();return new Promise((resolve,reject)=>{const tx=d.transaction('hm','readwrite'),done=transactionDone(tx);tx.objectStore('hm').put(row);done.then(resolve,reject);});}
+  async function hmPutMany(rows){if(!rows.length)return;const d=await metaDb();return new Promise((resolve,reject)=>{const tx=d.transaction('hm','readwrite'),done=transactionDone(tx),st=tx.objectStore('hm');rows.forEach(x=>st.put(x));done.then(resolve,reject);});}
+  async function hmDeleteMany(ids){if(!ids.length)return;const d=await metaDb();return new Promise((resolve,reject)=>{const tx=d.transaction('hm','readwrite'),done=transactionDone(tx),st=tx.objectStore('hm');ids.forEach(id=>st.delete(id));done.then(resolve,reject);});}
+  async function hGet(id){const d=await waitDB();return new Promise((resolve,reject)=>{const q=d.transaction('h').objectStore('h').get(id);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
+  function histHash(src){const s=String(src||'');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+s.length;}
+  function metaFrom(row,thumb){return {id:row.id,t:Number(row.t)||0,prompt:String(row.prompt||''),seed:row.seed??null,model:String(row.model||''),star:!!row.star,srcLen:String(row.src||'').length,hash:histHash(row.src),thumb:thumb||''};}
+  function makeThumb(src){
+    if(!src||!/^data:image\//i.test(src))return Promise.resolve('');
+    return new Promise(resolve=>{
+      const img=new Image(),timer=setTimeout(()=>{img.src='';resolve('')},4000);
+      img.onload=()=>{try{clearTimeout(timer);const max=240;const scale=Math.min(1,max/Math.max(img.width||1,img.height||1));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.72));}catch(e){resolve('')}};
+      img.onerror=()=>{clearTimeout(timer);resolve('')};
+      img.src=src;
+    });
+  }
+  async function queueThumb(row){
+    try{const thumb=await makeThumb(row.src);if(thumb){await hmPut(metaFrom(row,thumb));renderHist();}}catch(e){}
+  }
+  let metaEpoch=0,migratePromise=null;
+  function migrateHistMeta(){
+    if(migratePromise)return migratePromise;
+    const epoch=metaEpoch;
+    migratePromise=(async()=>{
+    try{
+      const database=await waitDB();
+      const keys=await new Promise((resolve,reject)=>{const q=database.transaction('h').objectStore('h').getAllKeys();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});
+      const metas=await hmAll(),ids=new Set(keys),stale=metas.filter(m=>!ids.has(m.id));
+      if(epoch!==metaEpoch)return;
+      if(stale.length)await hmDeleteMany(stale.map(m=>m.id));
+      const have=new Set(metas.map(m=>m.id)),missing=keys.filter(id=>!have.has(id));
+      if(!missing.length){if(stale.length)renderHist();return;}
+      if(epoch!==metaEpoch)return;
+      const first=[];
+      for(const id of missing){const row=await hGet(id);if(row)first.push(metaFrom(row,''));}
+      if(epoch!==metaEpoch)return;
+      await hmPutMany(first);
+      renderHist();
+      for(const id of missing){
+        if(epoch!==metaEpoch)return;
+        try{const row=await hGet(id);if(!row)continue;const thumb=await makeThumb(row.src);if(thumb&&epoch===metaEpoch){const cur=await hmGet(id);const m=metaFrom(row,thumb);if(cur)m.star=cur.star;await hmPut(m);}}catch(e){}
+      }
+      if(epoch===metaEpoch)renderHist();
+    }catch(e){console.warn('history meta migration',e);}
+    })().finally(()=>{migratePromise=null;});
+    return migratePromise;
+  }
+  const legacyRender=renderHist;
+  window.migrateHistMeta=migrateHistMeta;
+  window.hmAll=hmAll;
+  window.resetHistMeta=async()=>{metaEpoch++;if(migratePromise)await migratePromise.catch(()=>{});try{const metas=await hmAll();await hmDeleteMany(metas.map(m=>m.id));}catch(e){}};
+  let histFrom='',histTo='';
+  renderHist=async function(){
+    if(!db)return;
+    const seq=++histRenderSeq;
+    let rows;try{rows=await hmAll();}catch(e){return legacyRender();}
+    if(seq!==histRenderSeq)return;
+    if(!rows.length){migrateHistMeta();}
+    const total=rows.length,start=histStart(histDate),q=histQuery.trim().toLowerCase();
+    const cfrom=histDate==='custom'&&histFrom?new Date(histFrom+'T00:00:00').getTime():0;
+    const cto=histDate==='custom'&&histTo?new Date(histTo+'T23:59:59.999').getTime():0;
+    const filtered=rows.filter(h=>{
+      if(histStar&&!h.star)return false;
+      if(histDate==='custom'){const t=Number(h.t)||0;if(cfrom&&t<cfrom)return false;if(cto&&t>cto)return false;}
+      else if(start&&(Number(h.t)||0)<start)return false;
+      if(q){const hay=((h.prompt||'')+' '+(h.seed==null?'':h.seed)+' '+(h.model||'')).toLowerCase();if(!hay.includes(q))return false;}
+      return true;
+    }).sort((a,b)=>(Number(b.t)||0)-(Number(a.t)||0));
+    window.histVisibleIds=filtered.map(h=>h.id);
+    const shown=filtered.slice(0,histShow),gal=$id('gallery');if(!gal)return;
+    gal.innerHTML='';gal.classList.toggle('manage',manageMode);gal.classList.toggle('hist-masonry',histLayoutMode==='masonry');gal.style.setProperty('--hs',histSize+'px');
+    const upd=()=>{const hc=$id('hcount');if(hc)hc.textContent='共 '+total+' 张'+(filtered.length!==total?' · 筛选 '+filtered.length+' 张':'')+(manageMode?' · 已选 '+selIds.size:'');const hs=$id('histStorage');if(hs)hs.textContent='约 '+fmtBytes(rows.reduce((n,h)=>n+(Number(h.srcLen)||0),0));};upd();
+    if(histIO)histIO.disconnect();
+    histIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.target.dataset.src){x.target.src=x.target.dataset.src;histIO.unobserve(x.target)}}),{rootMargin:'300px'}):null;
+    const frag=document.createDocumentFragment();let lastDay='';
+    shown.forEach(h=>{
+      if(histLayoutMode!=='masonry'){const day=histDayLabel(h.t);if(day!==lastDay){lastDay=day;const gh=document.createElement('div');gh.className='hist-group';gh.textContent=day;frag.appendChild(gh);}}
+      const g=document.createElement('div');g.className='g'+(selIds.has(h.id)?' sel':'')+(h.thumb?'':' no-thumb');
+      const im=new Image();im.decoding='async';im.alt='';im.title='seed '+(h.seed??'-')+'\n'+(h.prompt||'');
+      if(h.thumb){if(histIO){im.dataset.src=h.thumb;histIO.observe(im)}else im.src=h.thumb;}else{im.style.visibility='hidden';}
+      g.appendChild(im);
+      if(!manageMode){
+        const star=document.createElement('button');star.type='button';star.className='hist-star'+(h.star?' on':'');star.textContent=h.star?'★':'☆';star.title=h.star?'取消收藏':'收藏这张图';star.setAttribute('aria-label',star.title);star.onclick=async ev=>{ev.stopPropagation();await toggleHistStar(h);};g.appendChild(star);
+        g.onclick=async()=>{
+          const full=(await Promise.all(shown.map(x=>hGet(x.id).catch(()=>null)))).filter(Boolean);
+          if(!full.length)return;
+          currentRecords=full;current=full.map(x=>x.src);curIdx=Math.max(0,full.findIndex(x=>x.id===h.id));lastSeed=full[curIdx]?.seed??null;
+          showCur();openModal(current[curIdx]);$id('stSeed').textContent='seed: '+(lastSeed??'-');
+        };
+      }else{
+        const cb=document.createElement('input');cb.type='checkbox';cb.className='cb';cb.checked=selIds.has(h.id);
+        const tog=on=>{on?selIds.add(h.id):selIds.delete(h.id);cb.checked=on;g.classList.toggle('sel',on);upd()};
+        cb.onclick=ev=>ev.stopPropagation();cb.onchange=()=>tog(cb.checked);g.appendChild(cb);g.onclick=()=>tog(!selIds.has(h.id));
+      }
+      frag.appendChild(g);
+    });
+    gal.appendChild(frag);
+    if(!shown.length){const e=document.createElement('div');e.className='hist-empty';e.innerHTML='<b>没有匹配的历史图片</b><span>换个筛选条件，或先画一张图。</span>';gal.appendChild(e);}
+    if(filtered.length>shown.length){const b=document.createElement('button');b.className='btn sm';b.style.gridColumn='1/-1';b.textContent='加载更多（还有 '+(filtered.length-shown.length)+' 张）';b.onclick=()=>{histShow+=30;renderHist()};gal.appendChild(b)}
+  };
+  toggleHistStar=async function(h){
+    try{
+      const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx),st=tx.objectStore('h');
+      let nextStar=null;const req=st.get(h.id);req.onsuccess=()=>{const row=req.result;if(row){row.star=!row.star;nextStar=row.star;st.put(row);}};await done;
+      const m=await hmGet(h.id);if(m&&nextStar!=null){m.star=nextStar;await hmPut(m);}
+      renderHist();
+    }catch(e){toast('收藏状态保存失败：'+e.message);}
+  };
+  addHist=function(src,seed){
+    if(!db)return;
+    const rec={src,seed,prompt:$id('prompt').value,model:($id('model')||{}).value||'',star:false,t:Date.now()};
+    const req=db.transaction('h','readwrite').objectStore('h').add(rec);
+    req.onsuccess=()=>{rec.id=req.result;hmPut(metaFrom(rec,'')).then(()=>{renderHist();queueThumb(rec);});};
+  };
+  saveHistoryRecord=async function(record){
+    const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx),req=tx.objectStore('h').add(record);
+    req.onsuccess=()=>record.id=req.result;await done;
+    if(record.id){await hmPut(metaFrom(record,''));renderHist();queueThumb(record);}
+  };
+  $id('selAll').onclick=async()=>{const rows=await hmAll();selIds=new Set(rows.map(r=>r.id));renderHist()};
+  $id('invSel').onclick=()=>{const ids=window.histVisibleIds||[];const next=new Set();ids.forEach(id=>{if(!selIds.has(id))next.add(id)});selIds=next;renderHist()};
+  function syncHistRange(){const r=$id('histRange');if(r)r.hidden=histDate!=='custom';}
+  $id('histDate').onchange=()=>{histDate=$id('histDate').value;syncHistRange();histShow=30;renderHist()};
+  $id('histFrom').onchange=()=>{histFrom=$id('histFrom').value;histShow=30;renderHist()};
+  $id('histTo').onchange=()=>{histTo=$id('histTo').value;histShow=30;renderHist()};
+  syncHistRange();
+
+  let histUndo=null,histUndoTimer=null;
+  function clearHistUndo(){histUndo=null;clearTimeout(histUndoTimer);const b=$id('histUndoBar');if(b)b.hidden=true;}
+  function showHistUndo(rows,metas){histUndo={rows,metas};const b=$id('histUndoBar');if(!b)return;b.hidden=false;$id('histUndoText').textContent='已删除 '+rows.length+' 张历史图片';clearTimeout(histUndoTimer);histUndoTimer=setTimeout(()=>{histUndo=null;b.hidden=true;},10000);}
+  async function restoreHistUndo(){
+    if(!histUndo)return;const {rows,metas}=histUndo;const database=await waitDB();
+    const tx=database.transaction('h','readwrite'),done=transactionDone(tx),st=tx.objectStore('h');rows.forEach(r=>st.put(r));await done;
+    await hmPutMany(metas);histUndo=null;$id('histUndoBar').hidden=true;renderHist();toast('已撤销删除');
+  }
+  deleteHistIds=async function(ids){
+    if(!ids||!ids.size)return;
+    const idList=[...ids],rows=[],metas=[];
+    for(const id of idList){const r=await hGet(id);if(r)rows.push(r);const m=await hmGet(id);if(m)metas.push(m);}
+    const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx),st=tx.objectStore('h');
+    idList.forEach(id=>st.delete(id));await done;await hmDeleteMany(idList);
+    ids.forEach(id=>selIds.delete(id));removePreviewRecords(ids);renderHist();
+    if(rows.length)showHistUndo(rows,metas);
+  };
+  $id('delSel').onclick=async()=>{if(!selIds.size)return toast('请先勾选图片');if(!confirm('删除选中的 '+selIds.size+' 张？删除后可在底部撤销。'))return;try{await deleteHistIds(new Set(selIds));toast('已删除，可撤销');}catch(e){toast('删除失败：'+e.message)}};
+  $id('clearHist').onclick=async()=>{
+    if(!confirm('确定清空全部历史？'))return;
+    try{
+      const database=await waitDB(),tx=database.transaction('h','readwrite'),done=transactionDone(tx);tx.objectStore('h').clear();await done;
+      const metas=await hmAll();await hmDeleteMany(metas.map(m=>m.id));
+      removePreviewRecords(new Set((currentRecords||[]).filter(r=>r.id!=null).map(r=>r.id)));selIds.clear();renderHist();toast('历史已清空');
+    }catch(e){toast('清空失败：'+e.message)}
+  };
+  $id('histUndoBtn').onclick=()=>restoreHistUndo().catch(e=>toast('撤销失败：'+e.message));
+  $id('histUndoClose').onclick=clearHistUndo;
+  histCleanBuckets=async function(){
+    const rows=await hmAll(),now=Date.now(),oldCut=now-30*86400000,seen=new Set(),dups=new Set();
+    rows.forEach(h=>{const k=h.hash||String(h.seed)+'|'+(h.prompt||'');if(seen.has(k))dups.add(h.id);else seen.add(k)});
+    return {unstar:rows.filter(h=>!h.star).map(h=>h.id),old:rows.filter(h=>Number(h.t)&&Number(h.t)<oldCut).map(h=>h.id),dup:[...dups]};
+  };
+  openHistClean=async function(){
+    const modal=$id('histCleanModal');if(!modal)return;
+    const b=await histCleanBuckets(),rows=[['unstar','清理未收藏','未收藏的图片',b.unstar.length],['old','清理 30 天前','30 天以前的历史图',b.old.length],['dup','清理重复图','内容完全相同的图',b.dup.length]];
+    $id('histCleanActions').innerHTML=rows.map(([k,t,s,n])=>'<div class="hist-clean-row"><span>'+t+'<br><small>'+s+'</small></span><button type="button" class="btn sm" data-hist-clean="'+k+'"'+(n?'':' disabled')+'>清理 '+n+' 张</button></div>').join('');
+    const all=await hmAll(),by=new Map(all.map(x=>[x.id,x])),ids=[...new Set([...b.unstar,...b.old,...b.dup])].slice(0,8);
+    $id('histCleanPreview').innerHTML=ids.length?ids.map(id=>{const m=by.get(id);return '<div class="hist-clean-p">'+(m&&m.thumb?'<img src="'+m.thumb+'" alt="">':'<span>♡</span>')+'</div>'}).join(''):'<span class="hint">没有可清理的图片</span>';
+    modal.hidden=false;
+  };
+  // daily + leave auto snapshot (lightweight, at most every 6h)
+  async function autoSnapCheck(){
+    try{
+      const last=Number(localStorage.ovoLastAutoSnap||0),now=Date.now();
+      if(now-last<6*3600000)return;
+      await snapshotAdd('自动快照');
+      localStorage.ovoLastAutoSnap=String(now);
+    }catch(e){}
+  }
+  setTimeout(()=>{migrateHistMeta();autoSnapCheck();},3500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSnapCheck();});
+})();
+
 </script>
 </body>
 </html>
