@@ -4719,7 +4719,7 @@ recoveryUIReady=true;renderRecoveryBackups();
         g.onclick=async()=>{
           const full=(await Promise.all(shown.map(x=>hGet(x.id).catch(()=>null)))).filter(Boolean);
           if(!full.length)return;
-          currentRecords=full;current=full.map(x=>x.src);curIdx=Math.max(0,full.findIndex(x=>x.id===h.id));lastSeed=full[curIdx]?.seed??null;
+          currentRecords=full;current=full.map(x=>x.src);previewSource='gallery';curIdx=Math.max(0,full.findIndex(x=>x.id===h.id));lastSeed=full[curIdx]?.seed??null;
           showCur();openModal(current[curIdx]);$id('stSeed').textContent='seed: '+(lastSeed??'-');
         };
       }else{
