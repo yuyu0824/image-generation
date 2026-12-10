@@ -1480,7 +1480,21 @@ $('sizePreset').onchange=()=>{const v=$('sizePreset').value;if(v!=='custom'){con
 
 /* ---------- characters ---------- */
 let chars=[];
-function renderCharPromptShortcuts(){const box=$('charPromptShortcuts');if(!box)return;box.replaceChildren();const active=chars.map((c,i)=>({c,i}));box.hidden=!active.length;active.forEach(({c,i})=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='角色 '+(i+1);b.title='插入该角色的正向外貌提示词';b.onclick=()=>{const p=$('prompt'),text=String(c.p||'').trim();if(!text){toast('请先填写角色 '+(i+1)+' 的正向提示词');return;}const start=p.selectionStart??p.value.length,end=p.selectionEnd??p.value.length,before=p.value.slice(0,start),after=p.value.slice(end),prefix=before.trim()&&!/[,，\s]$/.test(before)?', ':'',suffix=after.trim()&&!/^[,，\s]/.test(after)?', ':'';p.value=before+prefix+text+suffix+after;const pos=before.length+prefix.length+text.length;p.focus();p.setSelectionRange(pos,pos);p.dispatchEvent(new Event('input'));toast('已插入角色 '+(i+1)+' 的提示词');};box.appendChild(b);});}
+function renderCharPromptShortcuts(){
+  const box=$('charPromptShortcuts');if(!box)return;
+  box.replaceChildren();
+  const active=chars.map((c,i)=>({c,i}));box.hidden=!active.length;
+  active.forEach(({c,i})=>{
+    const b=document.createElement('button');
+    b.type='button';b.className='btn sm';b.textContent='角色 '+(i+1);b.title='插入该角色的正向外貌提示词';
+    b.onclick=()=>{
+      const text=String(c.p||'').trim();
+      if(!text){toast('请先填写角色 '+(i+1)+' 的正向提示词');return;}
+      if(insertPromptText(text))toast('已插入角色 '+(i+1)+' 的提示词');
+    };
+    box.appendChild(b);
+  });
+}
 function renderChars(){
   const box=$('chars');box.innerHTML='';
   chars.forEach((c,i)=>{
@@ -2084,12 +2098,26 @@ if (artistStr) {
 let artists=[];
 try{const old=JSON.parse(localStorage.ovoArtists||'[]');if(Array.isArray(old))artists=old;}catch(e){toast('旧提示词库读取失败，请先导出备份',6000);}
 let artPage=1;
-function insertQuickPrompt(text){
- const p=$('prompt');if(!String(text||'').trim())return false;
- const start=p.selectionStart??p.value.length,end=p.selectionEnd??p.value.length,before=p.value.slice(0,start),after=p.value.slice(end);
- const prefix=before.trim()&&!/[,，\s]$/.test(before)?', ':'',suffix=after.trim()&&!/^[,，\s]/.test(after)?', ':'';
- p.value=before+prefix+text+suffix+after;const pos=before.length+prefix.length+text.length;p.focus();p.setSelectionRange(pos,pos);p.dispatchEvent(new Event('input'));return true;
+function insertPromptText(text){
+  const p=$('prompt');if(!p)return false;
+  const value=String(text||'').trim();if(!value)return false;
+  const start=typeof p.selectionStart==='number'?p.selectionStart:p.value.length;
+  const end=typeof p.selectionEnd==='number'?p.selectionEnd:start;
+  const before=p.value.slice(0,start),after=p.value.slice(end);
+  const prefix=before.trim()&&!/[,，\s]$/.test(before)?', ':'';
+  const suffix=after.trim()&&!/^[,，\s]/.test(after)?', ':'';
+  const scrollTop=p.scrollTop,scrollLeft=p.scrollLeft;
+  const pos=before.length+prefix.length+value.length;
+  p.value=before+prefix+value+suffix+after;
+  try{p.focus({preventScroll:true});}catch(e){p.focus();}
+  try{p.setSelectionRange(pos,pos);}catch(e){}
+  p.dispatchEvent(new Event('input',{bubbles:true}));
+  p.scrollTop=scrollTop;p.scrollLeft=scrollLeft;
+  const restore=()=>{p.scrollTop=scrollTop;p.scrollLeft=scrollLeft;};
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(restore);else setTimeout(restore,0);
+  return true;
 }
+function insertQuickPrompt(text){return insertPromptText(text);}
 function migrateQuickPrompts(){
  const valid=artists.filter(x=>x&&typeof x.name==='string'&&typeof x.tags==='string');if(!valid.length)return;
  try{
