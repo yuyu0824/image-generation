@@ -151,7 +151,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 }
 /* 角色框折叠 */
 .char-head{cursor:pointer;user-select:none}
-.char-head::after{content:'▼';margin-left:8px;font-size:10px;color:var(--rose);opacity:.6;transition:transform .3s}
+.char-head::after{content:'▼';margin-left:8px;font-size:10px;color:var(--rose);opacity:.6;transition:transform .3s;order:1}
+.char-actions{display:flex;align-items:center;gap:4px;margin-left:auto;order:2}
+.char-actions .btn{padding:2px 7px;font-size:11px;line-height:1.5}
+.char-actions .char-order{min-width:26px;padding:2px 5px;font-size:13px}
+.char-actions .btn:disabled{opacity:.35;cursor:default}
 .char.collapsed .char-head::after{transform:rotate(-90deg)}
 .char.collapsed .char-body{display:none}
 
@@ -1503,7 +1507,11 @@ function renderChars(){
     d.className='char'+(c.enabled===false?' off':'')+(c.collapsed?' collapsed':'');
     d.innerHTML=`<div class="flex char-head">
       <label class="chk" style="margin:0"><input type="checkbox" class="en" ${c.enabled!==false?'checked':''}> 角色 ${i+1}</label>
-      <button class="btn sm del" style="margin-left:auto">删除</button>
+      <div class="char-actions">
+        <button type="button" class="btn sm char-order" data-dir="-1" title="上移" aria-label="上移角色 ${i+1}" ${i===0?'disabled':''}>↑</button>
+        <button type="button" class="btn sm char-order" data-dir="1" title="下移" aria-label="下移角色 ${i+1}" ${i===chars.length-1?'disabled':''}>↓</button>
+        <button class="btn sm del">删除</button>
+      </div>
     </div>
     <div class="char-body">
       <label>正向</label><textarea>${esc(c.p||'')}</textarea>
@@ -1546,6 +1554,24 @@ function renderChars(){
       renderChars();
       saveCfg();
     };
+
+    // 上移 / 下移：交换整个角色配置，编号、快捷按钮与持久化一起更新
+    d.querySelectorAll('.char-order').forEach(btn=>{
+      btn.onclick=(e)=>{
+        e.stopPropagation();
+        const dir=Number(btn.dataset.dir);
+        const j=i+dir;
+        if(!Number.isFinite(dir)||j<0||j>=chars.length)return;
+        [chars[i],chars[j]]=[chars[j],chars[i]];
+        renderChars();
+        saveCfg();
+        const moved=box.children[j];
+        if(moved){
+          const target=moved.querySelector(`.char-order[data-dir="${dir}"]:not(:disabled)`)||moved.querySelector('.char-order:not(:disabled)');
+          if(target){try{target.focus({preventScroll:true});}catch(err){target.focus();}}
+        }
+      };
+    });
     
     box.appendChild(d);
   });
