@@ -86,7 +86,13 @@ input[type=checkbox]{width:auto;accent-color:var(--rose)}
 .char.off textarea{background:#faf5f7}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid var(--pink2);color:var(--rose);padding:10px 18px;border-radius:20px;box-shadow:var(--shadow);display:none;z-index:99;max-width:90vw}
 .modal{position:fixed;inset:0;background:rgba(122,90,100,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
-.modal img{max-width:100%;max-height:85vh;border-radius:6px;border:4px solid #fff}
+.modal-box{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%}
+.modal img{max-width:100%;max-height:calc(100vh - 104px);border-radius:6px;border:4px solid #fff}
+.modal-actions{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(214,160,177,.55);box-shadow:0 8px 24px rgba(90,40,60,.16);flex:0 0 auto}
+.modal-actions[hidden]{display:none}
+.modal-actions .btn{padding:6px 13px;font-size:12px;border-radius:999px;white-space:nowrap}
+.modal-actions .btn.danger{color:#a24662;border-color:#e5bcc8;background:#fff}
+@media(max-width:640px){.modal-box{width:100%}.modal img{max-height:calc(100vh - 116px)}.modal-actions{width:100%;max-width:420px;justify-content:center}.modal-actions .btn{flex:1;justify-content:center}}
 footer{text-align:center;padding:14px;font-family:"Cormorant Garamond",serif;color:var(--ink2);font-size:12px;letter-spacing:.2em}
 details summary{cursor:pointer;color:var(--rose);font-weight:700;font-size:13px;margin:8px 0}
 .nav{display:flex;gap:8px;justify-content:center;margin:6px 0}
@@ -1141,7 +1147,13 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
-  <img id="modalImg">
+  <div class="modal-box">
+    <img id="modalImg">
+    <div class="modal-actions" id="modalActions" hidden>
+      <button type="button" class="btn sm" id="modalAnalyze">✧ 解析</button>
+      <button type="button" class="btn sm danger" id="modalDelete">✕ 删除</button>
+    </div>
+  </div>
   <button id="modalNext" class="modal-nav" style="right:10px; display:none;">❯</button>
 </div>
 
@@ -1727,10 +1739,20 @@ function showCur(){
 }
 function openModal(s,fromInspector=false) {
   $('modal').dataset.inspector=fromInspector?'1':'';
+  const rec=!fromInspector&&currentRecords?currentRecords[curIdx]:null;
+  const historyId=rec&&rec.id!=null?String(rec.id):'';
+  $('modal').dataset.historyId=historyId;
+  const actions=$('modalActions');
+  if(actions)actions.hidden=!historyId;
   if (!s) return;
   $('modalImg').src = s;
   $('modal').style.display = 'flex';
   updateModalNav();
+}
+function modalHistoryRecord(){
+  const id=$('modal').dataset.historyId;
+  if(!id)return null;
+  return currentRecords.find(r=>String(r.id)===id)||null;
 }
 function updateModalNav() {
   if($('modal').dataset.inspector==='1'){$('modalPrev').style.display=$('modalNext').style.display='none';return;}
@@ -1742,6 +1764,23 @@ $('modal').onclick=(e)=>{ if(e.target === $('modal') || e.target === $('modalImg
 // 左右切换
 $('modalPrev').onclick = (e) => { e.stopPropagation(); if (curIdx > 0) { curIdx--; openModal(current[curIdx]); showCur(); } };
 $('modalNext').onclick = (e) => { e.stopPropagation(); if (curIdx < current.length - 1) { curIdx++; openModal(current[curIdx]); showCur(); } };
+$('modalAnalyze').onclick = (e) => {
+  e.stopPropagation();
+  const rec=modalHistoryRecord();if(!rec)return;
+  const src=rec.src;
+  $('modal').style.display='none';
+  document.querySelector('[data-v="viewInfo"]').click();
+  inspect(src);
+  toast('已转到解析页');
+};
+$('modalDelete').onclick = async (e) => {
+  e.stopPropagation();
+  const rec=modalHistoryRecord();if(!rec)return;
+  const id=rec.id;
+  $('modal').style.display='none';
+  try{await deleteHistIds(new Set([id]));toast('已删除，可在底部撤销');}
+  catch(err){toast('删除失败：'+err.message,5000);}
+};
 $('dl').onclick=()=>{if(!current[curIdx])return;const a=document.createElement('a');a.href=current[curIdx];a.download='OVO_'+(lastSeed||Date.now())+'.png';a.click()};
 $('toI2i').onclick=()=>{if(!current[curIdx])return;i2i=current[curIdx];renderImgs();toast('已设为图生图底图')};
 $('toVibe').onclick=()=>{if(!current[curIdx])return;vibes.push({src:current[curIdx],s:.6,ie:1});renderImgs();toast('已加入参考图')};
