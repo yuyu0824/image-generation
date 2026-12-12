@@ -667,6 +667,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 }
 .cmdk-nav{border-style:dashed;color:#b06a83}
 @media(max-width:640px){.nav{flex-wrap:wrap}}
+.restore-recovery-dialog{max-width:520px}
 </style>
 </head>
 <body>
@@ -1197,6 +1198,20 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
     <div class="lib-dialog-foot">
       <button type="button" class="btn main" id="backupPreviewApply">开始恢复</button>
       <button type="button" class="btn" id="backupPreviewCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="restoreRecovery" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="restoreRecoveryTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog restore-recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="restoreRecoveryTitle">
+    <div class="lib-dialog-head"><span id="restoreRecoveryTitle">⚠ 上次恢复未完成</span><span class="grow"></span><button type="button" class="lib-x" id="restoreRecoveryLater" aria-label="稍后处理">×</button></div>
+    <div class="lib-dialog-body">
+      <div id="restoreRecoveryBody"></div>
+      <div class="lib-detail-actions">
+        <button type="button" class="btn main" id="restoreRecoveryRollback">回滚到恢复前状态</button>
+        <button type="button" class="btn" id="restoreRecoveryDismiss">稍后处理</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1997,14 +2012,16 @@ $('toVibe').onclick=()=>{if(!current[curIdx])return;vibes.push({src:current[curI
 $('reuseSeed').onclick=()=>{if(lastSeed!=null){$('seed').value=lastSeed;toast('种子已填入')}};
 
 /* ---------- history (IndexedDB) ---------- */
-let db;const dbReq=indexedDB.open('ovo-nai',3);
+let db;const dbReq=indexedDB.open('ovo-nai',4);
 dbReq.onupgradeneeded=()=>{
   const d=dbReq.result;
   if(!d.objectStoreNames.contains('h'))d.createObjectStore('h',{keyPath:'id',autoIncrement:true});
   if(!d.objectStoreNames.contains('snap'))d.createObjectStore('snap',{keyPath:'id',autoIncrement:true});
   if(!d.objectStoreNames.contains('covers'))d.createObjectStore('covers');
+  if(!d.objectStoreNames.contains('rollback'))d.createObjectStore('rollback');
 };
 dbReq.onsuccess=()=>{db=dbReq.result;renderHist();if(window.snapshotRefresh)window.snapshotRefresh();migrateLibCovers().catch(e=>console.warn('cover migration',e));};
+dbReq.onblocked=()=>{try{toast('有其他标签页正在使用旧版数据库，请关闭其他页面后刷新',9000);}catch(e){}};
 function addHist(src,seed){if(!db)return;db.transaction('h','readwrite').objectStore('h').add({src,seed,prompt:$('prompt').value,model:($('model')||{}).value||'',star:false,t:Date.now()}).onsuccess=renderHist}
 let manageMode=false,selIds=new Set();
 let histShow=30,histIO=null,histQuery='',histDate='all',histStar=false,histLayoutMode='grid',histSize=110,histRenderSeq=0;
@@ -2343,6 +2360,10 @@ try{$('artPanel').open=localStorage.getItem('ovoPromptLibraryCollapsed')!=='1';}
 $('artPanel').addEventListener('toggle',()=>{try{localStorage.setItem('ovoPromptLibraryCollapsed',$('artPanel').open?'0':'1');}catch(e){}});
 /* ---------- backup / restore ---------- */
 async function dbAll(){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('h').objectStore('h').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+async function dbCount(store){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction(store).objectStore(store).count();req.onsuccess=()=>resolve(req.result||0);req.onerror=()=>reject(req.error);});}
+async function rollbackPut(value){const database=await waitDB(),tx=database.transaction('rollback','readwrite'),done=transactionDone(tx);tx.objectStore('rollback').put(value,'last');await done;}
+async function rollbackGet(){const database=await waitDB();return new Promise((resolve,reject)=>{const req=database.transaction('rollback').objectStore('rollback').get('last');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});}
+async function rollbackDelete(){const database=await waitDB(),tx=database.transaction('rollback','readwrite'),done=transactionDone(tx);tx.objectStore('rollback').delete('last');await done;}
 /* ---------- local snapshots (metadata only) ---------- */
 const SNAPSHOT_MAX=8;
 function snapshotMax(){const n=Number(localStorage.ovoSnapMax);return Number.isFinite(n)&&n>=3?Math.min(30,Math.floor(n)):SNAPSHOT_MAX;}
@@ -2355,7 +2376,7 @@ async function snapshotList(){
 async function snapshotAdd(label){
   const payload=await snapshotPayload(label);
   const database=await waitDB(),tx=database.transaction('snap','readwrite'),done=transactionDone(tx),st=tx.objectStore('snap');
-  st.add(payload);await done;
+  const req=st.add(payload);await done;payload.id=req.result;
   await snapshotPrune();
   try{if(window.snapshotRefresh)await window.snapshotRefresh();}catch(e){}
   return payload;
@@ -2447,7 +2468,14 @@ async function readTextWithProgress(file,label){
   toast(label+' 100%',60000);
   return new Blob(chunks).text();
 }
-let backupPreviewData=null,backupPreviewFileName='',backupBusy=false;
+let backupPreviewData=null,backupPreviewFileName='',backupBusy=false,restoreAbort=false;
+const OVO_RESTORE_STATE='ovoRestoreState';
+function readRestoreState(){try{return JSON.parse(localStorage.getItem(OVO_RESTORE_STATE)||'null');}catch(e){return null;}}
+function writeRestoreState(patch){
+  const cur=readRestoreState()||{at:Date.now()};
+  try{localStorage.setItem(OVO_RESTORE_STATE,JSON.stringify(Object.assign(cur,patch)));}catch(e){}
+}
+function clearRestoreState(){try{localStorage.removeItem(OVO_RESTORE_STATE);}catch(e){}}
 function bpEsc(v){return esc(String(v==null?'':v));}
 function bpBytes(n){return fmtBytes(Number(n)||0);}
 function bpHasKeys(data){
@@ -2471,7 +2499,7 @@ async function analyzeBackup(data){
   const coverCount=data.covers&&typeof data.covers==='object'?Object.keys(data.covers).length:0;
   const recipeCount=Array.isArray(data.genRecipes)?data.genRecipes.length:0;
   let currentHistory=0;
-  try{currentHistory=(await dbAll()).length;}catch(e){}
+  try{currentHistory=await dbCount('h');}catch(e){}
   const currentFp=new Set();
   try{(libData||[]).forEach(x=>currentFp.add(libItemFingerprint(x)));}catch(e){}
   let duplicateCount=0;
@@ -2540,23 +2568,33 @@ function bpScopeSummary(data,scope){
   if(scope.history)bits.push('历史 '+(data.history||[]).length+' 张');
   return bits.join(' · ')||'未选择';
 }
-async function bpWriteHistory(rows){
+async function bpWriteHistory(rows,opts){
+  const o=Object.assign({allowAbort:true,mark:true},opts||{});
+  if(o.allowAbort&&restoreAbort)throw new Error('已取消恢复');
   const database=await waitDB();
   let tx=database.transaction('h','readwrite'),done=transactionDone(tx);tx.objectStore('h').clear();await done;
   const list=rows||[],step=40;
+  if(o.mark)writeRestoreState({phase:'history',done:0,total:list.length});
   for(let i=0;i<list.length;i+=step){
+    if(o.allowAbort&&restoreAbort)throw new Error('已取消恢复');
     const tx2=database.transaction('h','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('h');
     list.slice(i,i+step).forEach(row=>{const h={...row};delete h.id;st.add(h);});
     await d2;
     const n=Math.min(i+step,list.length);
+    if(o.mark)writeRestoreState({phase:'history',done:n,total:list.length});
     toast('正在恢复历史 '+n+'/'+list.length+' · '+Math.round(n/Math.max(1,list.length)*100)+'%',60000);
   }
+  if(o.mark)writeRestoreState({phase:'history',done:list.length,total:list.length});
 }
-async function bpWriteCovers(map,idMap){
+async function bpWriteCovers(map,idMap,opts){
+  const o=Object.assign({allowAbort:true,mark:true},opts||{});
+  if(o.allowAbort&&restoreAbort)throw new Error('已取消恢复');
   const database=await waitDB();
   let tx=database.transaction('covers','readwrite'),done=transactionDone(tx);tx.objectStore('covers').clear();await done;
   const entries=Object.entries(map||{}),step=40;
+  if(o.mark)writeRestoreState({phase:'covers',done:0,total:entries.length});
   for(let i=0;i<entries.length;i+=step){
+    if(o.allowAbort&&restoreAbort)throw new Error('已取消恢复');
     const tx2=database.transaction('covers','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('covers');
     entries.slice(i,i+step).forEach(([k,v])=>{
       const nk=idMap?(idMap[k]||null):k;
@@ -2564,8 +2602,10 @@ async function bpWriteCovers(map,idMap){
     });
     await d2;
     const n=Math.min(i+step,entries.length);
+    if(o.mark)writeRestoreState({phase:'covers',done:n,total:entries.length});
     toast('正在恢复封面 '+n+'/'+entries.length+' · '+Math.round(n/Math.max(1,entries.length)*100)+'%',60000);
   }
+  if(o.mark)writeRestoreState({phase:'covers',done:entries.length,total:entries.length});
 }
 async function applyBackupData(data,scope){
   const updates={},idMap={};
@@ -2587,6 +2627,14 @@ async function applyBackupData(data,scope){
   let oldHistory=null,oldCovers=null;
   if(scope.history)oldHistory=await dbAll();
   if(scope.collections&&data.covers)oldCovers=await coverAll();
+  if(!readRestoreState())writeRestoreState({phase:'writing',snapshotId:null,startedAt:Date.now()});
+  try{
+    await rollbackPut({at:Date.now(),local:oldLocal,history:oldHistory,covers:oldCovers,scope});
+    writeRestoreState({phase:'writing'});
+  }catch(e){
+    clearRestoreState();
+    throw new Error('无法保存恢复前回滚数据：'+e.message);
+  }
   try{
     if(scope.collections&&data.libData&&typeof preserveDamagedLib==='function')preserveDamagedLib();
     for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
@@ -2597,12 +2645,21 @@ async function applyBackupData(data,scope){
       if(window.migrateHistMeta)await window.migrateHistMeta();
     }
     coverCache.clear();
+    clearRestoreState();
+    try{await rollbackDelete();}catch(e){}
   }catch(e){
-    for(const [k,v] of Object.entries(oldLocal)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){} }
-    try{if(oldHistory)await bpWriteHistory(oldHistory);}catch(_){}
-    try{if(oldCovers)await bpWriteCovers(oldCovers,null);}catch(_){}
-    try{if(scope.history){if(window.resetHistMeta)await window.resetHistMeta();if(window.migrateHistMeta)await window.migrateHistMeta();}}catch(_){}
+    let rolled=true;
+    for(const [k,v] of Object.entries(oldLocal)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){rolled=false;} }
+    try{if(oldHistory)await bpWriteHistory(oldHistory,{allowAbort:false,mark:false});}catch(_){rolled=false;}
+    try{if(oldCovers)await bpWriteCovers(oldCovers,null,{allowAbort:false,mark:false});}catch(_){rolled=false;}
+    try{if(scope.history){if(window.resetHistMeta)await window.resetHistMeta();if(window.migrateHistMeta)await window.migrateHistMeta();}}catch(_){rolled=false;}
     coverCache.clear();
+    if(rolled){
+      clearRestoreState();
+      try{await rollbackDelete();}catch(_){}
+    }else{
+      writeRestoreState({phase:'rollback-failed',error:String(e.message||e),at:Date.now()});
+    }
     throw e;
   }
 }
@@ -2620,18 +2677,25 @@ async function applyBackupPreview(){
   const scope={};
   document.querySelectorAll('#backupPreviewBody [data-bp-scope]:checked').forEach(el=>scope[el.dataset.bpScope]=true);
   if(!Object.values(scope).some(Boolean)){toast('请至少选择一项要恢复的内容');return;}
-  const btn=$('backupPreviewApply');if(btn){btn.disabled=true;btn.textContent='正在恢复…';}
-  backupBusy=true;
+  const btn=$('backupPreviewApply'),cancel=$('backupPreviewCancel');
+  if(btn){btn.disabled=true;btn.textContent='正在恢复…';}
+  if(cancel)cancel.textContent='取消恢复';
+  backupBusy=true;restoreAbort=false;
+  let snap=null;
   try{
-    try{await snapshotAdd('导入备份前');}catch(e){throw new Error('创建恢复前快照失败：'+e.message);}
+    try{snap=await snapshotAdd('导入备份前');}catch(e){throw new Error('创建恢复前快照失败：'+e.message);}
+    writeRestoreState({phase:'writing',snapshotId:snap&&snap.id||null,startedAt:Date.now(),scope});
     await applyBackupData(data,scope);
   }catch(e){
-    backupBusy=false;
-    toast((String(e.message).indexOf('创建恢复前快照')===0?'未恢复：':'恢复失败，已回滚：')+e.message,9000);
-    if(btn){btn.disabled=false;btn.textContent='重试恢复';}
+    backupBusy=false;restoreAbort=false;
+    if(cancel)cancel.textContent='取消';
+    const aborted=/已取消恢复/.test(String(e.message||e));
+    toast((aborted?'已取消恢复，已回滚到恢复前状态：':String(e.message).indexOf('创建恢复前快照')===0?'未恢复：':'恢复失败，已回滚：')+e.message,9000);
+    if(btn){btn.disabled=false;btn.textContent=aborted?'重新恢复':'重试恢复';}
     return;
   }
-  backupBusy=false;
+  backupBusy=false;restoreAbort=false;
+  if(cancel)cancel.textContent='取消';
   closeBackupPreview();
   try{refreshAfterBackupRestore();}catch(e){toast('恢复完成，但页面刷新失败，请手动刷新：'+e.message,9000);return;}
   toast('恢复完成：'+bpScopeSummary(data,scope),8000);
@@ -2650,10 +2714,52 @@ $('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=asy
   finally{fi.value='';}
 };fi.click();};
 $('backupPreviewClose').onclick=closeBackupPreview;
-$('backupPreviewCancel').onclick=closeBackupPreview;
+$('backupPreviewCancel').onclick=()=>{if(backupBusy){restoreAbort=true;toast('正在取消恢复，请稍候…',6000);return;}closeBackupPreview();};
 $('backupPreviewApply').onclick=applyBackupPreview;
 $('backupPreview').addEventListener('click',e=>{if(e.target.classList.contains('lib-modal-backdrop'))closeBackupPreview();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('backupPreview').hidden){e.preventDefault();closeBackupPreview();}},true);
+
+async function checkRestoreRecovery(){
+  const state=readRestoreState();
+  if(!state)return;
+  let rb=null;try{rb=await rollbackGet();}catch(e){}
+  const m=$('restoreRecovery'),body=$('restoreRecoveryBody'),btn=$('restoreRecoveryRollback');
+  if(!m||!body||!btn)return;
+  const t=state.startedAt?new Date(state.startedAt).toLocaleString('zh-CN',{hour12:false}):'未知时间';
+  const phase=state.phase==='rollback-failed'?'回滚也未能完成':state.phase==='history'?'正在写入历史图片':state.phase==='covers'?'正在写入封面':'准备写入数据';
+  body.innerHTML='<div class="bp-warn"><b>检测到上次恢复没有正常结束。</b><br>开始时间：'+bpEsc(t)+'<br>中断阶段：'+bpEsc(phase)+(state.total?'（'+Number(state.done||0)+'/'+Number(state.total)+'）':'')+'</div>'
+    +'<p class="hint">'+(rb?'已找到这次恢复前保存的旧数据，可以直接回滚。':'没有找到完整的回滚记录。若当时创建过恢复前快照，可以回退设置/收藏，但历史图片可能无法恢复。')+'</p>';
+  btn.disabled=!(rb||state.snapshotId);
+  btn.textContent=rb?'回滚到恢复前状态':'回退到恢复前快照';
+  m.hidden=false;
+}
+async function recoverRestoreState(){
+  const state=readRestoreState();
+  if(!state)return;
+  const btn=$('restoreRecoveryRollback');if(btn){btn.disabled=true;btn.textContent='正在回滚…';}
+  let rb=null;try{rb=await rollbackGet();}catch(e){}
+  try{
+    if(rb){
+      for(const [k,v] of Object.entries(rb.local||{})){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}
+      if((rb.scope&&rb.scope.history)||rb.history)await bpWriteHistory(rb.history||[],{allowAbort:false,mark:false});
+      if(rb.covers!==null||(rb.scope&&rb.scope.collections))await bpWriteCovers(rb.covers||{},null,{allowAbort:false,mark:false});
+      if((rb.scope&&rb.scope.history)||rb.history){if(window.resetHistMeta)await window.resetHistMeta();if(window.migrateHistMeta)await window.migrateHistMeta();}
+      coverCache.clear();
+      clearRestoreState();
+      try{await rollbackDelete();}catch(e){}
+      location.reload();return;
+    }
+    if(state.snapshotId){await snapshotRestore(state.snapshotId);return;}
+    throw new Error('没有可用的回滚数据');
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent='重试回滚';}
+    toast('回滚失败：'+e.message,9000);
+  }
+}
+$('restoreRecoveryRollback').onclick=recoverRestoreState;
+$('restoreRecoveryDismiss').onclick=()=>{$('restoreRecovery').hidden=true;};
+$('restoreRecoveryLater').onclick=()=>{$('restoreRecovery').hidden=true;};
+setTimeout(()=>{checkRestoreRecovery().catch(e=>console.warn('restore recovery',e));},700);
 
 $('snapshotNow').onclick=()=>snapshotNow();
 $('snapshotOpen').onclick=async()=>{const m=$('snapshotModal');if(!m)return;m.hidden=false;const sm=$('snapshotMax');if(sm)sm.value=String(snapshotMax());await renderSnapshotList();};
