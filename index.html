@@ -710,7 +710,24 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .gq-mv button{border:0;background:transparent;color:#c08a9b;font-size:9px;line-height:1;cursor:pointer;padding:0 3px}
 .gq-mv button:hover:not(:disabled){color:#b34f70}
 .gq-mv button:disabled{opacity:.3;cursor:default}
-.gq-prompt-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.gq-prompt-tools{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 2px;padding-bottom:2px}
+.gq-prompt-tools .btn{flex:none;padding:4px 8px;font-size:11px}
+.oc-item.off{opacity:.6}
+.gq-inline{display:flex;align-items:center;gap:5px;font-size:11px;color:#7a5261;white-space:nowrap}
+.oc-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.oc-head strong{font-size:12px;color:#4a2d38}
+.oc-head .hint{margin:0;flex:1;min-width:160px}
+.oc-list{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;margin-bottom:6px}
+.oc-empty{font-size:11px;color:#b09aa3;padding:6px 2px}
+.oc-item{display:flex;gap:6px;align-items:flex-start;padding:5px 7px;border:1px solid #f0dbe1;border-radius:7px;background:#fffafb}
+.oc-item.on{background:#fdeef3;border-color:#f2c6d2}
+.oc-item .oc-main{flex:1;min-width:0}
+.oc-item .oc-name{font-size:12px;color:#4a2d38;font-weight:600}
+.oc-item .oc-preview{font-size:11px;color:#8d6874;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-item .btn.sm{padding:2px 7px;font-size:11px}
+.oc-editor input,.oc-editor textarea{width:100%}
+#ocEmptyHint{display:none}
+#gqCharsBox .gq-row{align-items:center}
 #gqClearPrompts{margin-left:auto}
 .gq-batch{margin:6px 0}
 .gq-batch textarea{width:100%;min-height:64px;box-sizing:border-box}
@@ -1253,7 +1270,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </table></div>
       <div class="help-sec"><h4>☰ 生成队列</h4>
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
-        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p></div>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p>
+        <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
         <p class="hint">顶部提醒条会在「从未备份 / 超过 7 天未备份 / 存储占用超 80%」时出现；收藏改动会额外镜像到 IndexedDB，本地存储写满也不会丢最新改动。</p></div>
@@ -1334,10 +1352,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <p class="hint">每条提示词一行输入框，可拖动左侧「⋮⋮」或用「↑/↓」调整先后顺序，每行右侧「× N」单独设置这条的重复次数；点「＋ 添加一条」或在输入框里按 Enter 新增一条。全部留空则使用当前正向提示词。停止后可点「重试失败 / 继续」续跑。</p>
       <div class="gq-prompts" id="gqPrompts"></div>
       <div class="gq-prompt-tools">
-        <button type="button" class="btn sm" id="gqAddPrompt">＋ 添加一条提示词</button>
-        <button type="button" class="btn sm" id="gqUseCurrent">用当前正向提示词填充</button>
-        <button type="button" class="btn sm" id="gqPasteToggle">⇪ 批量粘贴</button>
-        <button type="button" class="btn sm" id="gqClearPrompts" title="删除所有提示词行，只保留一条空行">✕ 清空队列</button>
+        <button type="button" class="btn sm" id="gqAddPrompt" title="添加一条空白提示词">＋ 添加</button>
+        <button type="button" class="btn sm" id="gqUseCurrent" title="用当前正向提示词填充这一行">用当前填充</button>
+        <button type="button" class="btn sm" id="gqPasteToggle" title="把多条提示词整段粘贴，按行拆分">⇪ 粘贴</button>
+        <button type="button" class="btn sm" id="gqCharsToggle" title="按「角色」页的角色栏生成多行任务">✧ 组合</button>
+        <button type="button" class="btn sm" id="gqClearPrompts" title="删除所有提示词行，只保留一条空行">✕ 清空</button>
       </div>
       <div class="gq-batch" id="gqBatchBox" hidden>
         <textarea id="gqBatch" rows="3" placeholder="把多条提示词粘贴到这里，每行一条，然后点「按行拆分到列表」"></textarea>
@@ -1345,6 +1364,20 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <button type="button" class="btn sm" id="gqSplit">按行拆分到列表</button>
           <button type="button" class="btn sm" id="gqBatchClose">收起粘贴框</button>
         </div>
+      </div>
+      <div class="gq-batch" id="gqCharsBox" hidden>
+        <div class="oc-head">
+          <strong>按角色生成</strong>
+          <span class="hint">角色词直接取自「角色」页，不另存副本</span>
+        </div>
+        <div id="ocList" class="oc-list"></div>
+        <div class="gq-row oc-actions">
+          <label class="gq-inline"><input type="checkbox" id="gqCharsFirst" checked> 角色词放在最前</label>
+          <label class="gq-inline">每个角色重复 <input id="gqCharsRep" type="number" min="1" max="20" value="1"></label>
+          <button type="button" class="btn sm main" id="gqCharsAdd">生成到队列</button>
+          <button type="button" class="btn sm" id="gqCharsClose">收起</button>
+        </div>
+        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现；生成时按当前勾选拼接，改角色词回「角色」页改。</p>
       </div>
       <div class="hint gq-preview" id="gqPreview"></div>
       <div class="gq-row">
@@ -2356,6 +2389,49 @@ $('gqUseCurrent').onclick=()=>{
   updateQueuePreview();
 };
 $('gqPasteToggle').onclick=()=>{const box=$('gqBatchBox');box.hidden=!box.hidden;if(!box.hidden)$('gqBatch').focus();};
+function charRowsForQueue(){
+  const box=$('ocList');while(box.firstChild)box.removeChild(box.firstChild);
+  const list=(chars||[]).map((c,i)=>({i,c})).filter(x=>x.c&&typeof x.c.p==='string');
+  if(!list.length){
+    const d=document.createElement('div');d.className='oc-empty';
+    d.appendChild(document.createTextNode('还没有角色词。先去「角色」页添加角色、填好正向提示词，这里会自动出现。 '));
+    const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent='去「角色」页';
+    b.onclick=()=>{const t=document.querySelector('.tab[data-p="p-char"]');if(t)t.click();};
+    d.appendChild(b);box.appendChild(d);return;
+  }
+  list.forEach(({i,c})=>{
+    const p=(c.p||'').trim();
+    const item=document.createElement('div');item.className='oc-item'+(p?'':' off');
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!p;cb.disabled=!p;cb.dataset.char=String(i);
+    const main=document.createElement('div');main.className='oc-main';
+    const nm=document.createElement('div');nm.className='oc-name';nm.textContent='角色 '+(i+1)+((c.note&&c.note.trim())?' · '+c.note.trim():'');
+    const pv=document.createElement('div');pv.className='oc-preview';pv.textContent=p?p.replace(/\s+/g,' ').slice(0,80):'（还没填正向提示词，去「角色」页补充）';
+    main.appendChild(nm);main.appendChild(pv);
+    item.appendChild(cb);item.appendChild(main);box.appendChild(item);
+  });
+}
+$('gqCharsToggle').onclick=()=>{const box=$('gqCharsBox');box.hidden=!box.hidden;if(!box.hidden)charRowsForQueue();};
+$('gqCharsClose').onclick=()=>{$('gqCharsBox').hidden=true;};
+$('gqCharsAdd').onclick=()=>{
+  const picks=[...$('ocList').querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled);
+  if(!picks.length)return toast('先勾选至少一个角色（角色词在「角色」页填写）',2400);
+  const base=$('prompt').value.trim();
+  const first=!!$('gqCharsFirst').checked;
+  const rep=Math.max(1,Math.min(20,Math.floor(Number($('gqCharsRep').value))||1));
+  const have=new Set(queuePromptValues());
+  let added=0,dup=0;
+  picks.forEach(x=>{
+    const d=(chars[+x.dataset.char].p||'').trim();
+    const text=first?(base?d+', '+base:d):(base?base+', '+d:d);
+    if(!d||have.has(text)){dup++;return;}
+    have.add(text);
+    const inp=queueAddPromptRow(text);
+    const row=inp.closest('.gq-prompt-row');const r=row&&row.querySelector('.gq-rep');if(r)r.value=String(rep);
+    added++;
+  });
+  queueRenumber();updateQueuePreview();
+  toast('已生成 '+added+' 条角色任务'+(dup?'（跳过 '+dup+' 条空/重复）':''),2500);
+};
 $('gqBatchClose').onclick=()=>{$('gqBatchBox').hidden=true;};
 $('gqSplit').onclick=()=>{
   const ls=$('gqBatch').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
