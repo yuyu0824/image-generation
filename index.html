@@ -1385,7 +1385,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <button type="button" class="btn sm" id="gqCharsClose">收起</button>
         </div>
         <p class="hint" style="margin:2px 0 0">两个按钮生成的角色任务完全相同，区别只在队列里的旧行：<b>替换队列</b> = 清掉旧行、只跑角色任务；<b>追加到队列</b> = 保留旧行、角色任务排在后面。</p>
-        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现，默认不勾选，可点「全选」。勾选角色后点「替换队列」或「追加到队列」生成角色任务；两者内容相同，只决定是否保留队列里的旧行。勾「双人同框」时需刚好选 2 个角色，会合并成一行、出一张双人图（OpenAI 兼容/对话接口下自动写成「性别标签, left: A, right: B」句式：性别从角色词里的 1girl/boy/女孩 等推断，推断不出写 two characters；先勾的当左边，可手动改）。生成后勾选自动清空。</p>
+        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现，默认不勾选，可点「全选」。勾选角色后点「替换队列」或「追加到队列」生成角色任务；两者内容相同，只决定是否保留队列里的旧行。勾「双人同框」时需刚好选 2 个角色，会合并成一行、出一张双人图（OpenAI 兼容/对话接口下自动写成「性别标签, left: A, right: B」句式：性别从角色词里的 1girl/boy/女孩 等推断，推断不出写 two characters；按勾选先后决定左右：先勾的当左边，后勾的当右边（全选时按列表顺序）；生成后可再手动改）。生成后勾选自动清空。</p>
       </div>
       <div class="hint gq-preview" id="gqPreview"></div>
       <div class="gq-row">
@@ -2436,10 +2436,13 @@ function charRowsForQueue(){
 }
 $('gqCharsToggle').onclick=()=>{const box=$('gqCharsBox');box.hidden=!box.hidden;if(!box.hidden)charRowsForQueue();};
 $('gqCharsClose').onclick=()=>{$('gqCharsBox').hidden=true;};
-$('gqCharsAll').onclick=()=>{const box=$('ocList');if(!box)return;const list=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>!x.disabled);const allOn=list.length&&list.every(x=>x.checked);list.forEach(x=>{x.checked=!allOn;});toast(allOn?'已取消全选':'已全选 '+list.length+' 个角色',1800);};
+$('gqCharsAll').onclick=()=>{const box=$('ocList');if(!box)return;const list=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>!x.disabled);const allOn=list.length&&list.every(x=>x.checked);list.forEach(x=>{x.checked=!allOn;if(x.checked)x.dataset.pick=String(++gqPickSeq);else delete x.dataset.pick;});toast(allOn?'已取消全选':'已全选 '+list.length+' 个角色（顺序按列表）',1800);};
+let gqPickSeq=0;
+if($('ocList'))$('ocList').addEventListener('change',e=>{const cb=e.target;if(!cb||cb.type!=='checkbox')return;if(cb.checked)cb.dataset.pick=String(++gqPickSeq);else delete cb.dataset.pick;});
 function queueAddCharRows(){
   const box=$('ocList');
   const picks=box?[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled):[];
+  picks.sort((a,b)=>(+a.dataset.pick||0)-(+b.dataset.pick||0));
   const base=$('prompt').value.trim();
   const first=!!$('gqCharsFirst').checked;
   const rep=Math.max(1,Math.min(20,Math.floor(Number($('gqCharsRep').value))||1));
@@ -2483,6 +2486,7 @@ function queueAddPairRow(picks){
 function queueAddCheckedChars(replace){
   if(!$('ocList')||!$('ocList').children.length)return toast('先从「角色」页填好角色词',2400);
   const picks=[...$('ocList').querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled);
+  picks.sort((a,b)=>(+a.dataset.pick||0)-(+b.dataset.pick||0));
   if(!picks.length)return toast('先勾选至少一个角色（角色词在「角色」页填写）',2400);
   if($('gqCharsPair').checked&&picks.length!==2)return toast('「双人同框」需要刚好勾选 2 个角色（当前 '+picks.length+' 个）',2600);
   if(replace)queuePromptRows().forEach(inp=>{const r=inp.closest('.gq-prompt-row');if(r)r.remove();});
