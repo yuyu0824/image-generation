@@ -704,7 +704,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .gq-drag{flex:none;cursor:grab;color:#c9a3b1;font-size:12px;line-height:1;padding:0 2px;user-select:none}
 .gq-drag:active{cursor:grabbing}
 .gq-prompt-row.dragging{opacity:.45;background:#fff1f7;border-radius:6px}
-.gq-rep-wrap{flex:none;display:flex;align-items:center;gap:2px;font-size:10px;color:#a47d8b}
+.gq-rep-wrap,.gq-num-wrap{flex:none;display:flex;align-items:center;gap:2px;font-size:10px;color:#a47d8b}
+.gq-num{width:38px;padding:2px 3px}
 .gq-rep{width:48px;padding:2px 4px}
 .gq-mv{flex:none;display:flex;flex-direction:column;gap:0}
 .gq-mv button{border:0;background:transparent;color:#c08a9b;font-size:9px;line-height:1;cursor:pointer;padding:0 3px}
@@ -1270,7 +1271,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </table></div>
       <div class="help-sec"><h4>☰ 生成队列</h4>
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
-        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。</p>
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
@@ -1374,6 +1375,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <div class="gq-row oc-actions">
           <label class="gq-inline"><input type="checkbox" id="gqCharsFirst" checked> 角色词放在最前</label>
           <label class="gq-inline">每个角色重复 <input id="gqCharsRep" type="number" min="1" max="20" value="1"></label>
+          <label class="gq-inline" title="每行固定只出 1 张，不受全局张数影响"><input type="checkbox" id="gqCharsOne" checked> 每个角色 1 张</label>
           <button type="button" class="btn sm main" id="gqCharsAdd">生成到队列</button>
           <button type="button" class="btn sm" id="gqCharsClose">收起</button>
         </div>
@@ -2090,7 +2092,7 @@ function buildParams(seed){
 
 // 原生 V3 无结构化角色字段，将启用角色的正向词并入主提示词。
 let charText='';
-if(!isV4 || $('apiMode').value === 'openai' || $('apiMode').value === 'chat'){
+if(!queueSkipChars && (!isV4 || $('apiMode').value === 'openai' || $('apiMode').value === 'chat')){
   const charList=chars.filter(c=>c.enabled!==false && c.p && c.p.trim());
   if(charList.length) charText=charList.map(c=>c.p.trim()).join(', ');
 }
@@ -2105,13 +2107,13 @@ prompt = baseParts.join(', ');
 // 质量词置于整段提示词最前方，在画师串之前，避免影响正向词末尾的文字标签。
 if($('qualityToggle').checked)prompt=prependQualityOnce(prompt,v);
   let neg=$('negative').value.trim();const ucp=UC[$('ucPreset').value];if(ucp)neg=neg?ucp+', '+neg:ucp;
-  const p={params_version:3,width:+$('width').value,height:+$('height').value,scale:+$('scale').value,sampler:$('sampler').value,steps:+$('steps').value,n_samples:+$('nSamples').value,
+  const p={params_version:3,width:+$('width').value,height:+$('height').value,scale:+$('scale').value,sampler:$('sampler').value,steps:+$('steps').value,n_samples:(queueNOverride!=null?queueNOverride:+$('nSamples').value),
     ucPreset:+$('ucPreset').value,qualityToggle:$('qualityToggle').checked,dynamic_thresholding:$('decrisp').checked,controlnet_strength:1,legacy:false,add_original_image:true,
     cfg_rescale:+$('rescale').value,noise_schedule:$('schedule').value,legacy_v3_extend:false,skip_cfg_above_sigma:$('variety').checked?19:null,
     seed,negative_prompt:neg,deliberate_euler_ancestral_bug:false,prefer_brownian:true,sm:$('smea').checked&&!isV4,sm_dyn:$('smeaDyn').checked&&!isV4,
     normalize_reference_strength_multiple:$('normVibe').checked,use_coords:$('useCoords').checked};
   if(isV4){
-    const cc=chars.filter(c=>c.enabled!==false && c.p?.trim());
+    const cc=queueSkipChars?[]:chars.filter(c=>c.enabled!==false && c.p?.trim());
     p.v4_prompt={caption:{base_caption:prompt,char_captions:cc.map(c=>({char_caption:c.p,centers:[{x:coord(c.x),y:coord(c.y)}]}))},use_coords:$('useCoords').checked,use_order:true};
     p.v4_negative_prompt={caption:{base_caption:neg,char_captions:cc.map(c=>({char_caption:c.n||'',centers:[{x:coord(c.x),y:coord(c.y)}]}))},legacy_uc:false};
     p.characterPrompts=cc.map(c=>({prompt:c.p,uc:c.n||'',center:{x:coord(c.x),y:coord(c.y)},enabled:true}));
@@ -2227,7 +2229,7 @@ $('gen').onclick=()=>{
   runGeneration();
 };
 /* ---------- generation queue ---------- */
-let queueTasks=[],queueRunning=false,queueStop=false,queueRestore=null;
+let queueTasks=[],queueRunning=false,queueStop=false,queueRestore=null,queueNOverride=null,queueSkipChars=false;
 function queueRandomSeed(){return Math.floor(Math.random()*4294967295)}
 function queuePromptRows(){return [...$('gqPrompts').querySelectorAll('.gq-prompt-input')];}
 function queuePromptValues(){return queuePromptRows().map(i=>i.value.trim()).filter(Boolean);}
@@ -2243,7 +2245,7 @@ function queueRenumber(){
 }
 function queueAddPromptRow(value){
   const row=document.createElement('div');row.className='gq-prompt-row';
-  row.innerHTML='<span class="gq-drag" draggable="true" title="按住拖动排序">⋮⋮</span><span class="gq-mv"><button type="button" class="gq-up" title="上移" aria-label="上移">↑</button><button type="button" class="gq-down" title="下移" aria-label="下移">↓</button></span><span class="gq-idx"></span><input type="text" class="gq-prompt-input" autocomplete="off"><label class="gq-rep-wrap" title="这条提示词重复几次">×<input type="number" class="gq-rep" min="1" max="20"></label><button type="button" class="gq-del" title="删除这条" aria-label="删除这条">×</button>';
+  row.innerHTML='<span class="gq-drag" draggable="true" title="按住拖动排序">⋮⋮</span><span class="gq-mv"><button type="button" class="gq-up" title="上移" aria-label="上移">↑</button><button type="button" class="gq-down" title="下移" aria-label="下移">↓</button></span><span class="gq-idx"></span><input type="text" class="gq-prompt-input" autocomplete="off"><label class="gq-num-wrap" title="这条每次只出几张；留空=跟随全局张数">▣<input type="number" class="gq-num" min="0" max="4" placeholder="—"></label><label class="gq-rep-wrap" title="这条提示词重复几次">×<input type="number" class="gq-rep" min="1" max="20"></label><button type="button" class="gq-del" title="删除这条" aria-label="删除这条">×</button>';
   const inp=row.querySelector('.gq-prompt-input');inp.value=value||'';
   const rep=row.querySelector('.gq-rep');rep.value=String(queueGlobalRepeat());
   row.querySelector('.gq-del').onclick=()=>{const rs=queuePromptRows();if(rs.length<=1){inp.value='';updateQueuePreview();inp.focus();return;}row.remove();queueRenumber();updateQueuePreview();};
@@ -2253,6 +2255,7 @@ function queueAddPromptRow(value){
 }
 function queueGlobalRepeat(){return Math.max(1,Math.min(20,Math.floor(Number($('gqRepeat').value))||1));}
 function queueRowRepeat(inp){const row=inp.closest('.gq-prompt-row');const rep=row&&row.querySelector('.gq-rep');return Math.max(1,Math.min(20,Math.floor(Number(rep&&rep.value))||1));}
+function queueRowN(inp){const row=inp.closest('.gq-prompt-row');const num=row&&row.querySelector('.gq-num');const v=num&&String(num.value).trim();const n=Math.floor(Number(v));return (v===''||!Number.isFinite(n)||n<1)?null:Math.max(1,Math.min(4,n));}
 let gqDragRow=null;
 $('gqPrompts').addEventListener('dragstart',e=>{const h=e.target.closest&&e.target.closest('.gq-drag');if(!h)return;gqDragRow=h.closest('.gq-prompt-row');if(!gqDragRow)return;gqDragRow.classList.add('dragging');if(e.dataTransfer){e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','');e.dataTransfer.setDragImage(gqDragRow,12,12);}catch(_){}}});
 $('gqPrompts').addEventListener('dragend',()=>{if(gqDragRow)gqDragRow.classList.remove('dragging');gqDragRow=null;queueRenumber();updateQueuePreview();});
@@ -2280,7 +2283,7 @@ $('gqPrompts').addEventListener('click',e=>{
 
 function buildQueueTasks(){
   const rows=queuePromptRows();
-  const items=rows.map(i=>({prompt:i.value.trim(),repeat:queueRowRepeat(i)})).filter(x=>x.prompt);
+  const items=rows.map(i=>{const row=i.closest('.gq-prompt-row');return {prompt:i.value.trim(),repeat:queueRowRepeat(i),n:queueRowN(i),noChars:!!(row&&row.dataset.nochars==='1')};}).filter(x=>x.prompt);
   const list=items.length?items:[{prompt:$('prompt').value.trim(),repeat:queueGlobalRepeat()}].filter(x=>x.prompt);
   const mode=$('gqSeedMode').value;
   const rawText=$('seed').value.trim(),raw=rawText===''?Number.NaN:Number(rawText);
@@ -2292,7 +2295,7 @@ function buildQueueTasks(){
     if(mode==='increment')seed=(base+n)%4294967296;
     else if(mode==='fixed')seed=hasBase?raw:null;
     else seed=queueRandomSeed();
-    tasks.push({id:'t'+(++n),prompt:it.prompt,seed,status:'pending',error:''});
+    tasks.push({id:'t'+(++n),prompt:it.prompt,seed,status:'pending',error:'',n:it.n,noChars:it.noChars});
   }
   return tasks;
 }
@@ -2332,6 +2335,7 @@ async function startQueue(resume){
     task.status='running';renderQueue();
     $('prompt').value=task.prompt;$('prompt').dispatchEvent(new Event('input',{bubbles:true}));
     $('seed').value=task.seed==null?'':String(task.seed);
+    queueNOverride=task.n||null;queueSkipChars=!!task.noChars;
     try{
       const res=await runGeneration(task.seed);
       if(res&&Number.isInteger(res.seed))task.seed=res.seed;
@@ -2339,6 +2343,7 @@ async function startQueue(resume){
       else if(res&&res.aborted){task.status='cancelled';queueStop=true;}
       else{task.status='failed';task.error=(res&&res.error)||(res?'生成失败':'生成未启动（可能被其它生成占用或参数校验未通过）');fail++;}
     }catch(e){task.status='failed';task.error=e.message||String(e);fail++;}
+    finally{queueNOverride=null;queueSkipChars=false;}
     renderQueue();
     if(queueStop)break;
     await new Promise(r=>setTimeout(r,180));
@@ -2373,10 +2378,10 @@ $('gqRetry').onclick=()=>{
 function updateQueuePreview(){
   const el=$('gqPreview');if(!el)return;
   const rows=queuePromptRows();
-  let n=0,total=0;
-  rows.forEach(inp=>{if(inp.value.trim()){n++;total+=queueRowRepeat(inp);}});
+  let n=0,total=0,imgs=0;
+  rows.forEach(inp=>{if(inp.value.trim()){n++;const r=queueRowRepeat(inp);total+=r;imgs+=r*(queueRowN(inp)||(+$('nSamples').value||1));}});
   if(!n){const r=queueGlobalRepeat();el.innerHTML='未填写提示词，将使用当前正向词 × 重复 <b>'+r+'</b> = 共 <b>'+r+'</b> 个任务';return;}
-  el.innerHTML='检测到 <b>'+n+'</b> 条提示词，合计 <b>'+total+'</b> 个任务';
+  el.innerHTML='检测到 <b>'+n+'</b> 条提示词，合计 <b>'+total+'</b> 个任务 / 约 <b>'+imgs+'</b> 张图';
 }
 $('gqAddPrompt').onclick=()=>{queueAddPromptRow('').focus();updateQueuePreview();};
 $('gqClearPrompts').onclick=()=>{const rows=queuePromptRows();if(rows.length===1&&!rows[0].value.trim())return;if(!confirm('清空队列里的全部提示词？'))return;rows.forEach(inp=>{const r=inp.closest('.gq-prompt-row');if(r)r.remove();});queueAddPromptRow('');queueRenumber();updateQueuePreview();toast('已清空队列',1500);};
@@ -2427,6 +2432,7 @@ $('gqCharsAdd').onclick=()=>{
     have.add(text);
     const inp=queueAddPromptRow(text);
     const row=inp.closest('.gq-prompt-row');const r=row&&row.querySelector('.gq-rep');if(r)r.value=String(rep);
+    if(row){row.dataset.nochars='1';const num=row.querySelector('.gq-num');if(num)num.value=$('gqCharsOne').checked?'1':'';}
     added++;
   });
   queueRenumber();updateQueuePreview();
