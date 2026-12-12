@@ -711,6 +711,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .gq-mv button:hover:not(:disabled){color:#b34f70}
 .gq-mv button:disabled{opacity:.3;cursor:default}
 .gq-prompt-tools{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+#gqClearPrompts{margin-left:auto}
 .gq-batch{margin:6px 0}
 .gq-batch textarea{width:100%;min-height:64px;box-sizing:border-box}
 
@@ -1251,8 +1252,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <tr><td><span class="help-kbd">?</span></td><td>打开本帮助</td></tr>
       </table></div>
       <div class="help-sec"><h4>☰ 生成队列</h4>
-        <p class="hint">点「☰ 队列」打开。每行是一个提示词，可单独设置重复次数，也可用「默认重复 → 应用到全部」批量设置。</p>
-        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p></div>
+        <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
         <p class="hint">顶部提醒条会在「从未备份 / 超过 7 天未备份 / 存储占用超 80%」时出现；收藏改动会额外镜像到 IndexedDB，本地存储写满也不会丢最新改动。</p></div>
@@ -1336,6 +1337,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <button type="button" class="btn sm" id="gqAddPrompt">＋ 添加一条提示词</button>
         <button type="button" class="btn sm" id="gqUseCurrent">用当前正向提示词填充</button>
         <button type="button" class="btn sm" id="gqPasteToggle">⇪ 批量粘贴</button>
+        <button type="button" class="btn sm" id="gqClearPrompts" title="删除所有提示词行，只保留一条空行">✕ 清空队列</button>
       </div>
       <div class="gq-batch" id="gqBatchBox" hidden>
         <textarea id="gqBatch" rows="3" placeholder="把多条提示词粘贴到这里，每行一条，然后点「按行拆分到列表」"></textarea>
@@ -2344,6 +2346,7 @@ function updateQueuePreview(){
   el.innerHTML='检测到 <b>'+n+'</b> 条提示词，合计 <b>'+total+'</b> 个任务';
 }
 $('gqAddPrompt').onclick=()=>{queueAddPromptRow('').focus();updateQueuePreview();};
+$('gqClearPrompts').onclick=()=>{const rows=queuePromptRows();if(rows.length===1&&!rows[0].value.trim())return;if(!confirm('清空队列里的全部提示词？'))return;rows.forEach(inp=>{const r=inp.closest('.gq-prompt-row');if(r)r.remove();});queueAddPromptRow('');queueRenumber();updateQueuePreview();toast('已清空队列',1500);};
 $('gqUseCurrent').onclick=()=>{
   const p=$('prompt').value.trim();
   if(!p){toast('当前正向提示词是空的');return;}
@@ -6117,6 +6120,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     {id:'tools-pos',icon:'❖',label:'提示词工具箱 · 正向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 正向'},
     {id:'tools-neg',icon:'❖',label:'提示词工具箱 · 反向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 反向 负面'},
     {id:'recipes',icon:'❐',label:'打开参数方案库',tag:'生成',kw:'recipe preset 参数 方案 预设 模板'},
+    {id:'queue-clear',icon:'✕',label:'清空生成队列',tag:'生成',kw:'queue clear 清空 队列 提示词 删除'},
     {id:'backup-export',icon:'⇩',label:'导出备份',tag:'备份',kw:'backup export 备份 导出 保存'},
     {id:'backup-import',icon:'⇧',label:'导入备份',tag:'备份',kw:'backup import restore 备份 导入 恢复'},
     {id:'snapshot',icon:'↺',label:'打开本机快照',tag:'备份',kw:'snapshot 快照 本机 恢复'},
@@ -6148,6 +6152,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     'tools-pos':()=>click('promptToolsPos'),
     'tools-neg':()=>click('promptToolsNeg'),
     'recipes':()=>click('genRecipeOpen'),
+    'queue-clear':()=>{click('genQueueBtn');setTimeout(()=>click('gqClearPrompts'),60);},
     'backup-export':()=>click('backupBtn'),
     'backup-import':()=>click('restoreBtn'),
     'snapshot':()=>click('snapshotOpen'),
