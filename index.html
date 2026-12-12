@@ -605,6 +605,39 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .hist-clean-p img{width:100%;height:100%;object-fit:cover}
 #histUndoBar{bottom:78px}
 
+/* backup restore preview */
+.backup-preview-dialog{width:min(620px,100%);display:flex;flex-direction:column;overflow:hidden;max-height:88vh}
+.backup-preview-dialog .lib-dialog-body{overflow:auto;flex:1 1 auto}
+.lib-dialog-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);background:#fffafc;flex-wrap:wrap;flex:0 0 auto}
+.lib-dialog-foot .btn.main{flex:1 1 200px}
+.bp-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.bp-stat{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdfd;min-width:0}
+.bp-stat span{display:block;font-size:10px;color:#a97888;margin-bottom:2px}
+.bp-stat b{display:block;font-size:13px;color:#7d4b5b;overflow-wrap:anywhere}
+.bp-warn{padding:8px 10px;border:1px solid #f0d8a8;background:#fff9e9;border-radius:8px;color:#8a6a2f;font-size:11px;line-height:1.65;margin:8px 0}
+.bp-warn.good{border-color:#cfe6d5;background:#f2fbf4;color:#3f7550}
+.bp-error{padding:12px;border:1px solid #efc6cc;background:#fff3f5;border-radius:8px;color:#b03e4c;font-size:12px;line-height:1.7;word-break:break-word}
+.bp-scopes{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.bp-scope{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fffdfd;cursor:pointer}
+.bp-scope input{margin-top:2px;accent-color:var(--pink)}
+.bp-scope .bp-scope-main{min-width:0}
+.bp-scope b{font-size:12px;color:#7d4b5b}
+.bp-scope small{display:block;color:#a97888;font-size:10px;line-height:1.55;margin-top:1px}
+.bp-scope .bp-count{grid-column:2;font-size:10px;color:#8f6473;padding-left:0;white-space:normal;text-align:left;max-width:none;line-height:1.5}
+.bp-detail{font-size:11px;line-height:1.75;color:#8f6473;padding:8px 10px;border:1px dashed #eccfd9;border-radius:8px;background:#fffafc;margin-top:8px}
+.bp-detail b{color:#7d4b5b}
+@media(max-width:520px){
+  .bp-summary{grid-template-columns:1fr 1fr;gap:6px}
+  .bp-stat{padding:6px 8px}
+  .bp-stat b{font-size:11px}
+  .backup-preview-dialog{max-height:94vh}
+  .bp-scope{grid-template-columns:auto minmax(0,1fr)}
+  .bp-scope .bp-count{grid-column:2;padding-left:0;max-width:none;text-align:left}
+  .lib-dialog-foot{flex-direction:column}
+  .lib-dialog-foot .btn{width:100%}
+  .lib-dialog-foot .btn.main{flex:0 0 auto}
+}
+
 </style>
 </head>
 <body>
@@ -1120,6 +1153,20 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <button type="button" class="btn main" id="snapshotCreate">＋ 立即创建快照</button>
         <button type="button" class="btn" id="snapshotRefresh">刷新</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="backupPreview" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backupPreviewTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog backup-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="backupPreviewTitle">
+    <div class="lib-dialog-head"><span id="backupPreviewTitle">📥 恢复备份</span><span class="grow"></span><button type="button" class="lib-x" id="backupPreviewClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <div id="backupPreviewBody"></div>
+    </div>
+    <div class="lib-dialog-foot">
+      <button type="button" class="btn main" id="backupPreviewApply">开始恢复</button>
+      <button type="button" class="btn" id="backupPreviewCancel">取消</button>
     </div>
   </div>
 </div>
@@ -2356,60 +2403,214 @@ async function readTextWithProgress(file,label){
   toast(label+' 100%',60000);
   return new Blob(chunks).text();
 }
-$('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=async()=>{
- const file=fi.files[0];if(!file)return;
- try{
-  const data=JSON.parse(await readTextWithProgress(file,'正在读取备份'));validateBackup(data);
-  if(!confirm('导入会覆盖备份中包含的设置、收藏和历史图片。\n建议先导出当前备份。确定继续？'))return;
-  autoSnapshot('导入备份前');
-  const updates={};const idMap={};
-  if(data.cfg)updates.ovoCfg=JSON.stringify(data.cfg);
-  if(data.artists)updates.ovoArtists=JSON.stringify(data.artists);
-  if(data.authors)updates.ovoAuthors=JSON.stringify(data.authors);
-  if(data.libData)updates.ovoLib=JSON.stringify(data.libData.map(x=>{const id=makeId();if(x&&x.id)idMap[x.id]=id;return {...x,id};}));
-  if(data.presets)updates.ovoPresets=JSON.stringify(data.presets);
-  if(data.genRecipes)updates.ovoGenRecipes=JSON.stringify(data.genRecipes);
-  if(data.tagColors)updates.ovoTagColors=JSON.stringify(data.tagColors);
-  if(typeof data.artistStr==='string')updates.ovoArtist=data.artistStr;
-  const old=Object.fromEntries(Object.keys(updates).map(k=>[k,localStorage.getItem(k)]));
+let backupPreviewData=null,backupPreviewFileName='',backupBusy=false;
+function bpEsc(v){return esc(String(v==null?'':v));}
+function bpBytes(n){return fmtBytes(Number(n)||0);}
+function bpHasKeys(data){
+  if(data&&data.cfg&&data.cfg.apiKey)return true;
+  try{return Object.values(data&&data.presets||{}).some(p=>p&&p.apiKey);}catch(e){return false;}
+}
+function bpScopeBits(data){
+  const bits=[];
+  if(data.cfg)bits.push('设置');
+  if(data.presets)bits.push(Object.keys(data.presets).length+' 个接口预设');
+  if(data.genRecipes)bits.push((data.genRecipes.length||0)+' 个参数方案');
+  if(data.tagColors)bits.push('标签颜色');
+  if(typeof data.artistStr==='string')bits.push('画师串');
+  return bits;
+}
+async function analyzeBackup(data){
+  const libCount=Array.isArray(data.libData)?data.libData.length:0;
+  const historyCount=Array.isArray(data.history)?data.history.length:0;
+  const authorCount=Array.isArray(data.authors)?data.authors.length:0;
+  const artistCount=Array.isArray(data.artists)?data.artists.length:0;
+  const coverCount=data.covers&&typeof data.covers==='object'?Object.keys(data.covers).length:0;
+  const recipeCount=Array.isArray(data.genRecipes)?data.genRecipes.length:0;
+  let currentHistory=0;
+  try{currentHistory=(await dbAll()).length;}catch(e){}
+  const currentFp=new Set();
+  try{(libData||[]).forEach(x=>currentFp.add(libItemFingerprint(x)));}catch(e){}
+  let duplicateCount=0;
+  if(libCount){
+    try{duplicateCount=(data.libData||[]).filter(x=>currentFp.has(libItemFingerprint(x))).length;}catch(e){}
+  }
+  const settingsBits=bpScopeBits(data);
+  const scopes=[
+    {id:'settings',label:'设置与方案',desc:'接口、尺寸、参数方案、标签颜色、画师串',available:settingsBits.length>0,count:settingsBits.join(' · ')||'无'},
+    {id:'collections',label:'收藏与封面',desc:'整库替换现有收藏；封面随收藏 ID 一起迁移',available:data.libData!==undefined,count:libCount+' 条收藏'+(coverCount?' · '+coverCount+' 张封面':'')},
+    {id:'authors',label:'作者与提示词库',desc:'作者收纳、提示词库/快捷提示词',available:data.authors!==undefined||data.artists!==undefined,count:(authorCount?authorCount+' 位作者':'')+(artistCount?(authorCount?' · ':'')+artistCount+' 条提示词':'')||'无'},
+    {id:'history',label:'历史图片',desc:'清空现有历史并替换为备份中的图片；轻量备份不含此项',available:data.history!==undefined,count:historyCount+' 张'}
+  ];
+  const warnings=[];
+  if(bpHasKeys(data))warnings.push('备份包含 API 密钥，恢复后会覆盖本机保存的密钥。');
+  else if(settingsBits.length)warnings.push('备份不含 API 密钥；如果恢复“设置与方案”，本机当前密钥会被清空。只恢复收藏时不受影响。');
+  if(data.libData!==undefined)warnings.push('收藏与封面会整库替换：当前 '+((libData||[]).length)+' 条，备份 '+libCount+' 条'+(duplicateCount?'，其中 '+duplicateCount+' 条与现有收藏重复':'')+'。');
+  if(data.history!==undefined)warnings.push('历史图片会清空当前 '+currentHistory+' 张，再恢复备份中的 '+historyCount+' 张。');
+  if(data.history===undefined)warnings.push('这份备份不含历史图片，现有历史不会被改动。');
+  if(data.covers&&data.libData===undefined)warnings.push('备份包含封面数据但没有收藏数据，封面不会单独恢复。');
+  warnings.push('恢复前会自动创建一份本机快照；写入失败会尽量回滚。');
+  return {libCount,historyCount,authorCount,artistCount,coverCount,recipeCount,currentHistory,duplicateCount,scopes,warnings,hasKeys:bpHasKeys(data)};
+}
+function bpScopeHtml(info){
+  return info.scopes.map(s=>'<label class="bp-scope'+(s.available?'':' disabled')+'"><input type="checkbox" data-bp-scope="'+s.id+'"'+(s.available?' checked':' disabled')+'> <span class="bp-scope-main"><b>'+bpEsc(s.label)+'</b><small>'+bpEsc(s.desc)+'</small></span><span class="bp-count">'+bpEsc(s.count)+'</span></label>').join('');
+}
+function bpSummaryHtml(data,info,fileName){
+  let t='未知';try{if(data.time){const d=new Date(data.time);if(!isNaN(d))t=d.toLocaleString('zh-CN',{hour12:false});}}catch(e){}
+  const mode=data.mode==='light'?'轻量（不含历史）':(data.history!==undefined?'完整':'未知');
+  const content='收藏 '+info.libCount+' · 作者 '+info.authorCount+' · 提示词 '+info.artistCount+' · 参数方案 '+info.recipeCount+' · 历史 '+info.historyCount+' · 封面 '+info.coverCount;
+  return '<div class="bp-summary">'
+    +'<div class="bp-stat"><span>备份文件</span><b>'+bpEsc(fileName||'未命名')+'</b></div>'
+    +'<div class="bp-stat"><span>备份时间</span><b>'+bpEsc(t)+'</b></div>'
+    +'<div class="bp-stat"><span>类型 / 版本</span><b>'+bpEsc(mode)+' · v'+(data.ver||'?')+'</b></div>'
+    +'<div class="bp-stat"><span>大小</span><b>'+bpBytes(JSON.stringify(data).length)+'</b></div>'
+    +'</div>'
+    +'<div class="bp-warn">'+info.warnings.map(w=>bpEsc(w)).join('<br>')+'</div>'
+    +'<div class="bp-scopes">'+bpScopeHtml(info)+'</div>'
+    +'<div class="bp-detail"><b>导入后：</b>当前收藏 '+((libData||[]).length)+' 条 · 作者 '+((authors||[]).length)+' 位 · 提示词 '+((artists||[]).length)+' 条 · 历史 '+info.currentHistory+' 张。<br><b>说明：</b>未勾选的范围保持本机现状；恢复完成会刷新页面内容。</div>'
+    +'<div class="bp-detail" id="bpErrorBox" hidden></div>';
+}
+function showBackupPreview(data,info,error,fileName){
+  const m=$('backupPreview');if(!m)return;
+  const body=$('backupPreviewBody'),apply=$('backupPreviewApply'),cancel=$('backupPreviewCancel'),title=$('backupPreviewTitle');
+  backupPreviewData=error?null:data;backupPreviewFileName=fileName||'';
+  m.hidden=false;title.textContent=error?'恢复备份失败':'📥 恢复备份';
+  if(error){
+    body.innerHTML='<div class="bp-error"><b>无法读取或校验这份备份：</b><br>'+bpEsc(error)+'<br><br>请选择由本工具导出的 JSON 备份；文件损坏或版本不兼容时无法恢复。</div>';
+    apply.disabled=true;apply.textContent='无法恢复';cancel.textContent='关闭';return;
+  }
+  body.innerHTML=bpSummaryHtml(data,info,fileName);
+  body.scrollTop=0;
+  apply.disabled=false;apply.textContent='开始恢复';cancel.textContent='取消';
+}
+function closeBackupPreview(){
+  if(backupBusy)return;
+  const m=$('backupPreview');if(m)m.hidden=true;
+  backupPreviewData=null;backupPreviewFileName='';
+  const fi=$('restoreIn');if(fi)fi.value='';
+}
+function bpScopeSummary(data,scope){
+  const bits=[];
+  if(scope.settings)bits.push('设置/方案');
+  if(scope.collections)bits.push('收藏 '+(data.libData||[]).length+' 条');
+  if(scope.authors)bits.push('作者/提示词');
+  if(scope.history)bits.push('历史 '+(data.history||[]).length+' 张');
+  return bits.join(' · ')||'未选择';
+}
+async function bpWriteHistory(rows){
+  const database=await waitDB();
+  let tx=database.transaction('h','readwrite'),done=transactionDone(tx);tx.objectStore('h').clear();await done;
+  const list=rows||[],step=40;
+  for(let i=0;i<list.length;i+=step){
+    const tx2=database.transaction('h','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('h');
+    list.slice(i,i+step).forEach(row=>{const h={...row};delete h.id;st.add(h);});
+    await d2;
+    const n=Math.min(i+step,list.length);
+    toast('正在恢复历史 '+n+'/'+list.length+' · '+Math.round(n/Math.max(1,list.length)*100)+'%',60000);
+  }
+}
+async function bpWriteCovers(map,idMap){
+  const database=await waitDB();
+  let tx=database.transaction('covers','readwrite'),done=transactionDone(tx);tx.objectStore('covers').clear();await done;
+  const entries=Object.entries(map||{}),step=40;
+  for(let i=0;i<entries.length;i+=step){
+    const tx2=database.transaction('covers','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('covers');
+    entries.slice(i,i+step).forEach(([k,v])=>{
+      const nk=idMap?(idMap[k]||null):k;
+      if(nk&&typeof v==='string')st.put(v,nk);
+    });
+    await d2;
+    const n=Math.min(i+step,entries.length);
+    toast('正在恢复封面 '+n+'/'+entries.length+' · '+Math.round(n/Math.max(1,entries.length)*100)+'%',60000);
+  }
+}
+async function applyBackupData(data,scope){
+  const updates={},idMap={};
+  if(scope.settings){
+    if(data.cfg)updates.ovoCfg=JSON.stringify(data.cfg);
+    if(data.presets)updates.ovoPresets=JSON.stringify(data.presets);
+    if(data.genRecipes)updates.ovoGenRecipes=JSON.stringify(data.genRecipes);
+    if(data.tagColors)updates.ovoTagColors=JSON.stringify(data.tagColors);
+    if(typeof data.artistStr==='string')updates.ovoArtist=data.artistStr;
+  }
+  if(scope.collections&&data.libData){
+    updates.ovoLib=JSON.stringify(data.libData.map(x=>{const id=makeId();if(x&&x.id)idMap[x.id]=id;return Object.assign({},x,{id});}));
+  }
+  if(scope.authors){
+    if(data.authors)updates.ovoAuthors=JSON.stringify(data.authors);
+    if(data.artists)updates.ovoArtists=JSON.stringify(data.artists);
+  }
+  const oldLocal=Object.fromEntries(Object.keys(updates).map(k=>[k,localStorage.getItem(k)]));
+  let oldHistory=null,oldCovers=null;
+  if(scope.history)oldHistory=await dbAll();
+  if(scope.collections&&data.covers)oldCovers=await coverAll();
   try{
-   if(data.history)await waitDB();
-   if(Object.hasOwn(updates,'ovoLib'))preserveDamagedLib();
-   for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
-   if(data.history){
-     const tx=db.transaction('h','readwrite'),done=transactionDone(tx);tx.objectStore('h').clear();await done;
-     const rows=data.history,step=40;
-     for(let i=0;i<rows.length;i+=step){
-       const tx2=db.transaction('h','readwrite'),d2=transactionDone(tx2),st=tx2.objectStore('h');
-       rows.slice(i,i+step).forEach(row=>{const h={...row};delete h.id;st.add(h);});
-       await d2;
-       const n=Math.min(i+step,rows.length);toast('正在恢复历史 '+n+'/'+rows.length+' · '+Math.round(n/Math.max(1,rows.length)*100)+'%',60000);
-     }
-     await new Promise(r=>setTimeout(r,250));
-     if(window.resetHistMeta)await window.resetHistMeta();
-     if(window.migrateHistMeta)await window.migrateHistMeta();
-   }
-   if(data.covers){
-     const database=await waitDB(),tx=database.transaction('covers','readwrite'),done=transactionDone(tx),store=tx.objectStore('covers');store.clear();await done;
-     const entries=Object.entries(data.covers),step=40;
-     for(let i=0;i<entries.length;i+=step){
-       const tx2=database.transaction('covers','readwrite'),d2=transactionDone(tx2),st2=tx2.objectStore('covers');
-       entries.slice(i,i+step).forEach(([k,v])=>{const nk=idMap[k]||k;if(nk&&typeof v==='string')st2.put(v,nk);});
-       await d2;
-       const n=Math.min(i+step,entries.length);toast('正在恢复封面 '+n+'/'+entries.length+' · '+Math.round(n/Math.max(1,entries.length)*100)+'%',60000);
-     }
-   }
-   coverCache.clear();
-  }catch(e){for(const [k,v] of Object.entries(old)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_) {}}throw e;}
+    if(scope.collections&&data.libData&&typeof preserveDamagedLib==='function')preserveDamagedLib();
+    for(const [k,v] of Object.entries(updates))localStorage.setItem(k,v);
+    if(scope.history)await bpWriteHistory(data.history||[]);
+    if(scope.collections&&data.covers)await bpWriteCovers(data.covers,idMap);
+    if(scope.history){
+      if(window.resetHistMeta)await window.resetHistMeta();
+      if(window.migrateHistMeta)await window.migrateHistMeta();
+    }
+    coverCache.clear();
+  }catch(e){
+    for(const [k,v] of Object.entries(oldLocal)){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){} }
+    try{if(oldHistory)await bpWriteHistory(oldHistory);}catch(_){}
+    try{if(oldCovers)await bpWriteCovers(oldCovers,null);}catch(_){}
+    try{if(scope.history){if(window.resetHistMeta)await window.resetHistMeta();if(window.migrateHistMeta)await window.migrateHistMeta();}}catch(_){}
+    coverCache.clear();
+    throw e;
+  }
+}
+function refreshAfterBackupRestore(){
   artists=JSON.parse(localStorage.ovoArtists||'[]');
   try{const ar=JSON.parse(localStorage.ovoAuthors||'[]');authors=Array.isArray(ar)?ar:[];}catch(e){authors=[];}
   loadLibrary();normalizeCollectionKinds();migrateQuickPrompts();$('artistStr').value=localStorage.ovoArtist||'';
   loadCfg();renderPresets();renderChars();renderArtists();renderLib();renderHist();resetLibForm();
   try{if(window.genRecipeRefresh)window.genRecipeRefresh();}catch(e){}
   current=[];currentRecords=[];curIdx=0;lastSeed=null;$('results').innerHTML='';$('stage').innerHTML='<div class="empty">备份已恢复，请从画廊选择图片</div>';$('stSeed').textContent='seed: -';
-  CFG_IDS.forEach(id=>$(id).dispatchEvent(new Event('input')));toast('备份已恢复');
- }catch(e){toast('导入失败：'+e.message,6000);}
+  CFG_IDS.forEach(id=>$(id).dispatchEvent(new Event('input')));
+}
+async function applyBackupPreview(){
+  const data=backupPreviewData;if(!data)return;
+  const scope={};
+  document.querySelectorAll('#backupPreviewBody [data-bp-scope]:checked').forEach(el=>scope[el.dataset.bpScope]=true);
+  if(!Object.values(scope).some(Boolean)){toast('请至少选择一项要恢复的内容');return;}
+  const btn=$('backupPreviewApply');if(btn){btn.disabled=true;btn.textContent='正在恢复…';}
+  backupBusy=true;
+  try{
+    try{await snapshotAdd('导入备份前');}catch(e){throw new Error('创建恢复前快照失败：'+e.message);}
+    await applyBackupData(data,scope);
+  }catch(e){
+    backupBusy=false;
+    toast((String(e.message).indexOf('创建恢复前快照')===0?'未恢复：':'恢复失败，已回滚：')+e.message,9000);
+    if(btn){btn.disabled=false;btn.textContent='重试恢复';}
+    return;
+  }
+  backupBusy=false;
+  closeBackupPreview();
+  try{refreshAfterBackupRestore();}catch(e){toast('恢复完成，但页面刷新失败，请手动刷新：'+e.message,9000);return;}
+  toast('恢复完成：'+bpScopeSummary(data,scope),8000);
+}
+$('restoreBtn').onclick=()=>{const fi=$('restoreIn');fi.value='';fi.onchange=async()=>{
+  const file=fi.files[0];if(!file)return;
+  backupPreviewFileName=file.name;
+  try{
+    const text=await readTextWithProgress(file,'正在读取备份');
+    let data;try{data=JSON.parse(text);}catch(e){throw new Error('JSON 解析失败：'+e.message);}
+    validateBackup(data);
+    toast('正在分析备份…',30000);
+    const info=await analyzeBackup(data);
+    showBackupPreview(data,info,null,file.name);
+  }catch(e){showBackupPreview(null,null,e.message,file.name);}
+  finally{fi.value='';}
 };fi.click();};
+$('backupPreviewClose').onclick=closeBackupPreview;
+$('backupPreviewCancel').onclick=closeBackupPreview;
+$('backupPreviewApply').onclick=applyBackupPreview;
+$('backupPreview').addEventListener('click',e=>{if(e.target.classList.contains('lib-modal-backdrop'))closeBackupPreview();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('backupPreview').hidden){e.preventDefault();closeBackupPreview();}},true);
+
 $('snapshotNow').onclick=()=>snapshotNow();
 $('snapshotOpen').onclick=async()=>{const m=$('snapshotModal');if(!m)return;m.hidden=false;const sm=$('snapshotMax');if(sm)sm.value=String(snapshotMax());await renderSnapshotList();};
 $('snapshotClose').onclick=()=>{$('snapshotModal').hidden=true};
