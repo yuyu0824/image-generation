@@ -556,6 +556,39 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .ptb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .ptb-actions .main{flex:1 1 170px;width:auto;padding:9px;font-size:13px}
 .ptb-actions .btn{white-space:nowrap}
+.dict-dialog{width:min(840px,100%)}
+.dict-target{font-size:10.5px;color:var(--rose);border:1px solid #f0cbd8;background:#fff7fa;border-radius:10px;padding:2px 7px}
+.dict-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dict-tools input{flex:1 1 230px;min-width:160px}
+.dict-tools .btn{padding:7px 10px;font-size:11.5px;white-space:nowrap}
+.dict-cats{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+.dict-cat{border:1px solid var(--pink2);background:#fff;color:var(--ink2);border-radius:20px;padding:4px 9px;font-size:11px;cursor:pointer}
+.dict-cat.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.dict-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:44vh;overflow:auto;padding:2px}
+.dict-item{display:flex;align-items:center;gap:7px;text-align:left;border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 9px;cursor:pointer}
+.dict-item:hover{border-color:var(--rose);background:#fff8fa}
+.dict-item b{font-size:11.5px;color:var(--ink);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dict-item small{font-size:10.5px;color:var(--ink2);margin-left:auto;white-space:nowrap}
+.dict-item .dict-cat-tag{font-size:9.5px;color:var(--rose);border:1px solid #f2d5df;border-radius:8px;padding:1px 5px;white-space:nowrap}
+.dict-preview{border:1px solid var(--pink2);border-radius:10px;background:#fffafc;padding:10px;margin-top:10px;max-height:32vh;overflow:auto}
+.dict-row{display:flex;gap:10px;padding:5px 0;border-top:1px dashed #f3dfe6;font-size:11.5px}
+.dict-row:first-child{border-top:0}
+.dict-row code{color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 5px;white-space:pre-wrap;word-break:break-word;flex:1}
+.dict-row span{color:var(--ink2);flex:0 0 40%;line-height:1.6}
+.dict-row em{color:#b08a96;font-style:normal;flex:0 0 auto}
+.dict-suggest{position:fixed;z-index:1500;background:#fff;border:1px solid var(--pink2);border-radius:10px;box-shadow:0 10px 30px rgba(140,70,90,.18);padding:5px;max-height:220px;overflow:auto}
+.dict-suggest[hidden]{display:none}
+.dict-suggest button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;text-align:left;padding:6px 7px;border-radius:6px;cursor:pointer}
+.dict-suggest button:hover{background:#fff2f6}
+.dict-suggest b{font-size:11.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dict-suggest small{margin-left:auto;font-size:10.5px;color:var(--ink2);white-space:nowrap}
+@media(max-width:720px){
+  .dict-tools{display:grid;grid-template-columns:1fr 1fr}
+  .dict-tools input{grid-column:1/-1}
+  .dict-tools .btn{width:100%}
+  .dict-list{grid-template-columns:1fr;max-height:38vh}
+  .dict-row span{flex-basis:45%}
+}
 @media(max-width:720px){
   .ptb-grid{grid-template-columns:1fr}
   .ptb-words{max-height:190px}
@@ -634,9 +667,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="pane on" id="p-prompt">
         <div class="flex prompt-row" style="align-items:flex-end"><label style="margin:0">画师串（常驻，自动加在正向最前面）</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveArtistBtn" title="收藏画师串；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrArtist">清空</button></div></div>
         <textarea id="artistStr" rows="2" style="min-height:56px" placeholder="artist:xxx, [artist:yyy], ..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictPos" title="查询提示词中英对照">词典</button></div></div>
         <textarea id="prompt" rows="5" placeholder="1girl, pink hair, lace dress, ribbon, soft lighting..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词 (Undesired Content)</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrNeg">一键清空</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词 (Undesired Content)</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrNeg">一键清空</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictNeg" title="查询提示词中英对照">词典</button></div></div>
         <textarea id="negative" rows="3" placeholder="lowres, bad anatomy..."></textarea>
         <div class="row">
           <div><label>反向预设</label>
@@ -1153,6 +1186,24 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <button type="button" class="btn main" id="ptbApply">应用到正向词</button>
         <button type="button" class="btn" id="ptbCancel">取消</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div id="promptDict" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dictTitle">
+  <div class="lib-modal-backdrop" data-dict-close></div>
+  <div class="lib-dialog dict-dialog">
+    <div class="lib-dialog-head"><span id="dictTitle">📖 提示词词典</span><span class="dict-target" id="dictTargetBadge">正向</span><span class="grow"></span><button type="button" class="lib-x" id="dictClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body">
+      <div class="dict-tools">
+        <input id="dictSearch" type="search" placeholder="搜中文/英文，例如：银发 / silver hair" aria-label="搜索词典">
+        <button type="button" class="btn" id="dictCompare">对照当前</button>
+        <button type="button" class="btn" id="dictCopyCn">复制中文</button>
+      </div>
+      <div id="dictCats" class="dict-cats"></div>
+      <div id="dictList" class="dict-list"></div>
+      <div id="dictPreview" class="dict-preview" hidden></div>
+      <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
     </div>
   </div>
 </div>
@@ -2153,8 +2204,8 @@ if (artistStr) {
 let artists=[];
 try{const old=JSON.parse(localStorage.ovoArtists||'[]');if(Array.isArray(old))artists=old;}catch(e){toast('旧提示词库读取失败，请先导出备份',6000);}
 let artPage=1;
-function insertPromptText(text){
-  const p=$('prompt');if(!p)return false;
+function insertPromptText(text, targetEl){
+  const p=targetEl||$('prompt');if(!p)return false;
   const value=String(text||'').trim();if(!value)return false;
   const start=typeof p.selectionStart==='number'?p.selectionStart:p.value.length;
   const end=typeof p.selectionEnd==='number'?p.selectionEnd:start;
@@ -5003,6 +5054,136 @@ recoveryUIReady=true;renderRecoveryBackups();
   }
   setTimeout(()=>{migrateHistMeta();autoSnapCheck();},3500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSnapCheck();});
+})();
+
+/* ---------- P1 提示词本地词典 ---------- */
+(()=>{
+  const DICT=[
+    ['masterpiece','杰作','质量'],['best quality','最佳质量','质量'],['highres','高分辨率','质量'],['absurdres','超高分辨率','质量'],['ultra detailed','超精细','质量'],['detailed','细节丰富','质量'],['sharp focus','清晰对焦','质量'],['8k','8K','质量'],['official art','官方艺术','质量'],['intricate details','复杂细节','质量'],['depth of field','景深','质量'],['bokeh','背景虚化','质量'],
+    ['anime','动漫','画风'],['anime coloring','动漫上色','画风'],['flat color','平涂','画风'],['watercolor','水彩','画风'],['oil painting','油画','画风'],['sketch','草图','画风'],['lineart','线稿','画风'],['monochrome','单色','画风'],['pastel colors','粉彩色','画风'],['cel shading','赛璐璐上色','画风'],['chibi','Q版','画风'],
+    ['cinematic lighting','电影光','光影'],['soft lighting','柔光','光影'],['backlighting','逆光','光影'],['rim light','轮廓光','光影'],['god rays','耶稣光','光影'],['glowing','发光','光影'],['dramatic shadows','戏剧阴影','光影'],['neon lights','霓虹灯','光影'],['sunlight','阳光','光影'],['moonlight','月光','光影'],
+    ['close-up','特写','构图'],['upper body','上半身','构图'],['cowboy shot','七分身','构图'],['full body','全身','构图'],['from above','俯视','构图'],['from below','仰视','构图'],['dutch angle','倾斜构图','构图'],['wide shot','广角','构图'],['portrait','肖像','构图'],['looking at viewer','看向观众','构图'],
+    ['long hair','长发','头发'],['short hair','短发','头发'],['twintails','双马尾','头发'],['ponytail','马尾','头发'],['braid','编发','头发'],['bangs','刘海','头发'],['ahoge','呆毛','头发'],['silver hair','银发','头发'],['black hair','黑发','头发'],['blonde hair','金发','头发'],['pink hair','粉发','头发'],['blue hair','蓝发','头发'],['hair ornament','发饰','头发'],
+    ['dress','连衣裙','服装'],['school uniform','校服','服装'],['sailor collar','水手领','服装'],['hoodie','连帽衫','服装'],['jacket','夹克','服装'],['skirt','裙子','服装'],['thighhighs','过膝袜','服装'],['gloves','手套','服装'],['ribbon','丝带','服装'],['lace','蕾丝','服装'],['kimono','和服','服装'],['armor','盔甲','服装'],
+    ['smile','微笑','表情'],['grin','咧嘴笑','表情'],['blush','脸红','表情'],['crying','哭泣','表情'],['closed eyes','闭眼','表情'],['open mouth','张嘴','表情'],['expressionless','无表情','表情'],['angry','生气','表情'],['surprised','惊讶','表情'],['shy','害羞','表情'],
+    ['sitting','坐','动作'],['standing','站','动作'],['walking','走','动作'],['running','跑','动作'],['lying','躺','动作'],['holding','拿着','动作'],['arms up','举手','动作'],['hand on hip','手叉腰','动作'],['crossed arms','抱臂','动作'],['kneeling','跪','动作'],
+    ['city','城市','场景'],['night','夜晚','场景'],['indoors','室内','场景'],['outdoors','室外','场景'],['forest','森林','场景'],['beach','海滩','场景'],['sky','天空','场景'],['clouds','云','场景'],['rain','雨','场景'],['snow','雪','场景'],['cherry blossoms','樱花','场景'],['classroom','教室','场景'],['cafe','咖啡馆','场景'],
+    ['lowres','低分辨率','负面'],['bad anatomy','解剖错误','负面'],['bad hands','手部错误','负面'],['extra fingers','多余手指','负面'],['missing fingers','缺少手指','负面'],['worst quality','最差质量','负面'],['low quality','低质量','负面'],['blurry','模糊','负面'],['watermark','水印','负面'],['signature','签名','负面'],['text','文字','负面'],['jpeg artifacts','JPEG 伪影','负面'],['deformed','变形','负面'],['extra limbs','多余肢体','负面'],
+    ['1girl','一个女孩','其他'],['1boy','一个男孩','其他'],['solo','单人','其他'],['multiple girls','多个女孩','其他'],['character','角色','其他'],['scenery','风景','其他']
+  ];
+  const MAP=new Map(DICT.map(e=>[e[0].toLowerCase(),e]));
+  const CATS=['全部',...Array.from(new Set(DICT.map(e=>e[2])))];
+  const $id=id=>document.getElementById(id);
+  const modal=$id('promptDict');
+  if(!modal)return;
+  let target='prompt',curCat='全部',curQuery='',comparing=false;
+  const targetEl=()=>target==='negative'?$id('negative'):$id('prompt');
+  function core(raw){
+    let s=String(raw||'').trim();
+    s=s.replace(/^-?\d+(?:\.\d+)?::\s*/,'').replace(/\s*::$/,'');
+    for(let i=0;i<3;i++)s=s.replace(/^[\{\[\(]+/,'').replace(/[\}\]\)]+$/,'');
+    s=s.replace(/:\s*-?\d+(?:\.\d+)?$/,'').replace(/_/g,' ').replace(/\s+/g,' ').trim();
+    return s.replace(/^artist:/i,'');
+  }
+  function lookup(raw){return MAP.get(core(raw).toLowerCase())||null;}
+  function splitTags(text){
+    const out=[];let cur='',depth=0;
+    for(const ch of String(text||'')){
+      if(ch==='{'||ch==='['||ch==='(')depth++;
+      if(ch==='}'||ch===']'||ch===')')depth=Math.max(0,depth-1);
+      if((ch===','||ch==='，')&&depth===0){if(cur.trim())out.push(cur.trim());cur='';}
+      else cur+=ch;
+    }
+    if(cur.trim())out.push(cur.trim());
+    return out;
+  }
+  function renderCats(){
+    const box=$id('dictCats');if(!box)return;
+    box.innerHTML=CATS.map(c=>'<button type="button" class="dict-cat'+(c===curCat?' on':'')+'" data-dict-cat="'+c+'">'+c+'</button>').join('');
+  }
+  function renderList(){
+    const box=$id('dictList');if(!box)return;
+    const q=curQuery.trim().toLowerCase();
+    const rows=DICT.filter(e=>(curCat==='全部'||e[2]===curCat)&&(!q||e[0].toLowerCase().includes(q)||e[1].includes(q)));
+    box.innerHTML=rows.length?rows.map(e=>'<button type="button" class="dict-item" data-dict-en="'+e[0]+'"><b>'+e[0]+'</b><span class="dict-cat-tag">'+e[2]+'</span><small>'+e[1]+'</small></button>').join(''):'<p class="hint">没有匹配的词条，换个中文或英文关键词。</p>';
+  }
+  function compareHtml(){
+    const tags=splitTags(targetEl().value);
+    if(!tags.length)return '<p class="hint">当前提示词为空。</p>';
+    return tags.map(raw=>{const hit=lookup(raw);return '<div class="dict-row"><code>'+esc(raw)+'</code><span>'+(hit?esc(hit[1]):'未收录')+'</span><em>'+(hit?'':'?')+'</em></div>';}).join('');
+  }
+  function toggleCompare(force){
+    comparing=force==null?!comparing:!!force;
+    const pv=$id('dictPreview'),btn=$id('dictCompare');
+    if(!pv)return;
+    pv.hidden=!comparing;
+    if(comparing)pv.innerHTML=compareHtml();
+    if(btn)btn.textContent=comparing?'收起对照':'对照当前';
+  }
+  function openDict(which){
+    target=which==='negative'?'negative':'prompt';curCat='全部';curQuery='';comparing=false;
+    const s=$id('dictSearch');if(s)s.value='';
+    const b=$id('dictTargetBadge');if(b)b.textContent=target==='negative'?'反向':'正向';
+    renderCats();renderList();toggleCompare(false);modal.hidden=false;
+    setTimeout(()=>{if(s)s.focus();},30);
+  }
+  function closeDict(){modal.hidden=true;hideSuggest();}
+  function insertEntry(en){
+    const el=targetEl();
+    if(splitTags(el.value).some(t=>core(t).toLowerCase()===en.toLowerCase()))return toast('提示词里已有：'+en);
+    if(insertPromptText(en,el)){closeDict();toast('已插入：'+en);}
+    else toast('插入失败，请先把光标放到提示词里');
+  }
+  $id('dictSearch').addEventListener('input',()=>{curQuery=$id('dictSearch').value;renderList();toggleCompare(false);});
+  $id('dictCats').addEventListener('click',e=>{const b=e.target.closest('[data-dict-cat]');if(!b)return;curCat=b.getAttribute('data-dict-cat');renderCats();renderList();});
+  $id('dictList').addEventListener('click',e=>{const b=e.target.closest('[data-dict-en]');if(b)insertEntry(b.getAttribute('data-dict-en'));});
+  $id('dictCompare').addEventListener('click',()=>toggleCompare());
+  $id('dictCopyCn').addEventListener('click',async()=>{
+    const tags=splitTags(targetEl().value),lines=tags.map(raw=>{const h=lookup(raw);return raw+' — '+(h?h[1]:'未收录')});
+    if(!lines.length)return toast('当前提示词为空');
+    const text=lines.join('\n');
+    try{await navigator.clipboard.writeText(text);toast('中文对照已复制');}catch(e){toast('复制失败：'+e.message,4000);}
+  });
+  $id('dictClose').addEventListener('click',closeDict);
+  modal.querySelector('[data-dict-close]').addEventListener('click',closeDict);
+  $id('promptDictPos').addEventListener('click',()=>openDict('prompt'));
+  $id('promptDictNeg').addEventListener('click',()=>openDict('negative'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeDict();});
+
+  // inline autocomplete under prompt/negative
+  let sug=null,activeEl=null;
+  function ensureSug(){
+    if(sug)return sug;
+    sug=document.createElement('div');sug.id='dictSuggest';sug.className='dict-suggest';sug.hidden=true;document.body.appendChild(sug);return sug;
+  }
+  function hideSuggest(){if(sug)sug.hidden=true;activeEl=null;}
+  function showSuggest(el){
+    const raw=el.value,caret=el.selectionStart||0,before=raw.slice(0,caret);
+    const cut=Math.max(before.lastIndexOf(','),before.lastIndexOf('，'))+1;
+    const seg=before.slice(cut).trim();
+    if(seg.length<2||/[\{\}\[\]\(\):]/.test(seg))return hideSuggest();
+    const q=seg.toLowerCase(),rows=DICT.filter(e=>e[0].toLowerCase().startsWith(q)||e[1].includes(seg)).slice(0,6);
+    if(!rows.length)return hideSuggest();
+    const box=ensureSug(),r=el.getBoundingClientRect();
+    activeEl=el;box.innerHTML=rows.map(e=>'<button type="button" data-sug-en="'+e[0]+'"><b>'+e[0]+'</b><small>'+e[1]+'</small></button>').join('');
+    box.style.left=Math.max(8,r.left)+'px';let top=r.bottom+4;if(top>innerHeight-190)top=Math.max(8,r.top-190);box.style.top=top+'px';box.style.width=Math.min(340,Math.max(220,r.width))+'px';box.hidden=false;
+  }
+  function bindAuto(el){
+    el.addEventListener('input',()=>showSuggest(el));
+    el.addEventListener('blur',()=>setTimeout(hideSuggest,180));
+    el.addEventListener('scroll',hideSuggest);
+  }
+  bindAuto($id('prompt'));bindAuto($id('negative'));
+  ensureSug().addEventListener('mousedown',e=>{
+    const b=e.target.closest('[data-sug-en]');if(!b||!activeEl)return;
+    e.preventDefault();
+    const el=activeEl,raw=el.value,caret=el.selectionStart||0,before=raw.slice(0,caret);
+    const cut=Math.max(before.lastIndexOf(','),before.lastIndexOf('，'))+1;
+    el.setSelectionRange(cut,caret);
+    insertPromptText(b.getAttribute('data-sug-en'),el);
+    hideSuggest();
+  });
+  window.openPromptDict=openDict;
 })();
 
 </script>
