@@ -21,7 +21,7 @@ html,body{margin:0;min-height:100%}
 body{font-family:"Zen Maru Gothic",system-ui,sans-serif;color:var(--ink);font-size:14px;
   background:var(--bg) radial-gradient(circle,#f3d6de 1.2px,transparent 1.4px) 0 0/18px 18px;}
 .ribbon{height:22px;background:repeating-linear-gradient(90deg,transparent 0 14px,var(--pink) 14px 16px,transparent 16px 30px),linear-gradient(#fff,#fbe9ee);border-bottom:1px dashed var(--pink2)}
-header{text-align:center;padding:22px 12px 6px}
+header{position:relative;text-align:center;padding:22px 12px 6px}
 header h1{font-family:"Pinyon Script",cursive;font-weight:400;font-size:clamp(40px,8vw,64px);margin:0;color:var(--rose);text-shadow:2px 2px 0 #fff,3px 3px 0 var(--pink)}
 header p{font-family:"Cormorant Garamond",serif;letter-spacing:.3em;font-size:11px;color:var(--ink2);margin:2px 0 0;text-transform:uppercase}
 .wrap{max-width:1280px;margin:0 auto;padding:12px;display:grid;grid-template-columns:400px 1fr;gap:14px}
@@ -274,6 +274,13 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .lib-x{width:28px;height:28px;flex:0 0 auto;border:1px solid var(--pink2);border-radius:50%;background:#fff;color:var(--rose);font-size:15px;line-height:1;cursor:pointer;padding:0}
 .lib-x:hover{background:var(--pink)}
 .lib-dialog-body{padding:14px}
+.help-body{font-size:13px;line-height:1.7}
+.help-sec{margin:0 0 16px}
+.help-sec h4{margin:0 0 6px;font-size:13px;color:var(--rose)}
+.help-kbd{display:inline-block;padding:1px 6px;border:1px solid var(--pink2);border-bottom-width:2px;border-radius:5px;background:#fff;font-size:11px;font-family:ui-monospace,monospace}
+.help-table{width:100%;border-collapse:collapse}
+.help-table td{padding:3px 6px;border-bottom:1px dashed #f2dbe2;vertical-align:top}
+.help-table td:first-child{white-space:nowrap;width:170px;color:var(--ink2)}
 
 #libEditorPane .lib-dialog{width:min(560px,100%)}
 #libEditorPane .lib-field[hidden],#libEditorPane .lib-split-row[hidden]{display:none}
@@ -669,7 +676,16 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   .cmd-kbd{display:none}
   .cmd-item{padding:10px 9px}
 }
-.cmdk-nav{border-style:dashed;color:#b06a83}
+.head-tools{position:absolute;right:14px;top:12px;display:flex;gap:6px;align-items:center;z-index:6}
+.head-tool{border:1px dashed #e2b8c7;background:#fffdfd;color:#b06a83;border-radius:999px;padding:3px 10px;font-size:12px;line-height:1.5;cursor:pointer;font-family:inherit}
+.head-tool:hover{background:#fff2f6;border-color:var(--rose);color:var(--rose)}
+.head-tool span{margin-left:4px}
+@media(max-width:640px){
+ header{padding:44px 12px 6px}
+ .head-tools{position:absolute;right:8px;top:8px;gap:5px}
+ .head-tool{width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px}
+ .head-tool span{display:none}
+}
 @media(max-width:640px){.nav{flex-wrap:wrap}}
 .restore-recovery-dialog{max-width:520px}
 .sync-banner{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:1700;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);padding:7px 10px 7px 14px;border:1px solid #f0b9c9;border-radius:999px;background:#fff8fb;color:#7a4658;font-size:11.5px;box-shadow:0 8px 24px rgba(170,90,115,.22)}
@@ -720,6 +736,10 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <body>
 <div class="ribbon"></div>
 <header>
+  <div class="head-tools">
+    <button class="head-tool" type="button" id="cmdOpenBtn" title="命令面板（Ctrl/Cmd+K）" aria-label="命令面板">⌘<span>命令</span></button>
+    <button class="head-tool" type="button" id="helpBtn" title="帮助与快捷键（?）" aria-label="帮助与快捷键">?<span>帮助</span></button>
+  </div>
   <h1>OVO NovelAI</h1>
   <p>♡ ovo novelai 生图 · dreamy image studio ♡</p>
 </header>
@@ -728,12 +748,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <button class="btn navb on" data-v="viewGen">♡ 生图</button>
   <button class="btn navb" data-v="viewInfo">✧ 解析</button>
   <button class="btn navb" data-v="viewLib">✧ 收藏</button>
-  <button class="btn cmdk-nav" type="button" id="cmdOpenBtn" title="命令面板（Ctrl/Cmd+K）">⌘ 命令</button>
 </div>
 <div class="backup-remind" id="backupRemind" hidden>
   <span id="backupRemindText"></span>
   <button class="btn sm" type="button" id="backupRemindNow">⇩ 立即备份</button>
-  <button class="btn sm" type="button" id="backupRemindClean">🧹 清理历史</button>
+  <button class="btn sm" type="button" id="backupRemindClean">✂ 清理历史</button>
   <button type="button" class="br-x" id="backupRemindClose" aria-label="关闭提醒" title="24 小时内不再提醒">×</button>
 </div>
 <div class="wrap" id="viewGen">
@@ -808,7 +827,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="pane" id="p-param">
         <div class="gen-recipe-entry">
           <div><b>参数方案</b><span>保存整套生成参数，随时一键复用</span></div>
-          <button type="button" class="btn sm" id="genRecipeOpen">📋 方案库 <b id="genRecipeCount">0</b></button>
+          <button type="button" class="btn sm" id="genRecipeOpen">❐ 方案库 <b id="genRecipeCount">0</b></button>
         </div>
         <label>尺寸预设</label>
         <select id="sizePreset">
@@ -841,7 +860,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
             <select id="schedule"><option>karras</option><option>exponential</option><option>polyexponential</option><option>native</option></select></div>
         </div>
         <div class="row">
-          <div><label>种子 Seed (空=随机)</label><div class="flex"><input id="seed" type="number" placeholder="随机"><button class="btn sm" id="randSeed" title="随机种子">🎲</button></div></div>
+          <div><label>种子 Seed (空=随机)</label><div class="flex"><input id="seed" type="number" placeholder="随机"><button class="btn sm" id="randSeed" title="随机种子">✶</button></div></div>
           <div><label>张数</label><select id="nSamples"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
         </div>
         <label class="chk"><input type="checkbox" id="variety"> Variety+ (skip_cfg_above_sigma)</label>
@@ -969,8 +988,8 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         </select>
         <button class="btn sm" id="backupBtn">⇩ 导出备份</button>
         <button class="btn sm" id="restoreBtn">⇧ 导入备份</button>
-        <button class="btn sm" id="snapshotNow">🕘 立即快照</button>
-        <button class="btn sm" id="snapshotOpen">🕘 本机快照 <span id="snapshotCount"></span></button>
+        <button class="btn sm" id="snapshotNow">↺ 立即快照</button>
+        <button class="btn sm" id="snapshotOpen">↺ 本机快照 <span id="snapshotCount"></span></button>
       </div>
       <div class="hint" id="backupLastInfo" style="margin-top:6px"></div>
       <details id="recoveryPanel" style="margin-top:10px">
@@ -1046,7 +1065,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         </select>
         <label class="lib-pill"><input type="checkbox" id="libStarOnly">★ 只看星标</label>
         <button type="button" class="lib-pill lib-batch-toggle" id="libBatchBtn" aria-pressed="false">☐ 多选</button>
-        <button type="button" class="lib-pill lib-tagcloud-toggle" id="libTagCloudBtn" aria-pressed="false" title="展开标签云">☁ 标签云</button>
+        <button type="button" class="lib-pill lib-tagcloud-toggle" id="libTagCloudBtn" aria-pressed="false" title="展开标签云">✧ 标签云</button>
         <button type="button" class="lib-pill lib-manage-toggle" id="libManageBtn" title="整理作者和标签">⚙ 整理</button>
         <button type="button" class="lib-pill lib-data-toggle" id="libDataBtn" title="导入 / 导出 / 查重">⇅ 数据</button>
       </div>
@@ -1202,7 +1221,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="genRecipeModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="genRecipeTitle">
   <div class="lib-modal-backdrop"></div>
   <div class="lib-dialog gen-recipe-dialog" role="dialog" aria-modal="true" aria-labelledby="genRecipeTitle">
-    <div class="lib-dialog-head"><span id="genRecipeTitle">📋 参数方案</span><span class="grow"></span><button type="button" class="lib-x" id="genRecipeClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="genRecipeTitle">❐ 参数方案</span><span class="grow"></span><button type="button" class="lib-x" id="genRecipeClose" aria-label="关闭">×</button></div>
     <div class="gen-recipe-body">
       <div class="gen-recipe-save">
         <input id="genRecipeName" maxlength="40" placeholder="给当前参数起个名字，留空自动命名">
@@ -1219,10 +1238,40 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   </div>
 </div>
 
+<div id="helpModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="lib-modal-backdrop"></div>
+  <div class="lib-dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="lib-dialog-head"><span id="helpTitle">? 帮助与快捷键</span><span class="grow"></span><button type="button" class="lib-x" id="helpClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-body help-body">
+      <div class="help-sec"><h4>⌘ 快捷键</h4><table class="help-table">
+        <tr><td><span class="help-kbd">Ctrl/Cmd</span> + <span class="help-kbd">K</span></td><td>打开命令面板（视图、生成、备份、清理、词典…）</td></tr>
+        <tr><td><span class="help-kbd">Ctrl/Cmd</span> + <span class="help-kbd">Enter</span></td><td>生成；运行中再按 = 取消</td></tr>
+        <tr><td><span class="help-kbd">Alt</span> + <span class="help-kbd">1 / 2 / 3</span></td><td>切换 生图 / 解析 / 收藏</td></tr>
+        <tr><td><span class="help-kbd">Esc</span></td><td>关闭当前弹窗</td></tr>
+        <tr><td><span class="help-kbd">?</span></td><td>打开本帮助</td></tr>
+      </table></div>
+      <div class="help-sec"><h4>☰ 生成队列</h4>
+        <p class="hint">点「☰ 队列」打开。每行是一个提示词，可单独设置重复次数，也可用「默认重复 → 应用到全部」批量设置。</p>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；单条失败可点 ↻ 重试，刷新后队列会自动恢复。</p></div>
+      <div class="help-sec"><h4>⇩ 备份与存储</h4>
+        <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
+        <p class="hint">顶部提醒条会在「从未备份 / 超过 7 天未备份 / 存储占用超 80%」时出现；收藏改动会额外镜像到 IndexedDB，本地存储写满也不会丢最新改动。</p></div>
+      <div class="help-sec"><h4>❢ 常见报错</h4><table class="help-table">
+        <tr><td>reference images must be base64 data URLs</td><td>接口要求图片带 data: 前缀，程序已自动转换并重试一次；若仍失败，说明该接口不支持这种图生图。</td></tr>
+        <tr><td>请求超时 / 请求已取消</td><td>服务端可能仍在生成，请先在历史或队列确认，再决定是否重试。</td></tr>
+        <tr><td>浏览器存储空间不足</td><td>图片没能存进历史。先导出备份，再用「清理历史图片」腾空间。</td></tr>
+        <tr><td>响应中未找到图片</td><td>接口返回格式无法识别，通常是不兼容或返回了纯文本。</td></tr>
+        <tr><td>Vibe 参考图不生效</td><td>NAI5 不支持 Vibe Transfer，请切回 4.5，或在 V5 上使用「精确参照 / 原图重绘」。</td></tr>
+      </table></div>
+      <div class="help-sec"><h4>♡ 收藏与历史</h4>
+        <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载。多数删除操作可在底部「撤销」。</p></div>
+    </div>
+  </div>
+</div>
 <div id="histCleanModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="histCleanTitle">
   <div class="lib-modal-backdrop"></div>
   <div class="lib-dialog hist-clean-dialog" role="dialog" aria-modal="true" aria-labelledby="histCleanTitle">
-    <div class="lib-dialog-head"><span id="histCleanTitle">🧹 清理历史图片</span><span class="grow"></span><button type="button" class="lib-x" id="histCleanClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="histCleanTitle">✂ 清理历史图片</span><span class="grow"></span><button type="button" class="lib-x" id="histCleanClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
       <p class="hint">清理后可在底部撤销；如需长期保留，建议先选择并下载，或先导出完整备份。</p>
       <p class="hint" id="histCleanMeta"></p>
@@ -1236,7 +1285,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="snapshotModal" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
   <div class="lib-modal-backdrop"></div>
   <div class="lib-dialog snapshot-dialog" role="dialog" aria-modal="true" aria-labelledby="snapshotTitle">
-    <div class="lib-dialog-head"><span id="snapshotTitle">🕘 本机快照</span><span class="grow"></span><button type="button" class="lib-x" id="snapshotClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="snapshotTitle">↺ 本机快照</span><span class="grow"></span><button type="button" class="lib-x" id="snapshotClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
       <p class="hint">快照保存在本机浏览器，包含收藏、作者、标签、参数方案和设置，不含历史图片。保留最近 <select id="snapshotMax" aria-label="快照保留数量"><option value="5">5</option><option value="8">8</option><option value="12">12</option><option value="20">20</option></select> 份。</p>
       <div id="snapshotList"></div>
@@ -1251,7 +1300,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="backupPreview" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="backupPreviewTitle">
   <div class="lib-modal-backdrop"></div>
   <div class="lib-dialog backup-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="backupPreviewTitle">
-    <div class="lib-dialog-head"><span id="backupPreviewTitle">📥 恢复备份</span><span class="grow"></span><button type="button" class="lib-x" id="backupPreviewClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="backupPreviewTitle">⤓ 恢复备份</span><span class="grow"></span><button type="button" class="lib-x" id="backupPreviewClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
       <div id="backupPreviewBody"></div>
     </div>
@@ -1265,7 +1314,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="restoreRecovery" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="restoreRecoveryTitle">
   <div class="lib-modal-backdrop"></div>
   <div class="lib-dialog restore-recovery-dialog" role="dialog" aria-modal="true" aria-labelledby="restoreRecoveryTitle">
-    <div class="lib-dialog-head"><span id="restoreRecoveryTitle">⚠ 上次恢复未完成</span><span class="grow"></span><button type="button" class="lib-x" id="restoreRecoveryLater" aria-label="稍后处理">×</button></div>
+    <div class="lib-dialog-head"><span id="restoreRecoveryTitle">❢ 上次恢复未完成</span><span class="grow"></span><button type="button" class="lib-x" id="restoreRecoveryLater" aria-label="稍后处理">×</button></div>
     <div class="lib-dialog-body">
       <div id="restoreRecoveryBody"></div>
       <div class="lib-detail-actions">
@@ -1329,7 +1378,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="promptToolbox" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="ptbTitle">
   <div class="lib-modal-backdrop" data-ptb-close></div>
   <div class="lib-dialog ptb-dialog">
-    <div class="lib-dialog-head"><span id="ptbTitle">🧰 提示词工具箱</span><div class="ptb-targets"><button type="button" class="ptb-tab on" data-ptb-target="prompt">正向</button><button type="button" class="ptb-tab" data-ptb-target="negative">反向</button></div><span id="ptbTarget" hidden></span><span class="grow"></span><button type="button" class="lib-x" id="ptbClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="ptbTitle">❖ 提示词工具箱</span><div class="ptb-targets"><button type="button" class="ptb-tab on" data-ptb-target="prompt">正向</button><button type="button" class="ptb-tab" data-ptb-target="negative">反向</button></div><span id="ptbTarget" hidden></span><span class="grow"></span><button type="button" class="lib-x" id="ptbClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
       <div class="ptb-toolbar">
         <button type="button" class="btn" data-ptb-op="clean">清理空项</button>
@@ -1381,7 +1430,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 <div id="promptDict" class="lib-modal" hidden role="dialog" aria-modal="true" aria-labelledby="dictTitle">
   <div class="lib-modal-backdrop" data-dict-close></div>
   <div class="lib-dialog dict-dialog">
-    <div class="lib-dialog-head"><span id="dictTitle">📖 提示词词典</span><span class="dict-target" id="dictTargetBadge">正向</span><span class="grow"></span><button type="button" class="lib-x" id="dictClose" aria-label="关闭">×</button></div>
+    <div class="lib-dialog-head"><span id="dictTitle">✒ 提示词词典</span><span class="dict-target" id="dictTargetBadge">正向</span><span class="grow"></span><button type="button" class="lib-x" id="dictClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
       <div class="dict-tools">
         <input id="dictSearch" type="search" placeholder="搜中文/英文，例如：银发 / silver hair" aria-label="搜索词典">
@@ -1977,12 +2026,12 @@ bindDrop('vibeDrop', async (data) => {
       
       if (extractedCount > 0) {
         renderImgs();
-        toast(`✅ 成功解析 ${extractedCount} 个 Vibe`);
+        toast(`✓ 成功解析 ${extractedCount} 个 Vibe`);
       } else {
-        toast('❌ 未在文件中找到可用数据');
+        toast('✕ 未在文件中找到可用数据');
       }
     } catch (e) {
-      toast('❌ Vibe 解析失败：'+e.message,6000);
+      toast('✕ Vibe 解析失败：'+e.message,6000);
     }
     return;
   }
@@ -2513,7 +2562,7 @@ $('histCleanModal').addEventListener('click',async e=>{
     a.download = `OVO_batch_${Date.now()}.zip`;
     a.click();
     
-    toast(`✅ 成功打包下载 ${count} 张图片`);
+    toast(`✓ 成功打包下载 ${count} 张图片`);
   } catch(e) {
     toast('打包下载失败: ' + e.message);
   }
@@ -2595,7 +2644,7 @@ $('toInfo').onclick=()=>{if(!current[curIdx])return toast('没有图片');docume
 $('infoClean').onclick=()=>dlClean(infoSrc).catch(e=>toast('净图下载失败：'+(e.message||'图片不可用'),5000));
 $('infoCopy').onclick=async()=>{if(!infoData)return;try{await navigator.clipboard.writeText(JSON.stringify(infoData,null,2));toast('已复制');}catch(e){toast('无法访问剪贴板，请在原始数据框中手动复制',5000);}};
 $('infoApply').onclick=()=>{
-  const c=infoData?.parsed;if(!c)return toast('没有可套用的参数');
+  const c=infoData?.parsed;if(typeof c!=='object'||!c||!Object.keys(c).length)return toast('没有可套用的参数');
   const set=(id,v)=>{if(v!=null&&$(id)){$(id).value=v;$(id).dispatchEvent(new Event('input'))}};
   
   // 1. 获取完整的正向提示词
@@ -2606,7 +2655,6 @@ const {artist:artistStr,prompt:remainder}=splitArtistPrompt(fullPrompt);
 
 if (artistStr) {
   if($('artistStr')) set('artistStr', artistStr);
-  else if($('artistPrompt')) set('artistPrompt', artistStr);
   set('prompt', remainder);       // 剩下的纯画面词填正向框
 } else {
   set('artistStr','');
@@ -2634,7 +2682,7 @@ if (artistStr) {
    $('decrisp').checked=!!c.dynamic_thresholding;
    set('nSamples',c.n_samples??1);set('strength',c.strength??0.7);set('noise',c.noise??0);
    if(typeof c.model==='string'&&c.model.trim()){const restoredModel=c.model.trim();ensureModelOption(restoredModel);$('model').value=restoredModel;$('customModel').value=restoredModel;}
-   saveCfg();toast('✅ 已套用可读取的参数；请核对模型及参考图');
+   saveCfg();toast('✓ 已套用可读取的参数；请核对模型及参考图');
 };
   
 /* ---------- unified quick prompts ---------- */
@@ -3052,7 +3100,7 @@ function showBackupPreview(data,info,error,fileName){
   const m=$('backupPreview');if(!m)return;
   const body=$('backupPreviewBody'),apply=$('backupPreviewApply'),cancel=$('backupPreviewCancel'),title=$('backupPreviewTitle');
   backupPreviewData=error?null:data;backupPreviewFileName=fileName||'';
-  m.hidden=false;title.textContent=error?'恢复备份失败':'📥 恢复备份';
+  m.hidden=false;title.textContent=error?'恢复备份失败':'⤓ 恢复备份';
   if(error){
     body.innerHTML='<div class="bp-error"><b>无法读取或校验这份备份：</b><br>'+bpEsc(error)+'<br><br>请选择由本工具导出的 JSON 备份；文件损坏或版本不兼容时无法恢复。</div>';
     apply.disabled=true;apply.textContent='无法恢复';cancel.textContent='关闭';return;
@@ -3303,7 +3351,6 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
     persistLibMigration();
-    console.log('页面恢复可见，尝试重建图片链接...');
     renderHist(); // 重新渲染历史记录
     renderLib();  // 重新渲染灵感库
     // 如果当前有预览图，也尝试重新显示
@@ -3359,20 +3406,6 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('gen').click()});
 
 
-// 图片压缩逻辑（防止撑爆手机内存）
-async function compressImage(file){
- const src=await readFile(file);
- const image=await loadImg(src).catch(()=>{throw new Error('图片加载失败');});
- const width=image.naturalWidth||image.width,height=image.naturalHeight||image.height;
- if(!width||!height)throw new Error('图片尺寸无效');
- const ratio=Math.min(1,400/Math.max(width,height));
- const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
- const ctx=canvas.getContext('2d');if(!ctx)throw new Error('浏览器无法创建画布');
- ctx.drawImage(image,0,0,canvas.width,canvas.height);
- const result=canvas.toDataURL('image/jpeg',0.7);
- if(!result.startsWith('data:image/'))throw new Error('封面编码失败');return result;
-}
-/* ================= 收藏库 v2：多类型 · 搜索筛选 · 一键套用 ================= */
 function collectionCategory(item){return typeof item.category==='string'&&item.category.trim()?item.category.trim():'未分类';}
 const LIB_KIND_NAMES={bundle:'完整方案',prompt:'提示词',artistCombo:'画师串',artist:'画师',negative:'负面词'};
 function collectionKind(item){
@@ -3578,18 +3611,6 @@ function libArtistName(tag){
   s=s.replace(/^\d+\s*::\s*/,'');
   return s.trim();
 }
-function libMergeTags(current,incoming){
-  const have=new Set(libSplitTags(current).map(libTagKey));
-  const add=[];let dup=0;
-  libSplitTags(incoming).forEach(t=>{
-    const k=libTagKey(t);if(!k)return;
-    if(have.has(k)){dup++;return;}
-    have.add(k);add.push(t);
-  });
-  let text=String(current||'').trim();
-  if(add.length)text=text?(text.replace(/[,\s]+$/,'')+', '+add.join(', ')):add.join(', ');
-  return {text,added:add.length,dup};
-}
 function libItemText(item){
   return [item&&item.name,item&&item.artist,item&&item.prompt,item&&item.neg,collectionCategory(item||{}),LIB_KIND_NAMES[collectionKind(item||{})],libAuthorName(item&&item.authorId)].concat((item&&item.tags)||[])
     .filter(Boolean).join(' ').toLowerCase();
@@ -3617,7 +3638,7 @@ function libBadgesHtml(item,opts){
   if(tags.length>max)out.push('<span class="lib-badge tag-more" title="'+attr(tags.slice(max).join('、'))+'">+'+(tags.length-max)+'</span>');
   if(item&&item.quick)out.push('<span class="lib-badge quick">快捷</span>');
   if(item&&item.params)out.push('<span class="lib-badge recipe" title="带完整生成参数">配方</span>');
-  if(item&&item.img)out.push('<span class="lib-badge" title="带封面">🖼</span>');
+  if(item&&item.img)out.push('<span class="lib-badge" title="带封面">❐</span>');
   return out.join('');
 }
 function libApplyLabel(item){
@@ -3643,14 +3664,6 @@ function libGoGen(){
   const tab=document.querySelector('.tab[data-p="p-prompt"]');
   if(nav)nav.click();
   if(tab)tab.click();
-}
-function libMergeToInput(el,incoming){
-  if(!el||!incoming)return 0;
-  const m=libMergeTags(el.value,incoming);
-  if(!m.added)return 0;
-  el.value=m.text;
-  try{el.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}
-  return m.added;
 }
 function libSetInput(el,val){
   if(!el||el.value===val)return false;
@@ -6099,25 +6112,26 @@ recoveryUIReady=true;renderRecoveryBackups();
     {id:'download',icon:'⇩',label:'下载当前图',tag:'图片',kw:'download save 下载 保存 图片'},
     {id:'analyze',icon:'✧',label:'解析当前图',tag:'图片',kw:'inspect parse 解析 反推 参数'},
     {id:'collect',icon:'♡',label:'收藏当前图',tag:'图片',kw:'collect save 收藏 当前 图片'},
-    {id:'dict-pos',icon:'📖',label:'提示词词典 · 正向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 正向'},
-    {id:'dict-neg',icon:'📖',label:'提示词词典 · 反向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 反向 负面'},
-    {id:'tools-pos',icon:'🧰',label:'提示词工具箱 · 正向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 正向'},
-    {id:'tools-neg',icon:'🧰',label:'提示词工具箱 · 反向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 反向 负面'},
-    {id:'recipes',icon:'📋',label:'打开参数方案库',tag:'生成',kw:'recipe preset 参数 方案 预设 模板'},
+    {id:'dict-pos',icon:'✒',label:'提示词词典 · 正向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 正向'},
+    {id:'dict-neg',icon:'✒',label:'提示词词典 · 反向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 反向 负面'},
+    {id:'tools-pos',icon:'❖',label:'提示词工具箱 · 正向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 正向'},
+    {id:'tools-neg',icon:'❖',label:'提示词工具箱 · 反向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 反向 负面'},
+    {id:'recipes',icon:'❐',label:'打开参数方案库',tag:'生成',kw:'recipe preset 参数 方案 预设 模板'},
     {id:'backup-export',icon:'⇩',label:'导出备份',tag:'备份',kw:'backup export 备份 导出 保存'},
     {id:'backup-import',icon:'⇧',label:'导入备份',tag:'备份',kw:'backup import restore 备份 导入 恢复'},
-    {id:'snapshot',icon:'🕘',label:'打开本机快照',tag:'备份',kw:'snapshot 快照 本机 恢复'},
+    {id:'snapshot',icon:'↺',label:'打开本机快照',tag:'备份',kw:'snapshot 快照 本机 恢复'},
     {id:'lib-new',icon:'＋',label:'新建收藏',tag:'收藏',kw:'new collection 新建 收藏 添加'},
     {id:'lib-manage',icon:'⚙',label:'整理作者和标签',tag:'收藏',kw:'manage author tag 整理 作者 标签'},
     {id:'lib-data',icon:'⇅',label:'收藏数据 · 导入/导出/查重',tag:'收藏',kw:'data import export duplicate 收藏 数据 查重'},
-    {id:'lib-cloud',icon:'☁',label:'展开标签云',tag:'收藏',kw:'tag cloud 标签云 标签'},
+    {id:'lib-cloud',icon:'✧',label:'展开标签云',tag:'收藏',kw:'tag cloud 标签云 标签'},
     {id:'hist-select',icon:'☑',label:'全选当前筛选的历史',tag:'历史',kw:'select all 全选 筛选 历史'},
     {id:'hist-layout',icon:'▦',label:'切换历史布局',tag:'历史',kw:'layout masonry 布局 瀑布流 等尺寸'},
     {id:'hist-clean',icon:'⌫',label:'清理历史图片',tag:'历史',kw:'clean history 清理 历史 图片'},
     {id:'focus-prompt',icon:'✎',label:'聚焦提示词输入框',tag:'定位',kw:'focus prompt 提示词 输入 定位'},
     {id:'focus-lib',icon:'⌕',label:'聚焦收藏搜索',tag:'定位',hint:'Ctrl+F',kw:'focus library search 收藏 搜索'},
     {id:'focus-hist',icon:'⌕',label:'聚焦历史搜索',tag:'定位',hint:'Ctrl+F',kw:'focus history search 历史 搜索'},
-    {id:'settings',icon:'⚙',label:'打开接口设置',tag:'设置',kw:'settings api 设置 接口 密钥 地址'}
+    {id:'settings',icon:'⚙',label:'打开接口设置',tag:'设置',kw:'settings api 设置 接口 密钥 地址'},
+    {id:'help',icon:'?',label:'帮助与快捷键',tag:'设置',hint:'?',kw:'help 帮助 快捷键 说明 文档'}
   ];
 
   const RUN={
@@ -6147,7 +6161,8 @@ recoveryUIReady=true;renderRecoveryBackups();
     'focus-prompt':()=>{go('viewGen');setTimeout(()=>focus('prompt',true),40);},
     'focus-lib':()=>{go('viewLib');setTimeout(()=>focus('libSearch',true),40);},
     'focus-hist':()=>{go('viewGen');setTimeout(()=>focus('histSearch',true),40);},
-    'settings':()=>{go('viewGen');setTimeout(()=>focus('baseUrl',true),40);}
+    'settings':()=>{go('viewGen');setTimeout(()=>focus('baseUrl',true),40);},
+    'help':()=>click('helpBtn')
   };
 
   function defs(){
@@ -6329,6 +6344,23 @@ recoveryUIReady=true;renderRecoveryBackups();
   });
   btn.onclick=()=>{if(btn.dataset.refresh==='1')location.reload();else hide();};
   close.onclick=hide;
+})();
+/* ---------- 帮助 / 快捷键 ---------- */
+(function(){
+  const modal=$('helpModal');if(!modal)return;
+  const btn=$('helpBtn');
+  function openHelp(){modal.hidden=false;}
+  function closeHelp(){modal.hidden=true;}
+  if(btn)btn.addEventListener('click',openHelp);
+  const x=$('helpClose');if(x)x.addEventListener('click',closeHelp);
+  const bd=modal.querySelector('.lib-modal-backdrop');if(bd)bd.addEventListener('click',closeHelp);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden){e.preventDefault();e.stopPropagation();closeHelp();}},true);
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='?')return;
+    const t=e.target||{};const tag=(t.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='textarea'||tag==='select'||t.isContentEditable)return;
+    e.preventDefault();openHelp();
+  });
 })();
 
 </script>
