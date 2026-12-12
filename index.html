@@ -317,6 +317,14 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .lib-data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lib-data-actions .btn{padding:8px 12px;font-size:12px}
 .lib-data-note{font-size:11px;color:var(--ink2);line-height:1.6;margin:10px 0 0}
+.lib-dup-group{border:1px solid var(--pink2);border-radius:10px;background:#fff;padding:9px 10px;margin:8px 0}
+.lib-dup-head{display:flex;align-items:center;gap:8px}
+.lib-dup-head b{font-size:12.5px;color:var(--ink)}
+.lib-dup-head span{margin-left:auto;font-size:11px;color:var(--ink2)}
+.lib-dup-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);padding:4px 0;border-top:1px dashed #f3dfe6}
+.lib-dup-item:first-of-type{border-top:0}
+.lib-dup-item em{font-style:normal;color:var(--rose);flex:0 0 auto}
+.lib-dup-group .btn{margin-top:7px;padding:6px 10px;font-size:11.5px}
 .lib-data-modes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .lib-data-modes label{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
 .lib-data-modes label:has(input:checked){border-color:var(--pink2);background:#fdf2f6;color:var(--rose)}
@@ -767,7 +775,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <span class="hint" id="histStorage"></span>
         <span style="margin-left:auto"></span>
         <button class="btn sm" id="manageHist">选择</button>
-        <button class="btn sm" id="selAll" style="display:none">全选</button>
+        <button class="btn sm" id="selAll" style="display:none" title="选中当前筛选结果">全选筛选</button>
         <button class="btn sm" id="invSel" style="display:none">反选</button>
         <button class="btn sm" id="delSel" style="display:none">删除选中</button>
         <button class="btn sm" id="dlSel" style="display:none">下载选中</button>
@@ -798,8 +806,12 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <div class="win">
     <div class="bar">♡ backup.dat<span class="dots"><i></i><i></i><i></i></span></div>
     <div class="body">
-      <div class="hint">备份包含：接口设置、提示词、收藏库（含封面）、作者与标签、参数方案、历史图片（含图）。</div>
-      <div class="flex" style="margin-top:8px;flex-wrap:wrap">
+      <div class="hint">备份包含：接口设置、提示词、收藏库（含封面）、作者与标签、参数方案。完整备份另含历史图片；轻量备份不含历史图片，体积更小。</div>
+      <div class="flex" style="margin-top:8px;flex-wrap:wrap;align-items:center">
+        <select id="backupMode" aria-label="备份范围" style="width:auto;min-width:150px">
+          <option value="full">完整（含历史图）</option>
+          <option value="light">轻量（不含历史图）</option>
+        </select>
         <button class="btn sm" id="backupBtn">⇩ 导出备份</button>
         <button class="btn sm" id="restoreBtn">⇧ 导入备份</button>
         <button class="btn sm" id="snapshotNow">🕘 立即快照</button>
@@ -1722,10 +1734,10 @@ async function extractImgs(text){
   const out=[];const re=/(data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+)|(https?:\/\/[^\s)"'<>]+?\.(?:png|jpe?g|webp)(?:\?[^\s)"'<>]*)?)|!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/gi;let m;
   while((m=re.exec(text)))out.push(m[1]||m[2]||m[3]);return [...new Set(out)];
 }
-async function genOnce(seed){
+async function genOnce(seed,signal){
   const body=buildParams(seed),mode=$('apiMode').value,h={'Content-Type':'application/json',Authorization:'Bearer '+key()};
   if(mode==='nai'){
-    const r=await fetch(base()+'/ai/generate-image',{method:'POST',headers:h,body:JSON.stringify(body)});
+    const r=await fetch(base()+'/ai/generate-image',{method:'POST',headers:h,body:JSON.stringify(body),signal});
     if(!r.ok)throw new Error((await r.text()).slice(0,300)||r.status);
     const ct=r.headers.get('content-type')||'';const buf=await r.arrayBuffer();
     if(ct.includes('json')){const j=JSON.parse(new TextDecoder().decode(buf));return await extractImgs(JSON.stringify(j))}
@@ -1739,7 +1751,7 @@ for(const n of Object.keys(zip.files)){
 return res;
   }
   if(mode==='openai'){
-    const r=await fetch(base()+'/v1/images/generations',{method:'POST',headers:h,body:JSON.stringify({model:body.model,prompt:body.input,n:body.parameters.n_samples,size:body.parameters.width+'x'+body.parameters.height,response_format:'b64_json',negative_prompt:body.parameters.negative_prompt,action:body.action,parameters:body.parameters,...body.parameters})});
+    const r=await fetch(base()+'/v1/images/generations',{method:'POST',headers:h,body:JSON.stringify({model:body.model,prompt:body.input,n:body.parameters.n_samples,size:body.parameters.width+'x'+body.parameters.height,response_format:'b64_json',negative_prompt:body.parameters.negative_prompt,action:body.action,parameters:body.parameters,...body.parameters}),signal});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||JSON.stringify(j).slice(0,300)||r.status);
     return (j.data||[]).map(d=>d.b64_json?'data:image/png;base64,'+d.b64_json:d.url).filter(Boolean);
   }
@@ -1748,30 +1760,46 @@ return res;
   if(i2i)content.push({type:'image_url',image_url:{url:i2i}});
   vibes.filter(v=>!v.data).forEach(v=>content.push({type:'image_url',image_url:{url:v.src}}));
   crefs.forEach(c=>content.push({type:'image_url',image_url:{url:c}}));
-  const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:body.model,stream:false,messages:[{role:'user',content:content.length>1?content:content[0].text}],novelai:body,parameters:body.parameters})});
+  const r=await fetch(base()+'/v1/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:body.model,stream:false,messages:[{role:'user',content:content.length>1?content:content[0].text}],novelai:body,parameters:body.parameters}),signal});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||JSON.stringify(j).slice(0,300)||r.status);
   const imgs=await extractImgs(JSON.stringify(j));if(!imgs.length)throw new Error('响应中未找到图片：'+(j.choices?.[0]?.message?.content||'').slice(0,200));return imgs;
 }
-$('gen').onclick=async()=>{
+let genAbort=null;
+function genRetryHtml(title,detail,seed){
+  return '<div class="empty"><b>'+title+'</b><span>'+String(detail||'').replace(/</g,'&lt;')+'</span><div style="margin-top:10px"><button type="button" class="btn sm" data-retry="'+seed+'">↻ 重试这次</button></div></div>';
+}
+async function runGeneration(seedOverride){
   if(busy)return;if(!base()||!key())return toast('请先填写接口地址和sk密钥');if(!$('prompt').value.trim()&&!$('artistStr').value.trim()&&!chars.some(c=>c.enabled!==false&&typeof c.p==='string'&&c.p.trim()))return toast('请填写正向提示词或角色提示词');
-  try{validateGeneration();saveCfg();}catch(e){return toast(e.message,5000)}busy=true;$('gen').disabled=true;$('gen').textContent='生成中…';
+  try{validateGeneration();saveCfg();}catch(e){return toast(e.message,5000)}
+  busy=true;genAbort=new AbortController();
+  const btn=$('gen');btn.disabled=false;btn.textContent='✕ 取消生成';
   $('stage').innerHTML='<div class="empty"><div class="spin"></div>正在绘制 ♡</div>';$('stTxt').textContent='loading…';
-  const seed=$('seed').value?+$('seed').value:Math.floor(Math.random()*4294967295);
-  const t0=Date.now();
-  let generationSnapshot;
+  const seed=seedOverride!=null?seedOverride:($('seed').value?+$('seed').value:Math.floor(Math.random()*4294967295));
+  const t0=Date.now();let generationSnapshot;
   try{
     generationSnapshot={prompt:$('prompt').value,body:buildParams(seed)};
-    const imgs=await genOnce(seed);if(!imgs.length)throw new Error('没有返回图片');
-    current=await Promise.all(imgs.map(toDataUrl));previewSource='generated';curIdx=0;lastSeed=seed;
+    const imgs=await genOnce(seed,genAbort.signal);if(!imgs.length)throw new Error('没有返回图片');
+    if(genAbort.signal.aborted)throw new DOMException('Aborted','AbortError');
+    current=await Promise.all(imgs.map(u=>toDataUrl(u,genAbort.signal)));previewSource='generated';curIdx=0;lastSeed=seed;
     currentRecords=current.map(src=>({src,seed,prompt:generationSnapshot.prompt,parameters:generationSnapshot.body,t:Date.now()}));
     showCur();
     try { await Promise.all(currentRecords.map(saveHistoryRecord)); } catch(e) { toast('图片已生成，但历史保存失败：'+e.message,6000); }
     $('stTxt').textContent='done · '+((Date.now()-t0)/1000).toFixed(1)+'s';$('stSeed').textContent='seed: '+seed;
     $('seed').value=$('lockSeed').checked?String(seed):'';try{saveCfg();}catch(e){toast('图像已生成，但设置未能保存',5000);}
-  }catch(e){$('stage').innerHTML='<div class="empty"><b>oops</b>'+String(e.message).replace(/</g,'&lt;')+'</div>';$('stTxt').textContent='error';}
-  busy=false;$('gen').disabled=false;$('gen').textContent='♡ 生成图像 ♡';
+  }catch(e){
+    const aborted=!!(genAbort&&genAbort.signal.aborted)||e.name==='AbortError';
+    if(aborted){$('stage').innerHTML=genRetryHtml('已取消生成','这次没有保存图片。',seed);$('stTxt').textContent='cancelled';toast('已取消生成');}
+    else{$('stage').innerHTML=genRetryHtml('oops',e.message||'生成失败',seed);$('stTxt').textContent='error';}
+    const rb=$('stage').querySelector('[data-retry]');if(rb)rb.onclick=()=>runGeneration(seed);
+  }finally{
+    busy=false;genAbort=null;btn.disabled=false;btn.textContent='♡ 生成图像 ♡';
+  }
+}
+$('gen').onclick=()=>{
+  if(busy){if(genAbort)genAbort.abort();toast('正在取消…',1500);return;}
+  runGeneration();
 };
-async function toDataUrl(u){if(u.startsWith('data:image/'))return u;try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();if(!b.size)throw new Error('图片为空');return await readFile(b)}catch(e){throw new Error('无法保存返回图片（可能是图片地址跨域限制）：'+e.message)}finally{if(u.startsWith('blob:'))URL.revokeObjectURL(u)}}
+async function toDataUrl(u,signal){if(u.startsWith('data:image/'))return u;try{const r=await fetch(u,{signal});if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();if(!b.size)throw new Error('图片为空');return await readFile(b)}catch(e){if(e&&e.name==='AbortError')throw e;throw new Error('无法保存返回图片（可能是图片地址跨域限制）：'+e.message)}finally{if(u.startsWith('blob:'))URL.revokeObjectURL(u)}}
 function showCur(){
   syncCurrentRecord();
   $('stage').innerHTML='';const im=new Image();im.src=current[curIdx];im.onclick=()=>openModal(im.src);$('stage').appendChild(im);
@@ -1860,6 +1888,7 @@ async function renderHist(){
     if(q){const hay=((h.prompt||'')+' '+(h.seed==null?'':h.seed)+' '+(h.model||'')).toLowerCase();if(!hay.includes(q))return false;}
     return true;
   }).sort((a,b)=>(Number(b.t)||0)-(Number(a.t)||0));
+  window.histVisibleIds=filtered.map(h=>h.id);
   const shown=filtered.slice(0,histShow);
   const gal=$('gallery');if(!gal)return;
   gal.innerHTML='';gal.classList.toggle('manage',manageMode);
@@ -1911,7 +1940,7 @@ async function toggleHistStar(h){
   }catch(e){toast('收藏状态保存失败：'+e.message);}
 }
 $('manageHist').onclick=()=>{manageMode=!manageMode;selIds.clear();$('manageHist').textContent=manageMode?'完成':'选择';$('selAll').style.display=manageMode?'':'none';$('invSel').style.display=manageMode?'':'none';$('delSel').style.display=manageMode?'':'none';$('dlSel').style.display=manageMode?'':'none';renderHist()};
-$('selAll').onclick=()=>{if(!db)return;db.transaction('h').objectStore('h').getAllKeys().onsuccess=e=>{selIds=new Set(e.target.result);renderHist()}};
+$('selAll').onclick=()=>{const ids=window.histVisibleIds||[];selIds=new Set(ids);renderHist();if(ids.length)toast('已选中当前筛选的 '+ids.length+' 张');};
 $('delSel').onclick=async()=>{if(!selIds.size)return toast('请先勾选图片');if(!confirm('删除选中的 '+selIds.size+' 张？'))return;try{const database=await waitDB();const ids=new Set(selIds);const tx=database.transaction('h','readwrite');const done=transactionDone(tx);ids.forEach(id=>tx.objectStore('h').delete(id));await done;removePreviewRecords(ids);selIds.clear();renderHist();toast('已删除');}catch(e){toast('删除失败：'+e.message);}};
 let histSearchTimer=null;
 $('histSearch').oninput=()=>{clearTimeout(histSearchTimer);histSearchTimer=setTimeout(()=>{histQuery=$('histSearch').value;histShow=30;renderHist()},180)};
@@ -2240,18 +2269,28 @@ function validateBackup(data){
  for(const row of data.libData||[])if(!row||['name','artist','prompt','neg'].some(k=>row[k]!==undefined&&typeof row[k]!=='string')||(row.img&&!safeImageSrc(row.img)))throw new Error('收藏条目不正确');
  for(const row of data.history||[])if(!row||typeof row.src!=='string'||!safeImageSrc(row.src))throw new Error('历史图片数据不正确');
 }
+async function buildBackupPayload(options){
+ const {light=false,includeKeys=false}=options||{};
+ saveCfg();localStorage.ovoArtist=$('artistStr').value;
+ const cfg=JSON.parse(localStorage.ovoCfg||'{}'),presets=getPresets();
+ if(!includeKeys){cfg.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
+ const history=light?[]:await dbAll(),covers=await coverAll();
+ const data={app:'OVONovelAI',ver:8,time:new Date().toISOString(),mode:light?'light':'full',cfg,presets,genRecipes:genRecipesGet(),tagColors:libTagColorMap(),artists,authors,artistStr:$('artistStr').value,libData,covers};
+ if(!light)data.history=history;
+ return data;
+}
+window.buildBackupPayload=buildBackupPayload;
 $('backupBtn').onclick=async()=>{
  try{
   saveCfg();localStorage.ovoArtist=$('artistStr').value;
   const includeKeys=confirm('备份是否包含 API 密钥？\n确定：包含，请私密保管。\n取消：仍导出备份，但去掉密钥。');
-  const cfg=JSON.parse(localStorage.ovoCfg||'{}'),presets=getPresets();
-  if(!includeKeys){cfg.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
-  toast('正在打包备份…');const history=await dbAll();const covers=await coverAll();
-  const data={app:'OVONovelAI',ver:8,time:new Date().toISOString(),cfg,presets,genRecipes:genRecipesGet(),tagColors:libTagColorMap(),artists,authors,history,artistStr:$('artistStr').value,libData,covers};
+  const mode=$('backupMode')&&$('backupMode').value==='light'?'light':'full';
+  toast(mode==='light'?'正在打包轻量备份…':'正在打包完整备份…');
+  const data=await buildBackupPayload({light:mode==='light',includeKeys});
   const payload=JSON.stringify(data);
-  toast('备份约 '+fmtBytes(payload.length)+'，开始下载…',4000);
+  toast((mode==='light'?'轻量备份':'完整备份')+'约 '+fmtBytes(payload.length)+'，开始下载…',4000);
   downloadBlob(new Blob([payload],{type:'application/json'}),'OVO_backup_'+new Date().toISOString().slice(0,10)+'.json');
-  toast('备份已导出（'+history.length+' 张历史）');
+  toast(mode==='light'?'轻量备份已导出（不含历史图片）':'备份已导出（'+(data.history||[]).length+' 张历史）');
  }catch(e){toast('备份失败：'+e.message,6000);}
 };
 async function readTextWithProgress(file,label){
@@ -3498,8 +3537,53 @@ function libDataMenuHtml(){
       '<button type="button" class="btn main" data-data="export-all">⇩ 导出全部收藏</button>'+
       '<button type="button" class="btn" data-data="export-selected"'+(libSelected.size?'':' disabled')+'>⇩ 导出选中</button>'+
       '<button type="button" class="btn" data-data="import">⇧ 导入 JSON</button>'+
+      '<button type="button" class="btn" data-data="dupes">⌕ 扫描重复收藏</button>'+
     '</div>'+
     '<p class="lib-data-note">导出包含封面、标签、作者和配方参数。导入只处理收藏，不覆盖当前接口、提示词、历史图片。</p>';
+}
+let libDupeGroups=[];
+function libDuplicateGroups(){
+  const map=new Map();
+  libData.forEach(item=>{const fp=libItemFingerprint(item);if(!map.has(fp))map.set(fp,[]);map.get(fp).push(item);});
+  return Array.from(map.values()).filter(g=>g.length>1);
+}
+function libDuplicatesHtml(groups){
+  if(!groups.length)return '<p class="lib-pv-lead">没有发现重复收藏。</p><div class="lib-data-actions"><button type="button" class="btn" data-data="import-back">返回</button></div>';
+  return '<p class="lib-pv-lead">按“类型 + 画师串 + 正向词 + 反向词”判断重复。合并会保留第一条，并合并标签、作者、使用次数与封面。</p>'+
+    groups.map((g,i)=>'<div class="lib-dup-group"><div class="lib-dup-head"><b>#'+(i+1)+' '+esc(g[0].name||'未命名')+'</b><span>'+g.length+' 条</span></div>'+
+      g.map((it,j)=>'<div class="lib-dup-item"><em>'+(j===0?'保留':'合并')+'</em><span>'+esc(it.name||'未命名')+'</span><span style="margin-left:auto">'+esc(LIB_KIND_LABEL[collectionKind(it)]||collectionKind(it))+'</span></div>').join('')+
+      '<button type="button" class="btn" data-data="dupe-merge" data-dupe-index="'+i+'">合并到第一条</button></div>').join('')+
+    '<div class="lib-data-actions"><button type="button" class="btn" data-data="import-back">返回</button></div>';
+}
+async function libMergeDuplicateGroup(index){
+  const group=(libDupeGroups||[])[index];
+  if(!group||group.length<2)return;
+  const keep=group[0],drop=group.slice(1);
+  if(!confirm('把 '+drop.length+' 条重复收藏合并到「'+(keep.name||'未命名')+'」？合并后不能自动撤销。'))return;
+  autoSnapshot('合并重复收藏前');
+  const all=group,tags=libNormalizeTags(all.flatMap(x=>Array.isArray(x.tags)?x.tags:[])||[]);
+  const useCount=all.reduce((n,x)=>n+(Number(x.useCount)||0),0);
+  const lastUsed=Math.max(0,...all.map(x=>Number(x.lastUsed)||0));
+  const authorId=all.map(x=>x.authorId).find(Boolean)||'';
+  const category=all.map(x=>x.category).find(c=>c&&c!=='未分类')||'';
+  const params=all.map(x=>x.params).find(Boolean);
+  const merged=Object.assign({},keep,{tags,useCount,lastUsed:lastUsed||undefined,authorId,category,params,quick:all.some(x=>x.quick===true),starred:all.some(x=>x.starred===true)});
+  delete merged.img;
+  try{
+    let cover=await coverGet(keep.id);
+    if(!cover){for(const d of drop){cover=await coverGet(d.id);if(cover){await coverPut(keep.id,cover);break;}}}
+  }catch(e){console.warn('merge cover',e);}
+  const dropIds=new Set(drop.map(x=>x.id));
+  try{
+    commitLib(libData.map(x=>x.id===keep.id?merged:x).filter(x=>!dropIds.has(x.id)));
+    dropIds.forEach(id=>coverDelete(id).catch(()=>{}));
+    renderLib();if(typeof renderArtists==='function')renderArtists();
+    libDupeGroups=libDuplicateGroups();
+    const body=document.getElementById('libDataBody');
+    if(body)body.innerHTML=libDuplicatesHtml(libDupeGroups);
+    if(!libDupeGroups.length)closeLibData();
+    libToast('已合并 '+(drop.length+1)+' 条重复收藏');
+  }catch(e){libToast('合并失败：'+e.message);}
 }
 function openLibData(){
   const modal=document.getElementById('libData');if(!modal)return;
@@ -4012,6 +4096,8 @@ function captureNegToLib(){return captureToLibrary('negative');}
     if(act==='import'){libPickImport();return;}
     if(act==='import-back'){libImportPending=null;dataBody.innerHTML=libDataMenuHtml();return;}
     if(act==='import-confirm'){libConfirmImport();return;}
+    if(act==='dupes'){libDupeGroups=libDuplicateGroups();dataBody.innerHTML=libDuplicatesHtml(libDupeGroups);return;}
+    if(act==='dupe-merge'){libMergeDuplicateGroup(Number(btn.getAttribute('data-dupe-index')));return;}
   });
   const importInput=byId('libImportInput');
   if(importInput)importInput.addEventListener('change',()=>{
@@ -4857,7 +4943,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     req.onsuccess=()=>record.id=req.result;await done;
     if(record.id){await hmPut(metaFrom(record,''));renderHist();queueThumb(record);}
   };
-  $id('selAll').onclick=async()=>{const rows=await hmAll();selIds=new Set(rows.map(r=>r.id));renderHist()};
+  $id('selAll').onclick=async()=>{const ids=window.histVisibleIds||[];selIds=new Set(ids);renderHist();if(ids.length)toast('已选中当前筛选的 '+ids.length+' 张');};
   $id('invSel').onclick=()=>{const ids=window.histVisibleIds||[];const next=new Set();ids.forEach(id=>{if(!selIds.has(id))next.add(id)});selIds=next;renderHist()};
   function syncHistRange(){const r=$id('histRange');if(r)r.hidden=histDate!=='custom';}
   $id('histDate').onchange=()=>{histDate=$id('histDate').value;syncHistRange();histShow=30;renderHist()};
