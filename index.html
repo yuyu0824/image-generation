@@ -1271,7 +1271,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </table></div>
       <div class="help-sec"><h4>☰ 生成队列</h4>
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
-        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；生成后勾选自动清空。</p>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；勾「双人同框」时选 2 个角色合并成一行，出一张双人图；生成后勾选自动清空。</p>
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
@@ -1376,6 +1376,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <label class="gq-inline"><input type="checkbox" id="gqCharsFirst" checked> 角色词放在最前</label>
           <label class="gq-inline">每个角色重复 <input id="gqCharsRep" type="number" min="1" max="20" value="1"></label>
           <label class="gq-inline" title="每行固定只出 1 张，不受全局张数影响"><input type="checkbox" id="gqCharsOne" checked> 每个角色 1 张</label>
+          <label class="gq-inline" title="勾选两个角色时，把两段角色词合并进同一行，生成一张双人图"><input type="checkbox" id="gqCharsPair"> 双人同框</label>
         </div>
         <div class="gq-row oc-actions" style="flex-wrap:nowrap;overflow-x:auto">
           <button type="button" class="btn sm" id="gqCharsAll" title="勾选/取消勾选全部角色">全选</button>
@@ -1384,7 +1385,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <button type="button" class="btn sm" id="gqCharsClose">收起</button>
         </div>
         <p class="hint" style="margin:2px 0 0">两个按钮生成的角色任务完全相同，区别只在队列里的旧行：<b>替换队列</b> = 清掉旧行、只跑角色任务；<b>追加到队列</b> = 保留旧行、角色任务排在后面。</p>
-        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现，默认不勾选，可点「全选」。勾选角色后点「替换队列」或「追加到队列」生成角色任务；两者内容相同，只决定是否保留队列里的旧行。生成后勾选自动清空。</p>
+        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现，默认不勾选，可点「全选」。勾选角色后点「替换队列」或「追加到队列」生成角色任务；两者内容相同，只决定是否保留队列里的旧行。勾「双人同框」时需刚好选 2 个角色，会合并成一行、出一张双人图（OpenAI 兼容/对话接口下自动写成「性别标签, left: A, right: B」句式：性别从角色词里的 1girl/boy/女孩 等推断，推断不出写 two characters；先勾的当左边，可手动改）。生成后勾选自动清空。</p>
       </div>
       <div class="hint gq-preview" id="gqPreview"></div>
       <div class="gq-row">
@@ -2458,14 +2459,36 @@ function queueAddCharRows(){
   if(added){const list=$('ocList');if(list)list.querySelectorAll('input[type=checkbox]').forEach(cb=>{cb.checked=false;});}
   return {added,dup};
 }
+function queueAddPairRow(picks){
+  const base=$('prompt').value.trim();
+  const first=!!$('gqCharsFirst').checked;
+  const rep=Math.max(1,Math.min(20,Math.floor(Number($('gqCharsRep').value))||1));
+  const words=picks.map(x=>(chars[+x.dataset.char]&&chars[+x.dataset.char].p||'').trim()).filter(Boolean);
+  if(words.length!==2)return {added:0,dup:0};
+  const plain=first?(base?words.join(', ')+', '+base:words.join(', ')):(base?base+', '+words.join(', '):words.join(', '));
+  const om=['openai','chat'].includes(($('apiMode')||{}).value||'');
+  const g=w=>/(^|[^a-z])(1girl|2girls|girl|女孩|少女|女性|woman|female)/i.test(w)?'f':/(^|[^a-z])(1boy|2boys|boy|男孩|少年|男性|man|male)/i.test(w)?'m':'';
+  const a= g(words[0]), b= g(words[1]);
+  const kind=a==='f'&&b==='f'?'two girls':a==='m'&&b==='m'?'two boys':(a&&b&&a!==b)?'a boy and a girl':'two characters';
+  const bind=kind+', left: '+words[0]+', right: '+words[1];
+  const text=om?(first?(base?bind+', '+base:bind):(base?base+', '+bind:bind)):plain;
+  if(queuePromptValues().includes(text))return {added:0,dup:1};
+  const inp=queueAddPromptRow(text);
+  const row=inp.closest('.gq-prompt-row');const r=row&&row.querySelector('.gq-rep');if(r)r.value=String(rep);
+  if(row){row.dataset.nochars='1';const num=row.querySelector('.gq-num');if(num)num.value=$('gqCharsOne').checked?'1':'';}
+  queueRenumber();updateQueuePreview();
+  const list=$('ocList');if(list)list.querySelectorAll('input[type=checkbox]').forEach(cb=>{cb.checked=false;});
+  return {added:1,dup:0};
+}
 function queueAddCheckedChars(replace){
   if(!$('ocList')||!$('ocList').children.length)return toast('先从「角色」页填好角色词',2400);
   const picks=[...$('ocList').querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled);
   if(!picks.length)return toast('先勾选至少一个角色（角色词在「角色」页填写）',2400);
+  if($('gqCharsPair').checked&&picks.length!==2)return toast('「双人同框」需要刚好勾选 2 个角色（当前 '+picks.length+' 个）',2600);
   if(replace)queuePromptRows().forEach(inp=>{const r=inp.closest('.gq-prompt-row');if(r)r.remove();});
-  const r=queueAddCharRows();
+  const r=$('gqCharsPair').checked?queueAddPairRow(picks):queueAddCharRows();
   if(!r.added&&!r.dup)return toast('勾选里的角色都还没有正向词',2400);
-  toast('已'+(replace?'替换为':'追加')+' '+r.added+' 条角色任务'+(r.dup?'（跳过 '+r.dup+' 条空/重复）':''),2500);
+  toast('已'+(replace?'替换为':'追加')+' '+r.added+' 条'+($('gqCharsPair').checked?'双人任务':'角色任务')+(r.dup?'（跳过 '+r.dup+' 条空/重复）':''),2500);
 }
 $('gqCharsReplace').onclick=()=>queueAddCheckedChars(true);
 $('gqCharsAdd').onclick=()=>queueAddCheckedChars(false);
