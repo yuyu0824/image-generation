@@ -638,6 +638,35 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   .lib-dialog-foot .btn.main{flex:0 0 auto}
 }
 
+#cmdPalette{position:fixed;inset:0;z-index:1600;display:flex;justify-content:center;align-items:flex-start;padding:min(11vh,96px) 16px 24px}
+#cmdPalette[hidden]{display:none}
+.cmd-mask{position:absolute;inset:0;background:rgba(108,74,86,.44);backdrop-filter:blur(2px)}
+.cmd-box{position:relative;width:min(560px,100%);max-height:min(72vh,640px);display:flex;flex-direction:column;background:#fffafc;border:1px solid #f3bfd0;border-radius:16px;box-shadow:0 24px 70px rgba(150,80,105,.35);overflow:hidden}
+.cmd-head{display:flex;align-items:center;gap:9px;padding:10px 12px;border-bottom:1px solid #f6dbe4;background:linear-gradient(90deg,#fff8fb,#ffeaf2)}
+.cmd-glass{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;border:1px solid #f3bfd0;color:#c06b88;font-size:15px;flex:none}
+#cmdInput{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;color:#5b3b48}
+#cmdInput::placeholder{color:#b58b99}
+.cmd-kbd{font-size:9px;color:#a47d8b;border:1px solid #f0cdd8;background:#fff;border-radius:5px;padding:2px 5px;white-space:nowrap}
+.cmd-close{border:0;background:transparent;color:#a47d8b;font-size:19px;line-height:1;cursor:pointer;padding:2px 4px;border-radius:6px}
+.cmd-close:hover{background:#ffeaf2;color:#b34f70}
+.cmd-list{overflow:auto;padding:6px;min-height:70px}
+.cmd-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:1px solid transparent;cursor:pointer}
+.cmd-item.on{background:#fdeaf1;border-color:#f3bfd0}
+.cmd-ic{width:27px;height:27px;border-radius:8px;background:#fff;border:1px solid #f6dbe4;display:grid;place-items:center;font-size:14px;flex:none}
+.cmd-main{flex:1;min-width:0}
+.cmd-main b{display:block;font-size:12.5px;color:#573b45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-main small{display:block;font-size:10px;color:#a47d8b;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-tag{font-size:9px;color:#b06a83;border:1px solid #f3bfd0;background:#fff;border-radius:5px;padding:1px 5px;flex:none}
+.cmd-empty{padding:26px 16px;text-align:center;font-size:12px;color:#a47d8b;line-height:1.7}
+.cmd-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid #f6dbe4;font-size:10px;color:#a47d8b}
+@media(max-width:640px){
+  #cmdPalette{padding:7vh 10px 16px}
+  .cmd-box{max-height:82vh;border-radius:14px}
+  .cmd-kbd{display:none}
+  .cmd-item{padding:10px 9px}
+}
+.cmdk-nav{border-style:dashed;color:#b06a83}
+@media(max-width:640px){.nav{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -651,6 +680,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <button class="btn navb on" data-v="viewGen">♡ 生图</button>
   <button class="btn navb" data-v="viewInfo">✧ 解析</button>
   <button class="btn navb" data-v="viewLib">✧ 收藏</button>
+  <button class="btn cmdk-nav" type="button" id="cmdOpenBtn" title="命令面板（Ctrl/Cmd+K）">⌘ 命令</button>
 </div>
 <div class="wrap" id="viewGen">
 <!-- LEFT -->
@@ -1252,6 +1282,20 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div id="dictPreview" class="dict-preview" hidden></div>
       <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
     </div>
+  </div>
+</div>
+
+<div id="cmdPalette" hidden aria-hidden="true">
+  <div class="cmd-mask" data-cmd-close></div>
+  <div class="cmd-box" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="cmd-head">
+      <span class="cmd-glass">⌘</span>
+      <input id="cmdInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索命令，例如：词典、备份、收藏、清理…" aria-label="搜索命令">
+      <span class="cmd-kbd">Ctrl K</span>
+      <button type="button" class="cmd-close" id="cmdClose" aria-label="关闭命令面板">×</button>
+    </div>
+    <div id="cmdList" class="cmd-list" role="listbox" aria-label="命令列表"></div>
+    <div class="cmd-foot"><span>↑↓ 选择 · Enter 执行 · Esc 关闭</span><span id="cmdCount"></span></div>
   </div>
 </div>
 
@@ -5385,6 +5429,232 @@ recoveryUIReady=true;renderRecoveryBackups();
     hideSuggest();
   });
   window.openPromptDict=openDict;
+})();
+
+/* 全局命令面板：Ctrl/Cmd+K，统一跳转和常用操作 */
+(function(){
+  const $id=id=>document.getElementById(id);
+  const RECENT_KEY='ovoCmdRecent';
+  const palette=$id('cmdPalette'),input=$id('cmdInput'),list=$id('cmdList'),count=$id('cmdCount');
+  if(!palette||!input||!list)return;
+  let open=false,active=0,rows=[],returnFocus=null;
+
+  function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim();}
+  function recent(){
+    try{const a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,8):[];}catch(e){return[];}
+  }
+  function remember(id){
+    if(!id)return;
+    try{const a=recent().filter(x=>x!==id);a.unshift(id);localStorage.setItem(RECENT_KEY,JSON.stringify(a.slice(0,8)));}catch(e){}
+  }
+  function go(view){
+    const b=document.querySelector('.navb[data-v="'+view+'"]');
+    if(b)b.click();
+  }
+  function click(id){const el=$id(id);if(!el)return false;el.click();return true;}
+  function focus(id,center){
+    const el=$id(id);if(!el)return false;
+    try{el.focus({preventScroll:true});}catch(e){el.focus();}
+    if(center&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'});
+    return true;
+  }
+  function isBusy(){try{return !!busy;}catch(e){return false;}}
+  function hasModal(){
+    return !!document.querySelector('.lib-modal:not([hidden]),#cmdPalette:not([hidden])');
+  }
+  function currentView(){const b=document.querySelector('.navb.on');return b?b.dataset.v:'';}
+
+  const COMMANDS=[
+    {id:'view-gen',icon:'♡',label:'切换到生图',tag:'视图',hint:'Alt+1',kw:'view generate 生图 画图 首页 home'},
+    {id:'view-info',icon:'✧',label:'切换到解析',tag:'视图',hint:'Alt+2',kw:'view inspect 解析 反推 info'},
+    {id:'view-lib',icon:'▦',label:'切换到收藏',tag:'视图',hint:'Alt+3',kw:'view library 收藏 灵感 画廊 lib'},
+    {id:'gen',icon:'✦',label:'生成图像',tag:'生成',hint:'Ctrl+Enter',kw:'generate run 生成 开始 出图 取消 停止 cancel stop'},
+    {id:'download',icon:'⇩',label:'下载当前图',tag:'图片',kw:'download save 下载 保存 图片'},
+    {id:'analyze',icon:'✧',label:'解析当前图',tag:'图片',kw:'inspect parse 解析 反推 参数'},
+    {id:'collect',icon:'♡',label:'收藏当前图',tag:'图片',kw:'collect save 收藏 当前 图片'},
+    {id:'dict-pos',icon:'📖',label:'提示词词典 · 正向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 正向'},
+    {id:'dict-neg',icon:'📖',label:'提示词词典 · 反向',tag:'提示词',kw:'dictionary dict 词典 中英 翻译 反向 负面'},
+    {id:'tools-pos',icon:'🧰',label:'提示词工具箱 · 正向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 正向'},
+    {id:'tools-neg',icon:'🧰',label:'提示词工具箱 · 反向',tag:'提示词',kw:'toolbox tools 工具 权重 整理 反向 负面'},
+    {id:'recipes',icon:'📋',label:'打开参数方案库',tag:'生成',kw:'recipe preset 参数 方案 预设 模板'},
+    {id:'backup-export',icon:'⇩',label:'导出备份',tag:'备份',kw:'backup export 备份 导出 保存'},
+    {id:'backup-import',icon:'⇧',label:'导入备份',tag:'备份',kw:'backup import restore 备份 导入 恢复'},
+    {id:'snapshot',icon:'🕘',label:'打开本机快照',tag:'备份',kw:'snapshot 快照 本机 恢复'},
+    {id:'lib-new',icon:'＋',label:'新建收藏',tag:'收藏',kw:'new collection 新建 收藏 添加'},
+    {id:'lib-manage',icon:'⚙',label:'整理作者和标签',tag:'收藏',kw:'manage author tag 整理 作者 标签'},
+    {id:'lib-data',icon:'⇅',label:'收藏数据 · 导入/导出/查重',tag:'收藏',kw:'data import export duplicate 收藏 数据 查重'},
+    {id:'lib-cloud',icon:'☁',label:'展开标签云',tag:'收藏',kw:'tag cloud 标签云 标签'},
+    {id:'hist-select',icon:'☑',label:'全选当前筛选的历史',tag:'历史',kw:'select all 全选 筛选 历史'},
+    {id:'hist-layout',icon:'▦',label:'切换历史布局',tag:'历史',kw:'layout masonry 布局 瀑布流 等尺寸'},
+    {id:'hist-clean',icon:'⌫',label:'清理历史图片',tag:'历史',kw:'clean history 清理 历史 图片'},
+    {id:'focus-prompt',icon:'✎',label:'聚焦提示词输入框',tag:'定位',kw:'focus prompt 提示词 输入 定位'},
+    {id:'focus-lib',icon:'⌕',label:'聚焦收藏搜索',tag:'定位',hint:'Ctrl+F',kw:'focus library search 收藏 搜索'},
+    {id:'focus-hist',icon:'⌕',label:'聚焦历史搜索',tag:'定位',hint:'Ctrl+F',kw:'focus history search 历史 搜索'},
+    {id:'settings',icon:'⚙',label:'打开接口设置',tag:'设置',kw:'settings api 设置 接口 密钥 地址'}
+  ];
+
+  const RUN={
+    'view-gen':()=>go('viewGen'),
+    'view-info':()=>go('viewInfo'),
+    'view-lib':()=>go('viewLib'),
+    'gen':()=>{if(isBusy())genAbort();else click('gen');},
+    'download':()=>click('dl'),
+    'analyze':()=>click('toInfo'),
+    'collect':()=>click('saveToLibBtn'),
+    'dict-pos':()=>click('promptDictPos'),
+    'dict-neg':()=>click('promptDictNeg'),
+    'tools-pos':()=>click('promptToolsPos'),
+    'tools-neg':()=>click('promptToolsNeg'),
+    'recipes':()=>click('genRecipeOpen'),
+    'backup-export':()=>click('backupBtn'),
+    'backup-import':()=>click('restoreBtn'),
+    'snapshot':()=>click('snapshotOpen'),
+    'lib-new':()=>{go('viewLib');setTimeout(()=>click('libNew'),40);},
+    'lib-manage':()=>{go('viewLib');setTimeout(()=>click('libManageBtn'),40);},
+    'lib-data':()=>{go('viewLib');setTimeout(()=>click('libDataBtn'),40);},
+    'lib-cloud':()=>{go('viewLib');setTimeout(()=>click('libTagCloudBtn'),40);},
+    'hist-clean':()=>{go('viewGen');setTimeout(()=>click('histClean'),40);},
+    'hist-select':()=>{go('viewGen');const s=$id('selAll');if(s&&s.style.display==='none'){click('manageHist');setTimeout(()=>click('selAll'),60);}else if(s)s.click();},
+    'hist-layout':()=>{go('viewGen');setTimeout(()=>click('histLayout'),40);},
+    'focus-prompt':()=>{go('viewGen');setTimeout(()=>focus('prompt',true),40);},
+    'focus-lib':()=>{go('viewLib');setTimeout(()=>focus('libSearch',true),40);},
+    'focus-hist':()=>{go('viewGen');setTimeout(()=>focus('histSearch',true),40);},
+    'settings':()=>{go('viewGen');setTimeout(()=>focus('baseUrl',true),40);}
+  };
+
+  function defs(){
+    return COMMANDS.map(c=>{
+      if(c.id!=='gen')return c;
+      if(isBusy())return Object.assign({},c,{label:'取消当前生成',tag:'生成',icon:'■',kw:'cancel stop 取消 停止 生成'});
+      return Object.assign({},c,{label:'生成图像',tag:'生成',icon:'✦',kw:'generate run 生成 开始 出图'});
+    });
+  }
+  function score(c,q){
+    if(!q)return 1;
+    const label=norm(c.label),hay=norm(c.label+' '+c.kw+' '+c.tag);
+    if(label.startsWith(q))return 100;
+    if(label.includes(q))return 80;
+    if(hay.includes(q))return 55;
+    const parts=q.split(' ');
+    if(parts.length>1&&parts.every(p=>hay.includes(p)))return 40;
+    if(q.length>1&&[...q].every(ch=>hay.includes(ch)))return 20;
+    return 0;
+  }
+  function render(){
+    const q=norm(input.value),recentIds=recent();
+    let scored=defs().map((c,i)=>({c,i,s:score(c,q)})).filter(x=>x.s>0);
+    if(q){
+      scored.sort((a,b)=>b.s-a.s||a.i-b.i);
+    }else{
+      scored.sort((a,b)=>{
+        const ra=recentIds.indexOf(a.c.id),rb=recentIds.indexOf(b.c.id);
+        if(ra>=0||rb>=0)return (ra<0?99:ra)-(rb<0?99:rb);
+        return a.i-b.i;
+      });
+    }
+    rows=scored.slice(0,30).map(x=>x.c);
+    active=0;
+    if(!rows.length){
+      list.innerHTML='<div class="cmd-empty">没有匹配的命令<br><span style="color:#b58b99">试试“词典”“备份”“收藏”“清理”</span></div>';
+      count.textContent='0 条';
+      return;
+    }
+    list.innerHTML=rows.map((c,i)=>{
+      const isRecent=!q&&recentIds.includes(c.id);
+      return '<div class="cmd-item'+(i===active?' on':'')+'" role="option" aria-selected="'+(i===active)+'" data-cmd-i="'+i+'">'
+        +'<span class="cmd-ic">'+c.icon+'</span>'
+        +'<span class="cmd-main"><b>'+c.label+'</b><small>'+c.tag+(c.hint?' · '+c.hint:'')+'</small></span>'
+        +(isRecent?'<span class="cmd-tag">最近</span>':'')
+        +'</div>';
+    }).join('');
+    count.textContent=rows.length+' 条'+(q?'':' · 最近优先');
+  }
+  function setActive(i){
+    if(!rows.length)return;
+    active=(i+rows.length)%rows.length;
+    list.querySelectorAll('.cmd-item').forEach((el,j)=>{
+      const on=j===active;el.classList.toggle('on',on);el.setAttribute('aria-selected',on?'true':'false');
+      if(on&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+    });
+  }
+  function openPalette(){
+    if(open){closePalette();return;}
+    returnFocus=document.activeElement;
+    open=true;
+    palette.hidden=false;
+    palette.setAttribute('aria-hidden','false');
+    input.value='';
+    render();
+    try{input.focus({preventScroll:true});}catch(e){input.focus();}
+  }
+  function closePalette(){
+    if(!open)return;
+    open=false;
+    palette.hidden=true;
+    palette.setAttribute('aria-hidden','true');
+    if(returnFocus&&document.contains(returnFocus)){
+      try{returnFocus.focus({preventScroll:true});}catch(e){}
+    }
+    returnFocus=null;
+  }
+  function run(cmd){
+    if(!cmd)return;
+    remember(cmd.id);
+    closePalette();
+    setTimeout(()=>{
+      try{const fn=RUN[cmd.id];if(fn)fn();}catch(e){toast('命令执行失败：'+(e&&e.message?e.message:e));}
+    },30);
+  }
+
+  input.addEventListener('input',render);
+  input.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();setActive(active+1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();setActive(active-1);}
+    else if(e.key==='Enter'){e.preventDefault();run(rows[active]);}
+  });
+  list.addEventListener('mousedown',e=>e.preventDefault());
+  list.addEventListener('mouseover',e=>{
+    const item=e.target.closest('[data-cmd-i]');if(!item)return;
+    const i=Number(item.dataset.cmdI);if(Number.isFinite(i)&&i!==active)setActive(i);
+  });
+  list.addEventListener('click',e=>{
+    const item=e.target.closest('[data-cmd-i]');if(!item)return;
+    run(rows[Number(item.dataset.cmdI)]);
+  });
+  $id('cmdClose').addEventListener('click',closePalette);
+  palette.addEventListener('click',e=>{if(e.target.matches('[data-cmd-close]'))closePalette();});
+  const openBtn=$id('cmdOpenBtn');if(openBtn)openBtn.addEventListener('click',openPalette);
+
+  document.addEventListener('keydown',e=>{
+    const key=String(e.key||'').toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='k'){e.preventDefault();openPalette();return;}
+    if(open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closePalette();return;}
+    if(open&&e.key==='Tab'){
+      e.preventDefault();
+      (document.activeElement===input?$id('cmdClose'):input).focus();
+      return;
+    }
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['1','2','3'].includes(e.key)){
+      e.preventDefault();go(e.key==='1'?'viewGen':e.key==='2'?'viewInfo':'viewLib');return;
+    }
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
+      if(open||hasModal()){e.preventDefault();e.stopImmediatePropagation();return;}
+      e.preventDefault();e.stopImmediatePropagation();
+      if(isBusy())genAbort();else click('gen');
+      return;
+    }
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&key==='f'){
+      if(open||hasModal())return;
+      const view=currentView();
+      const target=view==='viewLib'?'libSearch':view==='viewGen'?'histSearch':'';
+      if(!target)return;
+      e.preventDefault();
+      focus(target,true);
+    }
+  },true);
+
+  render();
+  window.openCmdPalette=openPalette;
 })();
 
 </script>
