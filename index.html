@@ -1271,7 +1271,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </table></div>
       <div class="help-sec"><h4>☰ 生成队列</h4>
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
-        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。</p>
+        <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；生成后勾选自动清空。</p>
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
@@ -1376,10 +1376,15 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <label class="gq-inline"><input type="checkbox" id="gqCharsFirst" checked> 角色词放在最前</label>
           <label class="gq-inline">每个角色重复 <input id="gqCharsRep" type="number" min="1" max="20" value="1"></label>
           <label class="gq-inline" title="每行固定只出 1 张，不受全局张数影响"><input type="checkbox" id="gqCharsOne" checked> 每个角色 1 张</label>
-          <button type="button" class="btn sm main" id="gqCharsAdd">生成到队列</button>
+        </div>
+        <div class="gq-row oc-actions" style="flex-wrap:nowrap;overflow-x:auto">
+          <button type="button" class="btn sm" id="gqCharsAll" title="勾选/取消勾选全部角色">全选</button>
+          <button type="button" class="btn sm main" id="gqCharsReplace" title="清空现有行，队列里只保留这些角色任务">替换队列</button>
+          <button type="button" class="btn sm" id="gqCharsAdd" title="保留现有行，把这些角色任务排在后面">追加到队列</button>
           <button type="button" class="btn sm" id="gqCharsClose">收起</button>
         </div>
-        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现；生成时按当前勾选拼接，改角色词回「角色」页改。</p>
+        <p class="hint" style="margin:2px 0 0">两个按钮生成的角色任务完全相同，区别只在队列里的旧行：<b>替换队列</b> = 清掉旧行、只跑角色任务；<b>追加到队列</b> = 保留旧行、角色任务排在后面。</p>
+        <p class="hint">在「角色」页填好每个角色的正向词后这里自动出现，默认不勾选，可点「全选」。勾选角色后点「替换队列」或「追加到队列」生成角色任务；两者内容相同，只决定是否保留队列里的旧行。生成后勾选自动清空。</p>
       </div>
       <div class="hint gq-preview" id="gqPreview"></div>
       <div class="gq-row">
@@ -2312,8 +2317,10 @@ function renderQueue(){
   if(row){const top=row.offsetTop-box.offsetTop;if(top<box.scrollTop||top+row.offsetHeight>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,top-(box.clientHeight-row.offsetHeight)/2);}
   const cnt={done:0,failed:0,pending:0,running:0,cancelled:0};queueTasks.forEach(t=>{if(cnt[t.status]!=null)cnt[t.status]++;});
   const remain=cnt.pending+cnt.running;
-  $('gqSummary').textContent='完成 '+cnt.done+' / 失败 '+cnt.failed+' / 待处理 '+remain;
-  $('genQueueCount').textContent=queueTasks.length?'('+remain+'/'+queueTasks.length+')':'';
+  const processed=cnt.done+cnt.failed+cnt.cancelled;
+  $('gqSummary').textContent='完成 '+cnt.done+' / 失败 '+cnt.failed+' / 待处理 '+remain+'（共 '+queueTasks.length+' 个任务）';
+  $('genQueueCount').textContent=(queueRunning&&queueTasks.length)?'('+processed+'/'+queueTasks.length+')':'';
+  $('genQueueCount').title=queueRunning?'已处理 '+processed+' / 共 '+queueTasks.length+'（进行中 '+remain+'）':'';
   $('gqStop').disabled=!queueRunning;
   $('gqStart').disabled=queueRunning;
   $('gqRetry').disabled=queueRunning||!(cnt.failed+cnt.cancelled);
@@ -2322,8 +2329,19 @@ async function startQueue(resume){
   if(queueRunning)return;
   if(busy){toast('当前正在生成，请先取消或等待完成');return;}
   if(!base()||!key()){toast('请先填写接口地址和sk密钥');return;}
-  if(!resume)queueTasks=buildQueueTasks();
-  else queueTasks.forEach(t=>{if(t.status==='failed'||t.status==='cancelled'){t.status='pending';t.error='';}});
+  if(!resume){
+    const box=$('ocList');
+    const picks=box?[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled):[];
+    if(picks.length){
+      const have=new Set(queuePromptValues()),base=$('prompt').value.trim(),first=!!$('gqCharsFirst').checked;
+      const need=picks.map(x=>{const d=(chars[+x.dataset.char]&&chars[+x.dataset.char].p||'').trim();return first?(base?d+', '+base:d):(base?base+', '+d:d);}).filter(t=>t&&!have.has(t));
+      if(need.length&&confirm('「组合」里勾选了 '+picks.length+' 个角色，但队列现有行没有这些角色词。\n\n要补成 '+need.length+' 行再开始吗？\n（取消 = 按现有行直接开始）')){
+        const r=queueAddCharRows();
+        if(r.added)toast('已补 '+r.added+' 行角色任务',2200);
+      }
+    }
+    queueTasks=buildQueueTasks();
+  }else queueTasks.forEach(t=>{if(t.status==='failed'||t.status==='cancelled'){t.status='pending';t.error='';}});
   const tasks=queueTasks.filter(t=>t.status==='pending');
   if(!tasks.length){toast(resume?'没有可重试或继续的任务':'请填写至少一个提示词');return;}
   queueRunning=true;queueStop=false;
@@ -2407,7 +2425,7 @@ function charRowsForQueue(){
   list.forEach(({i,c})=>{
     const p=(c.p||'').trim();
     const item=document.createElement('div');item.className='oc-item'+(p?'':' off');
-    const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!p;cb.disabled=!p;cb.dataset.char=String(i);
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=false;cb.disabled=!p;cb.dataset.char=String(i);
     const main=document.createElement('div');main.className='oc-main';
     const nm=document.createElement('div');nm.className='oc-name';nm.textContent='角色 '+(i+1)+((c.note&&c.note.trim())?' · '+c.note.trim():'');
     const pv=document.createElement('div');pv.className='oc-preview';pv.textContent=p?p.replace(/\s+/g,' ').slice(0,80):'（还没填正向提示词，去「角色」页补充）';
@@ -2417,16 +2435,17 @@ function charRowsForQueue(){
 }
 $('gqCharsToggle').onclick=()=>{const box=$('gqCharsBox');box.hidden=!box.hidden;if(!box.hidden)charRowsForQueue();};
 $('gqCharsClose').onclick=()=>{$('gqCharsBox').hidden=true;};
-$('gqCharsAdd').onclick=()=>{
-  const picks=[...$('ocList').querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled);
-  if(!picks.length)return toast('先勾选至少一个角色（角色词在「角色」页填写）',2400);
+$('gqCharsAll').onclick=()=>{const box=$('ocList');if(!box)return;const list=[...box.querySelectorAll('input[type=checkbox]')].filter(x=>!x.disabled);const allOn=list.length&&list.every(x=>x.checked);list.forEach(x=>{x.checked=!allOn;});toast(allOn?'已取消全选':'已全选 '+list.length+' 个角色',1800);};
+function queueAddCharRows(){
+  const box=$('ocList');
+  const picks=box?[...box.querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled):[];
   const base=$('prompt').value.trim();
   const first=!!$('gqCharsFirst').checked;
   const rep=Math.max(1,Math.min(20,Math.floor(Number($('gqCharsRep').value))||1));
   const have=new Set(queuePromptValues());
   let added=0,dup=0;
   picks.forEach(x=>{
-    const d=(chars[+x.dataset.char].p||'').trim();
+    const d=(chars[+x.dataset.char]&&chars[+x.dataset.char].p||'').trim();
     const text=first?(base?d+', '+base:d):(base?base+', '+d:d);
     if(!d||have.has(text)){dup++;return;}
     have.add(text);
@@ -2436,8 +2455,20 @@ $('gqCharsAdd').onclick=()=>{
     added++;
   });
   queueRenumber();updateQueuePreview();
-  toast('已生成 '+added+' 条角色任务'+(dup?'（跳过 '+dup+' 条空/重复）':''),2500);
-};
+  if(added){const list=$('ocList');if(list)list.querySelectorAll('input[type=checkbox]').forEach(cb=>{cb.checked=false;});}
+  return {added,dup};
+}
+function queueAddCheckedChars(replace){
+  if(!$('ocList')||!$('ocList').children.length)return toast('先从「角色」页填好角色词',2400);
+  const picks=[...$('ocList').querySelectorAll('input[type=checkbox]')].filter(x=>x.checked&&!x.disabled);
+  if(!picks.length)return toast('先勾选至少一个角色（角色词在「角色」页填写）',2400);
+  if(replace)queuePromptRows().forEach(inp=>{const r=inp.closest('.gq-prompt-row');if(r)r.remove();});
+  const r=queueAddCharRows();
+  if(!r.added&&!r.dup)return toast('勾选里的角色都还没有正向词',2400);
+  toast('已'+(replace?'替换为':'追加')+' '+r.added+' 条角色任务'+(r.dup?'（跳过 '+r.dup+' 条空/重复）':''),2500);
+}
+$('gqCharsReplace').onclick=()=>queueAddCheckedChars(true);
+$('gqCharsAdd').onclick=()=>queueAddCheckedChars(false);
 $('gqBatchClose').onclick=()=>{$('gqBatchBox').hidden=true;};
 $('gqSplit').onclick=()=>{
   const ls=$('gqBatch').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
