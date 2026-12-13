@@ -707,7 +707,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .head-tool.on{background:#fbe3ea;border-color:var(--rose);color:var(--rose)}
 .dl-preview{position:fixed;inset:0;z-index:2500;background:rgba(52,24,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
 .dl-preview[hidden]{display:none}
-.dl-preview img{max-width:94vw;max-height:74vh;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff}
+.dl-preview img{max-width:94vw;max-height:74vh;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .dl-preview-tip{color:#fff;font-size:12px;line-height:1.75;text-align:center;max-width:92vw}
 .dl-preview-acts{display:flex;gap:10px}
 @media(max-width:640px){
@@ -1571,7 +1571,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.1</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.2</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -1897,20 +1897,51 @@ function closeDlPreview(){
   if(m.dataset.url){URL.revokeObjectURL(m.dataset.url);delete m.dataset.url;}
   if(im)im.removeAttribute('src');
 }
-(function(){
-  const m=document.getElementById('dlPreview');if(!m)return;
-  m.addEventListener('click',e=>{if(e.target===m)closeDlPreview();});
-  const b=document.getElementById('dlPreviewClose');
-  if(b)b.addEventListener('click',closeDlPreview);
-  const d=document.getElementById('dlPreviewDirect');
-  if(d)d.addEventListener('click',()=>{
-    const blob=m._blob;if(!blob){toast('图片还没准备好，请稍后再点');return;}
-    const u=URL.createObjectURL(blob);const a=document.createElement('a');
-    a.href=u;a.download='OVO_'+Date.now()+'.png';a.click();
-    setTimeout(()=>URL.revokeObjectURL(u),60000);
-    toast('已尝试下载；若没出现文件，请长按图片保存',4200);
-  });
-})();
+document.addEventListener('click',e=>{
+  const m=document.getElementById('dlPreview');
+  if(!m||m.hidden)return;
+  const id=e.target&&e.target.id;
+  if(id==='dlPreviewClose'){e.preventDefault();closeDlPreview();return;}
+  if(id==='dlPreviewDirect'){e.preventDefault();dlPreviewTrySave();return;}
+  if(id==='dlPreviewShare'){e.preventDefault();dlPreviewShare();return;}
+  if(e.target===m)closeDlPreview();
+});
+function dlPreviewTrySave(){
+  const m=document.getElementById('dlPreview');
+  const blob=m&&m._blob;
+  if(!blob){toast('图片还没准备好，请稍后再点');return;}
+  const name='OVO_'+Date.now()+'.png';
+  const a=document.createElement('a');
+  try{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      a.href=String(fr.result);a.download=name;a.rel='noopener';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>{
+        try{
+          const u=URL.createObjectURL(blob);
+          const b=document.createElement('a');b.href=u;b.download=name;b.click();
+          setTimeout(()=>URL.revokeObjectURL(u),60000);
+        }catch(e){}
+      },600);
+      toast('已尝试保存；若没存下，请用系统浏览器打开本页',4600);
+    };
+    fr.onerror=()=>toast('读取图片失败，请用系统浏览器打开本页',4600);
+    fr.readAsDataURL(blob);
+  }catch(e){toast('保存失败：'+e.message,4600);}
+}
+async function dlPreviewShare(){
+  const m=document.getElementById('dlPreview');
+  const blob=m&&m._blob;
+  if(!blob){toast('图片还没准备好，请稍后再点');return;}
+  try{
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],'OVO.png',{type:'image/png'})]})){
+      await navigator.share({files:[new File([blob],'OVO_'+Date.now()+'.png',{type:'image/png'})],title:'保存图片'});
+      return;
+    }
+  }catch(e){}
+  toast('当前 App 不支持系统分享，请用系统浏览器打开本页',4600);
+}
 function renderDlDirBtn(){const b=document.getElementById('dlDirBtn');if(!b)return;b.classList.toggle('on',!!dlDirHandle);b.title=dlDirHandle?'下载目录：'+(dlDirHandle.name||'已设置')+'（点按更换，Shift+点击清除）':'下载目录：未设置，点按选择文件夹；设置后下载直接存入，不再逐个询问';}
 (function(){
   const btn=document.getElementById('dlDirBtn');if(!btn)return;
@@ -6778,8 +6809,8 @@ recoveryUIReady=true;renderRecoveryBackups();
 </script>
 <div class="dl-preview" id="dlPreview" hidden>
   <img id="dlPreviewImg" alt="图片预览">
-  <div class="dl-preview-tip">当前是 App 内置浏览器，网页不能直接写入相册 / 下载目录。<br>请长按图片选择「保存图片」；若长按没有弹出菜单，点下方「直接下载」再试，仍不行请用系统浏览器打开本页。</div>
-  <div class="dl-preview-acts"><button type="button" class="btn sm" id="dlPreviewDirect">直接下载</button><button type="button" class="btn sm" id="dlPreviewClose">关闭</button></div>
+  <div class="dl-preview-tip">当前是 App 内置浏览器，网页不能直接写入相册 / 下载目录。<br>长按图片可选「保存图片」；若长按没反应，点「直接下载」或「分享」再试，仍不行请用系统浏览器打开本页。</div>
+  <div class="dl-preview-acts"><button type="button" class="btn sm" id="dlPreviewDirect">直接下载</button><button type="button" class="btn sm" id="dlPreviewShare">分享</button><button type="button" class="btn sm" id="dlPreviewClose">关闭</button></div>
 </div>
 </body>
 </html>
