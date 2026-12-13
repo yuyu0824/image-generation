@@ -497,6 +497,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 #gallery .g .hist-star:hover{opacity:1;transform:scale(1.08)}
 #gallery .g .hist-star.on{color:#d4a017;opacity:1}
 #gallery .g:hover .hist-star{opacity:1}
+#gallery .g .hist-dl{position:absolute;left:3px;bottom:3px;z-index:3;padding:1px 6px;border-radius:999px;background:rgba(60,35,45,.66);color:#fff;font-size:9.5px;line-height:1.55;pointer-events:none;letter-spacing:.2px}
 #gallery.hist-masonry{display:block;column-gap:8px;column-width:var(--hs,110px)}
 #gallery.hist-masonry .g{break-inside:avoid;margin:0 0 8px}
 #gallery.hist-masonry .g img{aspect-ratio:auto;height:auto}
@@ -2612,6 +2613,7 @@ $('modalDownload').onclick = (e) => {
   a.href=rec.src;
   a.download='OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png';
   a.click();
+  histMarkDownloaded(rec.id);
   toast('已下载图片');
 };
 $('modalDelete').onclick = async (e) => {
@@ -2622,7 +2624,16 @@ $('modalDelete').onclick = async (e) => {
   try{await deleteHistIds(new Set([id]));toast('已删除，可在底部撤销');}
   catch(err){toast('删除失败：'+err.message,5000);}
 };
-$('dl').onclick=()=>{if(!current[curIdx])return;const a=document.createElement('a');a.href=current[curIdx];a.download='OVO_'+(lastSeed||Date.now())+'.png';a.click()};
+$('dl').onclick=()=>{if(!current[curIdx])return;const a=document.createElement('a');a.href=current[curIdx];a.download='OVO_'+(lastSeed||Date.now())+'.png';a.click();const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id)};
+function histMarkDownloaded(id){
+  const nid=Number(id);if(!nid||!isFinite(nid))return;
+  try{
+    if(db){const tx=db.transaction('h','readwrite'),st=tx.objectStore('h'),q=st.get(nid);q.onsuccess=()=>{const row=q.result;if(row&&!row.dl){row.dl=Date.now();st.put(row);}};}
+    const r=indexedDB.open('ovo-histmeta',1);
+    r.onupgradeneeded=()=>{const md=r.result;if(!md.objectStoreNames.contains('hm'))md.createObjectStore('hm',{keyPath:'id'});};
+    r.onsuccess=()=>{try{const md=r.result;if(!md.objectStoreNames.contains('hm'))return;const tx=md.transaction('hm','readwrite'),st=tx.objectStore('hm'),q=st.get(nid);q.onsuccess=()=>{const m=q.result;if(m&&!m.dl){m.dl=Date.now();st.put(m);if(typeof renderHist==='function')renderHist();}};}catch(e){}};
+  }catch(e){}
+}
 $('toI2i').onclick=()=>{if(!current[curIdx])return;i2i=current[curIdx];renderImgs();toast('已设为图生图底图')};
 $('toVibe').onclick=()=>{if(!current[curIdx])return;vibes.push({src:current[curIdx],s:.6,ie:1});renderImgs();toast('已加入参考图')};
 $('reuseSeed').onclick=()=>{if(lastSeed!=null){$('seed').value=lastSeed;toast('种子已填入')}};
@@ -2689,6 +2700,7 @@ async function renderHistLegacy(){
     if(!manageMode){
       const star=document.createElement('button');star.type='button';star.className='hist-star'+(h.star?' on':'');star.textContent=h.star?'★':'☆';star.title=h.star?'取消收藏':'收藏这张图';star.setAttribute('aria-label',star.title);
       star.onclick=async ev=>{ev.stopPropagation();await toggleHistStar(h);};g.appendChild(star);
+      if(h.dl){const bd=document.createElement('span');bd.className='hist-dl';bd.textContent='⤓ 已下载';bd.title='这张图已下载到本地';g.appendChild(bd);}
       g.onclick=()=>{
         previewSource='gallery';
         currentRecords=filtered.map(record=>({...record}));
@@ -2766,6 +2778,7 @@ $('histCleanModal').addEventListener('click',async e=>{
     a.download = `OVO_batch_${Date.now()}.zip`;
     a.click();
     
+    toDl.forEach(x=>histMarkDownloaded(x.id));
     toast(`✓ 成功打包下载 ${count} 张图片`);
   } catch(e) {
     toast('打包下载失败: ' + e.message);
@@ -6036,7 +6049,7 @@ recoveryUIReady=true;renderRecoveryBackups();
   async function hmDeleteMany(ids){if(!ids.length)return;const d=await metaDb();return new Promise((resolve,reject)=>{const tx=d.transaction('hm','readwrite'),done=transactionDone(tx),st=tx.objectStore('hm');ids.forEach(id=>st.delete(id));done.then(resolve,reject);});}
   async function hGet(id){const d=await waitDB();return new Promise((resolve,reject)=>{const q=d.transaction('h').objectStore('h').get(id);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});}
   function histHash(src){const s=String(src||'');let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+'_'+s.length;}
-  function metaFrom(row,thumb){return {id:row.id,t:Number(row.t)||0,prompt:String(row.prompt||''),seed:row.seed??null,model:String(row.model||''),star:!!row.star,srcLen:String(row.src||'').length,hash:histHash(row.src),thumb:thumb||''};}
+  function metaFrom(row,thumb){return {id:row.id,t:Number(row.t)||0,prompt:String(row.prompt||''),seed:row.seed??null,model:String(row.model||''),star:!!row.star,dl:row.dl?1:0,srcLen:String(row.src||'').length,hash:histHash(row.src),thumb:thumb||''};}
   function makeThumb(src){
     if(!src||!/^data:image\//i.test(src))return Promise.resolve('');
     return new Promise(resolve=>{
@@ -6111,6 +6124,7 @@ recoveryUIReady=true;renderRecoveryBackups();
       const im=new Image();im.decoding='async';im.alt='';im.title='seed '+(h.seed??'-')+'\n'+(h.prompt||'');
       if(h.thumb){if(histIO){im.dataset.src=h.thumb;histIO.observe(im)}else im.src=h.thumb;}else{im.style.visibility='hidden';}
       g.appendChild(im);
+      if(h.dl){const bd=document.createElement('span');bd.className='hist-dl';bd.textContent='⤓ 已下载';bd.title='这张图已下载到本地';g.appendChild(bd);}
       if(!manageMode){
         const star=document.createElement('button');star.type='button';star.className='hist-star'+(h.star?' on':'');star.textContent=h.star?'★':'☆';star.title=h.star?'取消收藏':'收藏这张图';star.setAttribute('aria-label',star.title);star.onclick=async ev=>{ev.stopPropagation();await toggleHistStar(h);};g.appendChild(star);
         g.onclick=async()=>{
