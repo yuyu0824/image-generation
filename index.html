@@ -181,6 +181,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 /* ================= 收藏库 v2 ================= */
 #viewLib{grid-template-columns:minmax(0,1fr)}
+#viewWardrobe{grid-template-columns:minmax(0,1fr)}
 #libBrowsePane{min-width:0}
 #libBrowsePane .lib-shell{margin-bottom:0}
 
@@ -277,6 +278,28 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .help-body{font-size:13px;line-height:1.7}
 .help-sec{margin:0 0 16px}
 .help-sec h4{margin:0 0 6px;font-size:13px;color:var(--rose)}
+/* ---------- 衣橱 ---------- */
+.btn.wd-accent{width:auto;padding:4px 10px;font-size:12px;background:linear-gradient(#f6c6d3,#e8a0b4);color:#fff;border-color:var(--rose)}
+.btn.wd-accent:disabled{opacity:.6}
+.wd-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 10px}
+.wd-search{flex:1;min-width:180px}
+.wd-kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wd-kind{border:1px solid var(--line);background:#fffdfe;color:var(--ink2);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+.wd-kind.on{background:linear-gradient(#f6c6d3,#e8a0b4);border-color:var(--rose);color:#fff}
+.wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:10px}
+.wd-card{display:flex;flex-direction:column;gap:0;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0;transition:border-color .16s,box-shadow .16s}
+.wd-card.sel{border-color:var(--rose);box-shadow:0 0 0 2px rgba(224,139,168,.22)}
+.wd-tile{width:42px;height:42px;border-radius:12px;background:linear-gradient(#fff0f5,#ffe1ea);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--rose);flex:none}
+.wd-name{font-size:13px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-text{font-size:11px;color:var(--ink2);line-height:1.45;margin-top:2px;max-height:2.9em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.wd-tags{font-size:10px;color:var(--rose);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd-acts{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.wd-acts .btn{padding:3px 8px;font-size:11px}
+.wd-build{position:sticky;bottom:10px;background:#fff;border:1px solid var(--rose);border-radius:14px;padding:10px 12px;box-shadow:0 8px 22px rgba(190,120,145,.18)}
+#wdEditor{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:#fffdfe}
+#wdEditor label{display:block;margin:8px 0 10px}
+@media (max-width:640px){.wd-grid{grid-template-columns:1fr 1fr}}
+
 .help-kbd{display:inline-block;padding:1px 6px;border:1px solid var(--pink2);border-bottom-width:2px;border-radius:5px;background:#fff;font-size:11px;font-family:ui-monospace,monospace}
 .help-table{width:100%;border-collapse:collapse}
 .help-table td{padding:3px 6px;border-bottom:1px dashed #f2dbe2;vertical-align:top}
@@ -767,6 +790,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <button class="btn navb on" data-v="viewGen">♡ 生图</button>
   <button class="btn navb" data-v="viewInfo">✧ 解析</button>
   <button class="btn navb" data-v="viewLib">✧ 收藏</button>
+  <button class="btn navb" data-v="viewWardrobe">❖ 衣橱</button>
 </div>
 <div class="backup-remind" id="backupRemind" hidden>
   <span id="backupRemindText"></span>
@@ -820,11 +844,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <div class="pane on" id="p-prompt">
-        <div class="flex prompt-row" style="align-items:flex-end"><label style="margin:0">画师串（常驻，自动加在正向最前面）</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveArtistBtn" title="收藏画师串；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrArtist">清空</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end"><label style="margin:0">画师串</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveArtistBtn" title="收藏画师串；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrArtist">清空</button></div></div>
         <textarea id="artistStr" rows="2" style="min-height:56px" placeholder="artist:xxx, [artist:yyy], ..."></textarea>
         <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictPos" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button></div></div>
         <textarea id="prompt" rows="5" placeholder="1girl, pink hair, lace dress, ribbon, soft lighting..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词 (Undesired Content)</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictNeg" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrNeg">一键清空</button></div></div>
+        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictNeg" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrNeg">一键清空</button></div></div>
         <textarea id="negative" rows="3" placeholder="lowres, bad anatomy..."></textarea>
         <div class="row">
           <div><label>反向预设</label>
@@ -1047,6 +1071,32 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <div class="win"><div class="bar">♡ metadata.json<span class="dots"><i></i><i></i><i></i></span></div>
   <div class="body" id="infoOut"><div class="hint">上传后在此显示正向、反向、种子、步数、采样器等全部数据。</div></div></div>
 </div>
+</div>
+<div class="wrap" id="viewWardrobe" style="display:none">
+  <div class="win">
+    <div class="bar">❖ 衣橱<span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="body">
+    <div class="flex" style="align-items:flex-start;flex-wrap:wrap;margin-bottom:6px">
+      <p class="hint" style="flex:1;min-width:200px;margin:0">收集发型、服装、配饰、表情词条；勾选几条拼成造型，一键插进正向词或某个角色词，也可以存成「组合」复用。</p>
+      <button type="button" class="btn sm wd-accent" id="wdNew">＋ 新增</button>
+    </div>
+    <div class="wd-top"><input id="wdSearch" class="wd-search" placeholder="搜索名称 / 词条 / 标签"></div>
+    <div class="wd-kinds" id="wdKinds"></div>
+    <div class="wd-grid" id="wdGrid"></div>
+    <div class="hint" id="wdEmpty" style="display:none">衣橱还是空的，点右上角「＋ 新增」收集第一条。</div>
+    <div class="wd-build" id="wdBuild"></div>
+    <div id="wdEditor" hidden>
+      <div class="flex" style="align-items:center;margin-bottom:6px"><b id="wdEditorTitle">新增词条</b><span class="grow"></span><button type="button" class="btn sm" id="wdCancel">取消</button></div>
+      <div class="row">
+        <label>类型<select id="wdKind"><option value="hairstyle">发型</option><option value="outfit">服装</option><option value="accessory">配饰</option><option value="expression">表情</option><option value="look">组合</option></select></label>
+        <label>名称<input id="wdName" placeholder="例如：银发及腰 / 黑丝吊带"></label>
+      </div>
+      <label>内容词条<textarea id="wdText" rows="3" placeholder="例如：long silver hair, hair down / black camisole, silk stockings"></textarea></label>
+      <label>标签<input id="wdTags" placeholder="用逗号分隔，例如：银发, 长发"></label>
+      <div class="flex" style="gap:8px"><button type="button" class="btn wd-accent" id="wdSave" style="padding:7px 16px;font-size:13px">保存</button></div>
+    </div>
+  </div>
+    </div>
 </div>
 <div class="wrap" id="viewLib" style="display:none">
 <div id="libBrowsePane">
@@ -1285,6 +1335,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </table></div>
       <div class="help-sec"><h4>♡ 收藏与历史</h4>
         <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载；点开大图可「解析 / 下载 / 删除」。多数删除操作可在底部「撤销」。</p></div>
+      <div class="help-sec"><h4>❖ 衣橱</h4><p class="hint">收集发型、服装、配饰和表情词条；勾选几条拼成一个造型，可一键插入正向词或某个角色的正向词，也可以「存为组合」复用。⌘K 搜「衣橱」、点导航「衣橱」或按 Alt+4 打开。</p></div>
     </div>
   </div>
 </div>
@@ -2723,7 +2774,81 @@ $('histCleanModal').addEventListener('click',async e=>{
 
 
 /* ---------- nav / seed ---------- */
-document.querySelectorAll('.navb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.navb').forEach(x=>x.classList.remove('on'));b.classList.add('on');['viewGen','viewInfo','viewLib'].forEach(v=>$(v).style.display=v===b.dataset.v?'':'none')});
+document.querySelectorAll('.navb').forEach(b=>b.onclick=()=>{document.querySelectorAll('.navb').forEach(x=>x.classList.remove('on'));b.classList.add('on');['viewGen','viewInfo','viewLib','viewWardrobe'].forEach(v=>$(v).style.display=v===b.dataset.v?'':'none');if(b.dataset.v==='viewWardrobe')renderWardrobe();});
+
+/* ---------- wardrobe（衣橱）---------- */
+const WD_KEY='ovoWardrobe';
+const WD_KINDS=[['hairstyle','发型','✂'],['outfit','服装','❖'],['accessory','配饰','◈'],['expression','表情','☺'],['look','组合','✧']];
+const wdKindName=k=>{const f=WD_KINDS.find(x=>x[0]===k);return f?f[1]:'其他';};
+const wdKindIcon=k=>{const f=WD_KINDS.find(x=>x[0]===k);return f?f[2]:'•';};
+let wardrobe=loadWardrobe(), wdKindFilter='all', wdSel=new Set();
+function loadWardrobe(){try{const a=JSON.parse(localStorage.getItem(WD_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&(x.name||x.text)):[];}catch(e){return[];}}
+function saveWardrobe(){try{localStorage.setItem(WD_KEY,JSON.stringify(wardrobe));return true;}catch(e){toast('衣橱保存失败：本地存储可能已满，建议先导出备份');return false;}}
+function wdSelItems(){return wardrobe.filter(it=>wdSel.has(it.id));}
+function wdTokens(){return wdSelItems().map(it=>(it.text||it.name||'').trim()).filter(Boolean);}
+function wdFiltered(){const q=($('wdSearch')?$('wdSearch').value:'').trim().toLowerCase();return wardrobe.filter(it=>(wdKindFilter==='all'||it.kind===wdKindFilter)&&(!q||((it.name||'')+' '+(it.text||'')+' '+(it.tags||[]).join(' ')).toLowerCase().includes(q)));}
+function toggleWdSel(id){if(wdSel.has(id))wdSel.delete(id);else wdSel.add(id);renderWardrobe();}
+function appendUnique(base,add){const have=new Set((base||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean));const out=[];(add||[]).forEach(raw=>String(raw||'').split(',').forEach(part=>{const t=part.trim();if(!t)return;const k=t.toLowerCase();if(have.has(k))return;have.add(k);out.push(t);}));const b=(base||'').replace(/[,\s]+$/,'');if(!out.length)return b;return b?b+', '+out.join(', '):out.join(', ');}
+function renderWardrobe(){
+  const box=$('wdGrid'); if(!box)return;
+  const kbox=$('wdKinds');
+  if(kbox){kbox.innerHTML=[['all','全部']].concat(WD_KINDS.map(k=>[k[0],k[1]])).map(([k,n])=>'<button type="button" class="wd-kind'+(wdKindFilter===k?' on':'')+'" data-k="'+k+'">'+n+'</button>').join('');
+    kbox.querySelectorAll('.wd-kind').forEach(b=>b.onclick=()=>{wdKindFilter=b.dataset.k;renderWardrobe();});}
+  const rows=wdFiltered();
+  box.innerHTML='';
+  if($('wdEmpty'))$('wdEmpty').style.display=rows.length?'none':'';
+  rows.forEach(it=>{
+    const d=document.createElement('div');d.className='wd-card'+(wdSel.has(it.id)?' sel':'');d.dataset.id=it.id;
+    d.innerHTML='<div class="flex" style="gap:8px;align-items:flex-start"><div class="wd-tile">'+wdKindIcon(it.kind)+'</div><div style="min-width:0;flex:1"><div class="wd-name">'+esc(it.name||'')+'</div><div class="wd-text">'+esc(it.text||'')+'</div><div class="wd-tags">'+esc((it.tags||[]).map(t=>'#'+t).join(' ')||wdKindName(it.kind))+'</div></div></div><div class="wd-acts"><button type="button" class="btn sm'+(wdSel.has(it.id)?' wd-accent':'')+'" data-a="pick">'+(wdSel.has(it.id)?'✓ 已选':'选中')+'</button><button type="button" class="btn sm" data-a="edit">编辑</button><button type="button" class="btn sm" data-a="del">删除</button></div>';
+    d.querySelector('[data-a="pick"]').onclick=e=>{e.stopPropagation();toggleWdSel(it.id);};
+    d.querySelector('[data-a="edit"]').onclick=e=>{e.stopPropagation();openWdEditor(it);};
+    d.querySelector('[data-a="del"]').onclick=e=>{e.stopPropagation();if(!confirm('删除「'+(it.name||'未命名')+'」？'))return;wardrobe=wardrobe.filter(x=>x.id!==it.id);wdSel.delete(it.id);saveWardrobe();renderWardrobe();toast('已删除');};
+    box.appendChild(d);
+  });
+  renderWdBuild();
+}
+function renderWdBuild(){
+  const box=$('wdBuild');if(!box)return;const items=wdSelItems();
+  box.style.display=items.length?'':'none';
+  if(!items.length){box.innerHTML='';return;}
+  const charOpts=(chars||[]).map((c,i)=>'<option value="'+i+'">角色 '+(i+1)+(c.note?' · '+esc(c.note):'')+'</option>').join('');
+  box.innerHTML='<div class="flex" style="align-items:center;gap:8px;flex-wrap:wrap"><b>已选 '+items.length+' 条</b><span class="hint" style="flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(items.map(x=>x.name||x.text).join(' + '))+'</span></div><div class="flex" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm wd-accent" id="wdInsertPrompt">插入正向词</button><select id="wdCharSel" style="width:auto;max-width:180px">'+charOpts+'</select><button type="button" class="btn sm" id="wdInsertChar">插入角色词</button><button type="button" class="btn sm" id="wdSaveLook">存为组合</button><button type="button" class="btn sm" id="wdClearSel">清空选择</button></div>';
+  $('wdInsertPrompt').onclick=wdInsertPrompt;
+  $('wdInsertChar').onclick=wdInsertChar;
+  $('wdSaveLook').onclick=wdSaveLook;
+  $('wdClearSel').onclick=()=>{wdSel.clear();renderWardrobe();};
+}
+function wdInsertPrompt(){const t=wdTokens();if(!t.length)return;const el=$('prompt');el.value=appendUnique(el.value||'',t);saveCfg();el.focus();toast('已插入 '+t.length+' 条词条到正向词');}
+function wdInsertChar(){const t=wdTokens();if(!t.length)return;const sel=$('wdCharSel');const i=sel?+sel.value:0;if(!chars[i])return toast('先在「角色」页添加角色');chars[i].p=appendUnique(chars[i].p||'',t);renderChars();saveCfg();toast('已插入到角色 '+(i+1)+' 的正向词');}
+function wdSaveLook(){const t=wdTokens();if(!t.length)return;openWdEditor(null,{kind:'look',name:wdSelItems().map(x=>x.name||'词条').join(' + ').slice(0,40),text:t.join(', ')});}
+function openWdEditor(it,prefill){
+  const box=$('wdEditor');if(!box)return;const p=prefill||{};
+  box.hidden=false;box._editId=it?it.id:null;
+  $('wdEditorTitle').textContent=it?'编辑词条':'新增词条';
+  $('wdKind').value=it?(it.kind||'hairstyle'):(p.kind||'hairstyle');
+  $('wdName').value=it?(it.name||''):(p.name||'');
+  $('wdText').value=it?(it.text||''):(p.text||'');
+  $('wdTags').value=it?((it.tags||[]).join(', ')):'';
+  $('wdName').focus();
+  try{box.scrollIntoView({block:'nearest'});}catch(e){}
+}
+function wdEditorHide(){const box=$('wdEditor');if(box){box.hidden=true;box._editId=null;}}
+function wdEditorSave(){
+  const name=$('wdName').value.trim(),text=$('wdText').value.trim();
+  if(!name&&!text)return toast('至少填写名称或内容');
+  const tags=$('wdTags').value.split(/[,，]/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+  const kind=$('wdKind').value,id=$('wdEditor')._editId,now=Date.now();
+  if(id){const it=wardrobe.find(x=>x.id===id);if(it)Object.assign(it,{kind,name:name||it.name,text,tags,time:now});toast('已更新');}
+  else{wardrobe.unshift({id:'w'+now+Math.random().toString(36).slice(2,6),kind,name:name||text.slice(0,14),text,tags,time:now,uses:0});toast('已加入衣橱');}
+  wdEditorHide();$('wdName').value='';$('wdText').value='';$('wdTags').value='';
+  saveWardrobe();renderWardrobe();
+}
+if($('wdNew'))$('wdNew').onclick=()=>openWdEditor(null);
+if($('wdSearch'))$('wdSearch').oninput=renderWardrobe;
+if($('wdSave'))$('wdSave').onclick=wdEditorSave;
+if($('wdCancel'))$('wdCancel').onclick=wdEditorHide;
+if($('wdEditor'))$('wdEditor').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();wdEditorHide();}});
+renderWardrobe();
 $('randSeed').onclick=()=>{$('seed').value=Math.floor(Math.random()*4294967295);toast('已随机种子 '+$('seed').value)};
 
 /* ---------- strip metadata (PNG无损重编码，清除文本块与Alpha隐写) ---------- */
@@ -6260,6 +6385,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     {id:'view-gen',icon:'♡',label:'切换到生图',tag:'视图',hint:'Alt+1',kw:'view generate 生图 画图 首页 home'},
     {id:'view-info',icon:'✧',label:'切换到解析',tag:'视图',hint:'Alt+2',kw:'view inspect 解析 反推 info'},
     {id:'view-lib',icon:'▦',label:'切换到收藏',tag:'视图',hint:'Alt+3',kw:'view library 收藏 灵感 画廊 lib'},
+    {id:'view-wardrobe',icon:'❖',label:'切换到衣橱',tag:'视图',hint:'Alt+4',kw:'wardrobe closet outfit hairstyle 衣橱 服装 发型 配饰'},
     {id:'gen',icon:'✦',label:'生成图像',tag:'生成',hint:'Ctrl+Enter',kw:'generate run 生成 开始 出图 取消 停止 cancel stop'},
     {id:'gen-queue',icon:'☰',label:'打开生成任务队列',tag:'生成',kw:'queue batch 队列 批量 连发 任务'},
     {id:'download',icon:'⇩',label:'下载当前图',tag:'图片',kw:'download save 下载 保存 图片'},
@@ -6292,6 +6418,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     'view-gen':()=>go('viewGen'),
     'view-info':()=>go('viewInfo'),
     'view-lib':()=>go('viewLib'),
+    'view-wardrobe':()=>go('viewWardrobe'),
     'gen':()=>{if(isBusy()){if(genAbort)genAbort.abort();}else click('gen');},
     'gen-queue':()=>click('genQueueBtn'),
     'download':()=>click('dl'),
@@ -6432,8 +6559,8 @@ recoveryUIReady=true;renderRecoveryBackups();
       (document.activeElement===input?$id('cmdClose'):input).focus();
       return;
     }
-    if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['1','2','3'].includes(e.key)){
-      e.preventDefault();go(e.key==='1'?'viewGen':e.key==='2'?'viewInfo':'viewLib');return;
+    if(e.altKey&&!e.ctrlKey&&!e.metaKey&&['1','2','3','4'].includes(e.key)){
+      e.preventDefault();go(e.key==='1'?'viewGen':e.key==='2'?'viewInfo':e.key==='3'?'viewLib':'viewWardrobe');return;
     }
     if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
       if(open||hasModal()){e.preventDefault();e.stopImmediatePropagation();return;}
