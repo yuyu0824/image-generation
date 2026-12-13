@@ -704,6 +704,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .head-tool{border:1px dashed #e2b8c7;background:#fffdfd;color:#b06a83;border-radius:999px;padding:3px 10px;font-size:12px;line-height:1.5;cursor:pointer;font-family:inherit}
 .head-tool:hover{background:#fff2f6;border-color:var(--rose);color:var(--rose)}
 .head-tool span{margin-left:4px}
+.head-tool.on{background:#fbe3ea;border-color:var(--rose);color:var(--rose)}
 @media(max-width:640px){
  header{padding:44px 12px 6px}
  .head-tools{position:absolute;right:8px;top:8px;gap:5px}
@@ -782,6 +783,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <div class="head-tools">
     <button class="head-tool" type="button" id="cmdOpenBtn" title="命令面板（Ctrl/Cmd+K）" aria-label="命令面板">⌘<span>命令</span></button>
     <button class="head-tool" type="button" id="helpBtn" title="帮助与快捷键（?）" aria-label="帮助与快捷键">?<span>帮助</span></button>
+    <button class="head-tool" type="button" id="dlDirBtn" title="下载目录：未设置，点按选择文件夹；设置后下载直接存入，不再逐个询问" aria-label="下载目录">⇩<span>目录</span></button>
   </div>
   <h1>OVO NovelAI</h1>
   <p>♡ ovo novelai 生图 · dreamy image studio ♡</p>
@@ -1326,6 +1328,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
+        <p class="hint">右上角「⇩ 目录」可一次性设置保存文件夹（Chrome / Edge 支持），之后下载会直接存进去、不再逐个询问；Shift+点击该按钮可清除设置。未设置或浏览器不支持时，会弹出另存为，或退回浏览器默认下载目录。</p>
         <p class="hint">顶部提醒条会在「从未备份 / 超过 7 天未备份 / 存储占用超 80%」时出现；收藏改动会额外镜像到 IndexedDB，本地存储写满也不会丢最新改动。</p></div>
       <div class="help-sec"><h4>❢ 常见报错</h4><table class="help-table">
         <tr><td>reference images must be base64 data URLs</td><td>接口要求图片带 data: 前缀，程序已自动转换并重试一次；若仍失败，说明该接口不支持这种图生图。</td></tr>
@@ -1809,6 +1812,63 @@ async function fetchWithTimeout(input,options={}){
 }
 window.fetch=fetchWithTimeout;
 function downloadBlob(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);}
+const SAVE_PNG=[{description:'PNG 图片',accept:{'image/png':['.png']}}];
+const SAVE_ZIP=[{description:'ZIP 压缩包',accept:{'application/zip':['.zip']}}];
+async function pickSaveTarget(name,types){if(!window.showSaveFilePicker)return null;try{return await window.showSaveFilePicker({suggestedName:name,types});}catch(e){return e&&e.name==='AbortError'?'cancel':null;}}
+async function saveWithPicker(name,types,produce){
+  const h=await pickSaveTarget(name,types);
+  if(h==='cancel')return {ok:false,cancel:true};
+  if(h){try{const w=await h.createWritable();const blob=await produce();await w.write(blob);await w.close();return {ok:true};}catch(e){if(e&&e.name==='AbortError')return {ok:false,cancel:true};}}
+  const blob=await produce();
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  return {ok:true,fallback:true};
+}
+const DLDIR_DB='ovo-fsdir';
+let dlDirHandle=null;
+function openDlDirDb(){return new Promise((res,rej)=>{const r=indexedDB.open(DLDIR_DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function dlDirStored(){try{const d=await openDlDirDb();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('dlDir');q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error);});}catch(e){return null;}}
+async function dlDirStore(handle){try{const d=await openDlDirDb();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').put(handle,'dlDir');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});return true;}catch(e){return false;}}
+async function dlDirForget(){try{const d=await openDlDirDb();await new Promise((res,rej)=>{const tx=d.transaction('kv','readwrite');tx.objectStore('kv').delete('dlDir');tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);});}catch(e){}}
+async function ensureDirPerm(handle){if(!handle)return null;try{const q=await handle.queryPermission({mode:'readwrite'});if(q==='granted')return handle;if(q==='prompt'){const p=await handle.requestPermission({mode:'readwrite'});if(p==='granted')return handle;}}catch(e){}return null;}
+async function uniqueDirName(dir,name){
+  const m=String(name).match(/^(.*?)(.[a-z0-9]+)?$/i);const base=m[1],ext=m[2]||'';
+  let n=name;
+  for(let i=1;i<500;i++){try{await dir.getFileHandle(n);n=base+' ('+i+')'+ext;}catch(e){return n;}}
+  return n;
+}
+async function saveImage(name,types,produce){
+  if(dlDirHandle){
+    const dir=await ensureDirPerm(dlDirHandle);
+    if(dir){
+      const blob=await produce();
+      try{
+        const target=await uniqueDirName(dir,name);
+        const fh=await dir.getFileHandle(target,{create:true});
+        const w=await fh.createWritable();await w.write(blob);await w.close();
+        return {ok:true,direct:true};
+      }catch(e){if(e&&e.name==='AbortError')return {ok:false,cancel:true};}
+      const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      return {ok:true,fallback:true};
+    }
+  }
+  return saveWithPicker(name,types,produce);
+}
+function renderDlDirBtn(){const b=document.getElementById('dlDirBtn');if(!b)return;b.classList.toggle('on',!!dlDirHandle);b.title=dlDirHandle?'下载目录：'+(dlDirHandle.name||'已设置')+'（点按更换，Shift+点击清除）':'下载目录：未设置，点按选择文件夹；设置后下载直接存入，不再逐个询问';}
+(function(){
+  const btn=document.getElementById('dlDirBtn');if(!btn)return;
+  btn.addEventListener('click',async(ev)=>{
+    if(!window.showDirectoryPicker){toast('当前浏览器不支持设置下载目录（需 Chrome / Edge）；可改用浏览器设置里的「下载前询问保存位置」');return;}
+    if(ev.shiftKey){dlDirHandle=null;await dlDirForget();renderDlDirBtn();toast('已清除下载目录，之后下载会询问保存位置');return;}
+    try{
+      const dir=await window.showDirectoryPicker({mode:'readwrite'});
+      dlDirHandle=dir;
+      const saved=await dlDirStore(dir);
+      renderDlDirBtn();
+      toast('下载目录已设为「'+(dir.name||'所选文件夹')+'」'+(saved?'，之后下载会直接存进去':'；本机保存失败，刷新后请重新设置'));
+    }catch(e){if(e&&e.name!=='AbortError')toast('设置失败：'+e.message,5000);}
+  });
+  dlDirStored().then(x=>{if(x){dlDirHandle=x;renderDlDirBtn();}});
+})();
 
 const toast=(m,t=2600)=>{const e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',t)};
 /* ---------- 灵感收藏库系统 ---------- */
@@ -2606,15 +2666,15 @@ $('modalAnalyze').onclick = (e) => {
   inspect(src);
   toast('已转到解析页');
 };
-$('modalDownload').onclick = (e) => {
+$('modalDownload').onclick = async (e) => {
   e.stopPropagation();
   const rec=modalHistoryRecord();if(!rec||!rec.src)return;
-  const a=document.createElement('a');
-  a.href=rec.src;
-  a.download='OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png';
-  a.click();
-  histMarkDownloaded(rec.id);
-  toast('已下载图片');
+  try{
+    const r=await saveImage('OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png',SAVE_PNG,async()=>{const b=await fetch(rec.src);return b.blob();});
+    if(!r.ok){toast('已取消保存');return;}
+    histMarkDownloaded(rec.id);
+    toast(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置');
+  }catch(err){toast('下载失败：'+err.message,5000);}
 };
 $('modalDelete').onclick = async (e) => {
   e.stopPropagation();
@@ -2624,7 +2684,7 @@ $('modalDelete').onclick = async (e) => {
   try{await deleteHistIds(new Set([id]));toast('已删除，可在底部撤销');}
   catch(err){toast('删除失败：'+err.message,5000);}
 };
-$('dl').onclick=()=>{if(!current[curIdx])return;const a=document.createElement('a');a.href=current[curIdx];a.download='OVO_'+(lastSeed||Date.now())+'.png';a.click();const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id)};
+$('dl').onclick=async()=>{if(!current[curIdx])return;const name='OVO_'+(lastSeed||Date.now())+'.png';try{const r=await saveImage(name,SAVE_PNG,async()=>{const b=await fetch(current[curIdx]);return b.blob();});if(!r.ok){toast('已取消保存');return;}const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id);toast(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置');}catch(err){toast('下载失败：'+err.message,5000);}};
 function histMarkDownloaded(id){
   const nid=Number(id);if(!nid||!isFinite(nid))return;
   try{
@@ -2746,40 +2806,31 @@ $('histCleanModal').addEventListener('click',async e=>{
 
   $('dlSel').onclick=async()=>{
   if(!selIds.size)return toast('请先勾选要下载的图片');
+  const ids=[...selIds];
+  const zipName='OVO_batch_'+Date.now()+'.zip';
+  let cnt=0;
   toast('正在打包，请稍候...', 4000);
   try {
-    await loadJSZip();
-    const zip = new JSZip();
-    const database=await waitDB();const st = database.transaction('h').objectStore('h');
-    
-    // 读取所有历史记录
-    const all = await new Promise((resolve,reject) => {
-      const req=st.getAll();req.onsuccess=e=>resolve(e.target.result);req.onerror=()=>reject(req.error);
+    const r=await saveImage(zipName,SAVE_ZIP,async()=>{
+      await loadJSZip();
+      const zip = new JSZip();
+      const database=await waitDB();const st = database.transaction('h').objectStore('h');
+      const all = await new Promise((resolve,reject) => {
+        const req=st.getAll();req.onsuccess=e=>resolve(e.target.result);req.onerror=()=>reject(req.error);
+      });
+      const toDl = all.filter(h => ids.includes(h.id));
+      if(!toDl.length)throw new Error('勾选的图片已不在历史里');
+      cnt = toDl.length;
+      for(const h of toDl){
+        const blob = await (await fetch(h.src)).blob();
+        const name = `OVO_${h.seed ?? 'unknown'}_${h.id}_${h.t || Date.now()}.png`;
+        zip.file(name, blob);
+      }
+      return await zip.generateAsync({type:"blob"});
     });
-    
-    // 过滤出勾选的图片
-    const toDl = all.filter(h => selIds.has(h.id));
-    let count = 0;
-    
-    // 循环把图片塞进 ZIP
-    for(const h of toDl){
-      const blob = await (await fetch(h.src)).blob();
-      // 用 种子_时间 命名，方便区分
-      const name = `OVO_${h.seed ?? 'unknown'}_${h.id}_${h.t || Date.now()}.png`;
-      zip.file(name, blob);
-      count++;
-    }
-    
-    // 生成并下载 ZIP
-    const content = await zip.generateAsync({type:"blob"});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(content);
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-    a.download = `OVO_batch_${Date.now()}.zip`;
-    a.click();
-    
-    toDl.forEach(x=>histMarkDownloaded(x.id));
-    toast(`✓ 成功打包下载 ${count} 张图片`);
+    if(!r.ok){toast('已取消保存');return;}
+    ids.forEach(x=>histMarkDownloaded(x));
+    toast(`✓ 成功打包下载 ${cnt} 张图片`);
   } catch(e) {
     toast('打包下载失败: ' + e.message);
   }
@@ -2872,7 +2923,7 @@ async function cleanBlob(src){
   for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3]/255;for(let k=0;k<3;k++)d.data[i+k]=Math.round(d.data[i+k]*a+255*(1-a));d.data[i+3]=255;}x.putImageData(d,0,0);
   return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('PNG 编码失败')),'image/png'));
 }
-async function dlClean(src,name){if(!src)return toast('没有图片');const b=await cleanBlob(src);const a=document.createElement('a');a.href=URL.createObjectURL(b);setTimeout(()=>URL.revokeObjectURL(a.href),60000);a.download=name||('OVO_clean_'+Date.now()+'.png');a.click();toast('已重编码并清除文本与 Alpha 隐写（透明区域已合成白底）')}
+async function dlClean(src,name){if(!src)return toast('没有图片');name=name||('OVO_clean_'+Date.now()+'.png');try{const r=await saveImage(name,SAVE_PNG,()=>cleanBlob(src));if(!r.ok){toast('已取消保存');return;}toast('已重编码并清除文本与 Alpha 隐写（透明区域已合成白底）')}catch(e){toast('保存失败：'+e.message,5000)}}
 $('dlClean').onclick=()=>dlClean(current[curIdx]).catch(e=>toast('净图下载失败：'+(e.message||'图片不可用'),5000));
 
 /* ---------- inspector ---------- */
