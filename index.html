@@ -705,6 +705,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .head-tool:hover{background:#fff2f6;border-color:var(--rose);color:var(--rose)}
 .head-tool span{margin-left:4px}
 .head-tool.on{background:#fbe3ea;border-color:var(--rose);color:var(--rose)}
+.dl-preview{position:fixed;inset:0;z-index:2500;background:rgba(52,24,34,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px}
+.dl-preview[hidden]{display:none}
+.dl-preview img{max-width:94vw;max-height:74vh;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);background:#fff}
+.dl-preview-tip{color:#fff;font-size:12px;line-height:1.75;text-align:center;max-width:92vw}
+.dl-preview-acts{display:flex;gap:10px}
 @media(max-width:640px){
  header{padding:44px 12px 6px}
  .head-tools{position:absolute;right:8px;top:8px;gap:5px}
@@ -1328,7 +1333,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
-        <p class="hint">右上角「⇩ 目录」可一次性设置保存文件夹（Chrome / Edge 支持），之后下载会直接存进去、不再逐个询问；Shift+点击该按钮可清除设置。未设置或浏览器不支持时，会弹出另存为，或退回浏览器默认下载目录。</p>
+        <p class="hint">右上角「⇩ 目录」可一次性设置保存文件夹（Chrome / Edge 支持），之后下载会直接存进去、不再逐个询问；Shift+点击该按钮可清除设置。未设置或浏览器不支持时，会弹出另存为，或退回浏览器默认下载目录。<br>注意：在 WebToApp 等 App 内置浏览器（Android WebView）里，网页没有写相册 / 下载目录的权限，点下载会弹出大图预览，请长按图片选「保存图片」；批量打包下载需在系统浏览器中打开本页。</p>
         <p class="hint">顶部提醒条会在「从未备份 / 超过 7 天未备份 / 存储占用超 80%」时出现；收藏改动会额外镜像到 IndexedDB，本地存储写满也不会丢最新改动。</p></div>
       <div class="help-sec"><h4>❢ 常见报错</h4><table class="help-table">
         <tr><td>reference images must be base64 data URLs</td><td>接口要求图片带 data: 前缀，程序已自动转换并重试一次；若仍失败，说明该接口不支持这种图生图。</td></tr>
@@ -1851,8 +1856,44 @@ async function saveImage(name,types,produce){
       return {ok:true,fallback:true};
     }
   }
-  return saveWithPicker(name,types,produce);
+  if(window.showSaveFilePicker){
+    try{
+      const target=await window.showSaveFilePicker({suggestedName:name,types:types});
+      const blob=await produce();
+      const w=await target.createWritable();await w.write(blob);await w.close();
+      return {ok:true};
+    }catch(e){
+      if(e&&e.name==='AbortError'&&!isWebViewApp())return {ok:false,cancel:true};
+    }
+  }
+  const blob=await produce();
+  if(isWebViewApp()){
+    if(types===SAVE_ZIP){toast('当前 App 不支持打包下载，请在系统浏览器打开本页再批量下载',5200);return {ok:false,unsupported:true};}
+    if(showDlPreview(blob))return {ok:true,preview:true};
+  }
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  return {ok:true,fallback:true};
 }
+function isWebViewApp(){const ua=navigator.userAgent||'';return /Android/i.test(ua)&&/;\s*wv\)/.test(ua);}
+function showDlPreview(blob){
+  const m=document.getElementById('dlPreview'),im=document.getElementById('dlPreviewImg');
+  if(!m||!im||!blob)return false;
+  if(m.dataset.url)URL.revokeObjectURL(m.dataset.url);
+  const u=URL.createObjectURL(blob);m.dataset.url=u;im.src=u;m.hidden=false;
+  return true;
+}
+function closeDlPreview(){
+  const m=document.getElementById('dlPreview'),im=document.getElementById('dlPreviewImg');
+  if(!m)return;m.hidden=true;
+  if(m.dataset.url){URL.revokeObjectURL(m.dataset.url);delete m.dataset.url;}
+  if(im)im.removeAttribute('src');
+}
+(function(){
+  const m=document.getElementById('dlPreview');if(!m)return;
+  m.addEventListener('click',e=>{if(e.target===m)closeDlPreview();});
+  const b=document.getElementById('dlPreviewClose');
+  if(b)b.addEventListener('click',closeDlPreview);
+})();
 function renderDlDirBtn(){const b=document.getElementById('dlDirBtn');if(!b)return;b.classList.toggle('on',!!dlDirHandle);b.title=dlDirHandle?'下载目录：'+(dlDirHandle.name||'已设置')+'（点按更换，Shift+点击清除）':'下载目录：未设置，点按选择文件夹；设置后下载直接存入，不再逐个询问';}
 (function(){
   const btn=document.getElementById('dlDirBtn');if(!btn)return;
@@ -2671,9 +2712,9 @@ $('modalDownload').onclick = async (e) => {
   const rec=modalHistoryRecord();if(!rec||!rec.src)return;
   try{
     const r=await saveImage('OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png',SAVE_PNG,async()=>{const b=await fetch(rec.src);return b.blob();});
-    if(!r.ok){toast('已取消保存');return;}
+    if(!r.ok){if(r.cancel)toast('已取消保存');return;}
     histMarkDownloaded(rec.id);
-    toast(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置');
+    toast(r.preview?'已显示图片：长按保存到相册':(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置'));
   }catch(err){toast('下载失败：'+err.message,5000);}
 };
 $('modalDelete').onclick = async (e) => {
@@ -2684,7 +2725,7 @@ $('modalDelete').onclick = async (e) => {
   try{await deleteHistIds(new Set([id]));toast('已删除，可在底部撤销');}
   catch(err){toast('删除失败：'+err.message,5000);}
 };
-$('dl').onclick=async()=>{if(!current[curIdx])return;const name='OVO_'+(lastSeed||Date.now())+'.png';try{const r=await saveImage(name,SAVE_PNG,async()=>{const b=await fetch(current[curIdx]);return b.blob();});if(!r.ok){toast('已取消保存');return;}const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id);toast(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置');}catch(err){toast('下载失败：'+err.message,5000);}};
+$('dl').onclick=async()=>{if(!current[curIdx])return;const name='OVO_'+(lastSeed||Date.now())+'.png';try{const r=await saveImage(name,SAVE_PNG,async()=>{const b=await fetch(current[curIdx]);return b.blob();});if(!r.ok){if(r.cancel)toast('已取消保存');return;}const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id);toast(r.preview?'已显示图片：长按保存到相册':(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置'));}catch(err){toast('下载失败：'+err.message,5000);}};
 function histMarkDownloaded(id){
   const nid=Number(id);if(!nid||!isFinite(nid))return;
   try{
@@ -2828,7 +2869,7 @@ $('histCleanModal').addEventListener('click',async e=>{
       }
       return await zip.generateAsync({type:"blob"});
     });
-    if(!r.ok){toast('已取消保存');return;}
+    if(!r.ok){if(r.cancel)toast('已取消保存');return;}
     ids.forEach(x=>histMarkDownloaded(x));
     toast(`✓ 成功打包下载 ${cnt} 张图片`);
   } catch(e) {
@@ -2923,7 +2964,7 @@ async function cleanBlob(src){
   for(let i=0;i<d.data.length;i+=4){const a=d.data[i+3]/255;for(let k=0;k<3;k++)d.data[i+k]=Math.round(d.data[i+k]*a+255*(1-a));d.data[i+3]=255;}x.putImageData(d,0,0);
   return await new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('PNG 编码失败')),'image/png'));
 }
-async function dlClean(src,name){if(!src)return toast('没有图片');name=name||('OVO_clean_'+Date.now()+'.png');try{const r=await saveImage(name,SAVE_PNG,()=>cleanBlob(src));if(!r.ok){toast('已取消保存');return;}toast('已重编码并清除文本与 Alpha 隐写（透明区域已合成白底）')}catch(e){toast('保存失败：'+e.message,5000)}}
+async function dlClean(src,name){if(!src)return toast('没有图片');name=name||('OVO_clean_'+Date.now()+'.png');try{const r=await saveImage(name,SAVE_PNG,()=>cleanBlob(src));if(!r.ok){if(r.cancel)toast('已取消保存');return;}toast(r.preview?'已显示图片：长按保存到相册':'已重编码并清除文本与 Alpha 隐写（透明区域已合成白底）')}catch(e){toast('保存失败：'+e.message,5000)}}
 $('dlClean').onclick=()=>dlClean(current[curIdx]).catch(e=>toast('净图下载失败：'+(e.message||'图片不可用'),5000));
 
 /* ---------- inspector ---------- */
@@ -6711,5 +6752,10 @@ recoveryUIReady=true;renderRecoveryBackups();
 })();
 
 </script>
+<div class="dl-preview" id="dlPreview" hidden>
+  <img id="dlPreviewImg" alt="图片预览">
+  <div class="dl-preview-tip">当前是 App 内置浏览器，网页不能直接写入相册 / 下载目录。<br>请长按图片选择「保存图片」，即可存到相册或下载文件夹。</div>
+  <div class="dl-preview-acts"><button type="button" class="btn sm" id="dlPreviewClose">关闭</button></div>
+</div>
 </body>
 </html>
