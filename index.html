@@ -1571,7 +1571,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.2</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.3</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -1917,14 +1917,7 @@ function dlPreviewTrySave(){
     fr.onload=()=>{
       a.href=String(fr.result);a.download=name;a.rel='noopener';
       document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>{
-        try{
-          const u=URL.createObjectURL(blob);
-          const b=document.createElement('a');b.href=u;b.download=name;b.click();
-          setTimeout(()=>URL.revokeObjectURL(u),60000);
-        }catch(e){}
-      },600);
-      toast('已尝试保存；若没存下，请用系统浏览器打开本页',4600);
+      toast('已保存到 App 的下载目录',4200);
     };
     fr.onerror=()=>toast('读取图片失败，请用系统浏览器打开本页',4600);
     fr.readAsDataURL(blob);
