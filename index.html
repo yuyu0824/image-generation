@@ -1284,7 +1284,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <tr><td>Vibe 参考图不生效</td><td>NAI5 不支持 Vibe Transfer，请切回 4.5，或在 V5 上使用「精确参照 / 原图重绘」。</td></tr>
       </table></div>
       <div class="help-sec"><h4>♡ 收藏与历史</h4>
-        <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载。多数删除操作可在底部「撤销」。</p></div>
+        <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载；点开大图可「解析 / 下载 / 删除」。多数删除操作可在底部「撤销」。</p></div>
     </div>
   </div>
 </div>
@@ -1518,6 +1518,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
     <img id="modalImg">
     <div class="modal-actions" id="modalActions" hidden>
       <button type="button" class="btn sm" id="modalAnalyze">✧ 解析</button>
+      <button type="button" class="btn sm" id="modalDownload">⤓ 下载</button>
       <button type="button" class="btn sm danger" id="modalDelete">✕ 删除</button>
     </div>
   </div>
@@ -2552,6 +2553,15 @@ $('modalAnalyze').onclick = (e) => {
   document.querySelector('[data-v="viewInfo"]').click();
   inspect(src);
   toast('已转到解析页');
+};
+$('modalDownload').onclick = (e) => {
+  e.stopPropagation();
+  const rec=modalHistoryRecord();if(!rec||!rec.src)return;
+  const a=document.createElement('a');
+  a.href=rec.src;
+  a.download='OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png';
+  a.click();
+  toast('已下载图片');
 };
 $('modalDelete').onclick = async (e) => {
   e.stopPropagation();
