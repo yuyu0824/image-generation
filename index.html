@@ -1572,7 +1572,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.7</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.8</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -1843,7 +1843,7 @@ async function uniqueDirName(dir,name){
   for(let i=1;i<500;i++){try{await dir.getFileHandle(n);n=base+' ('+i+')'+ext;}catch(e){return n;}}
   return n;
 }
-async function saveImage(name,types,produce){
+async function saveImage(name,types,produce,histId){
   if(dlDirHandle){
     const dir=await ensureDirPerm(dlDirHandle);
     if(dir){
@@ -1871,7 +1871,7 @@ async function saveImage(name,types,produce){
   const blob=await produce();
   if(isAppLike()){
     if(types===SAVE_ZIP){toast('当前 App 不支持打包下载，请在系统浏览器打开本页再批量下载',5200);return {ok:false,unsupported:true};}
-    if(showDlPreview(blob))return {ok:true,preview:true};
+    if(showDlPreview(blob,histId))return {ok:true,preview:true};
   }
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);
   return {ok:true,fallback:true};
@@ -1885,16 +1885,17 @@ function isAppLike(){
   return false;
 }
 function isDesktopChrome(){const ua=navigator.userAgent||'';return !isAppLike()&&/Windows NT|Macintosh|CrOS|X11/.test(ua)&&!/Mobile/i.test(ua);}
-function showDlPreview(blob){
+function showDlPreview(blob,histId){
   const m=document.getElementById('dlPreview'),im=document.getElementById('dlPreviewImg');
   if(!m||!im||!blob)return false;
   if(m.dataset.url)URL.revokeObjectURL(m.dataset.url);
-  const u=URL.createObjectURL(blob);m.dataset.url=u;m._blob=blob;im.src=u;m.hidden=false;
+  const u=URL.createObjectURL(blob);m.dataset.url=u;m._blob=blob;m._histId=histId==null?null:histId;im.src=u;m.hidden=false;
   return true;
 }
 function closeDlPreview(){
   const m=document.getElementById('dlPreview'),im=document.getElementById('dlPreviewImg');
   if(!m)return;m.hidden=true;
+  m._histId=null;
   if(m.dataset.url){URL.revokeObjectURL(m.dataset.url);delete m.dataset.url;}
   if(im)im.removeAttribute('src');
 }
@@ -1918,6 +1919,8 @@ function dlPreviewTrySave(){
     fr.onload=()=>{
       a.href=String(fr.result);a.download=name;a.rel='noopener';
       document.body.appendChild(a);a.click();a.remove();
+      const hid=m._histId;
+      if(hid!=null){try{histMarkDownloaded(hid);}catch(e){}}
       toast('已保存到 App 的下载目录',4200);
     };
     fr.onerror=()=>toast('读取图片失败，请用系统浏览器打开本页',4600);
@@ -2753,9 +2756,9 @@ $('modalDownload').onclick = async (e) => {
   e.stopPropagation();
   const rec=modalHistoryRecord();if(!rec||!rec.src)return;
   try{
-    const r=await saveImage('OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png',SAVE_PNG,async()=>{const b=await fetch(rec.src);return b.blob();});
+    const r=await saveImage('OVO_'+(rec.seed!=null?rec.seed:rec.id)+'.png',SAVE_PNG,async()=>{const b=await fetch(rec.src);return b.blob();},rec.id);
     if(!r.ok){if(r.cancel)toast('已取消保存');return;}
-    histMarkDownloaded(rec.id);
+    if(!r.preview)histMarkDownloaded(rec.id);
     toast(r.preview?'已显示图片：长按保存到相册':(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置'));
   }catch(err){toast('下载失败：'+err.message,5000);}
 };
@@ -2767,7 +2770,7 @@ $('modalDelete').onclick = async (e) => {
   try{await deleteHistIds(new Set([id]));toast('已删除，可在底部撤销');}
   catch(err){toast('删除失败：'+err.message,5000);}
 };
-$('dl').onclick=async()=>{if(!current[curIdx])return;const name='OVO_'+(lastSeed||Date.now())+'.png';try{const r=await saveImage(name,SAVE_PNG,async()=>{const b=await fetch(current[curIdx]);return b.blob();});if(!r.ok){if(r.cancel)toast('已取消保存');return;}const rec=previewSource==='gallery'&&currentRecords?currentRecords[curIdx]:null;if(rec&&rec.id!=null)histMarkDownloaded(rec.id);toast(r.preview?'已显示图片：长按保存到相册':(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置'));}catch(err){toast('下载失败：'+err.message,5000);}};
+$('dl').onclick=async()=>{if(!current[curIdx])return;const name='OVO_'+(lastSeed||Date.now())+'.png';try{const rec=currentRecords?currentRecords[curIdx]:null;const r=await saveImage(name,SAVE_PNG,async()=>{const b=await fetch(current[curIdx]);return b.blob();},rec&&rec.id!=null?rec.id:null);if(!r.ok){if(r.cancel)toast('已取消保存');return;}if(!r.preview&&rec&&rec.id!=null)histMarkDownloaded(rec.id);toast(r.preview?'已显示图片：长按保存到相册':(r.fallback?'已保存到浏览器默认下载目录':'已保存到所选位置'));}catch(err){toast('下载失败：'+err.message,5000);}};
 function histMarkDownloaded(id){
   const nid=Number(id);if(!nid||!isFinite(nid))return;
   try{
