@@ -156,6 +156,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 /* 角色框折叠 */
 .char-head{cursor:pointer;user-select:none}
 .char-head::after{content:'▼';margin-left:8px;font-size:10px;color:var(--rose);opacity:.6;transition:transform .3s;order:1}
+.char-note-tag{font-size:11px;font-weight:400;color:#a58a93;margin-left:4px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
 .char-actions{display:flex;align-items:center;gap:4px;margin-left:auto;order:2}
 .char-actions .btn{padding:2px 7px;font-size:11px;line-height:1.5}
 .char-actions .char-order{min-width:26px;padding:2px 5px;font-size:13px}
@@ -854,9 +855,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="pane on" id="p-prompt">
         <div class="flex prompt-row" style="align-items:flex-end"><label style="margin:0">画师串</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveArtistBtn" title="收藏画师串；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="clrArtist">清空</button></div></div>
         <textarea id="artistStr" rows="2" style="min-height:56px" placeholder="artist:xxx, [artist:yyy], ..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictPos" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrPrompt">一键清空</button></div></div>
+<div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">正向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="savePromptBtn" title="收藏正向提示词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsPos" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictPos" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrPrompt">清空</button></div></div>
         <textarea id="prompt" rows="5" placeholder="1girl, pink hair, lace dress, ribbon, soft lighting..."></textarea>
-        <div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictNeg" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrNeg">一键清空</button></div></div>
+<div class="flex prompt-row" style="align-items:flex-end;margin-top:10px"><label style="margin:0">反向提示词</label><div class="prompt-row-actions"><button type="button" class="btn sm capture-btn" id="saveNegBtn" title="收藏反向词；选中文字时只收藏选中部分">♡ 收藏</button><button type="button" class="btn sm" id="promptToolsNeg" title="整理、权重、常用词库">工具</button><button type="button" class="btn sm" id="promptDictNeg" title="查询提示词中英对照">词典</button><button type="button" class="btn sm" id="clrNeg">清空</button></div></div>
         <textarea id="negative" rows="3" placeholder="lowres, bad anatomy..."></textarea>
         <div class="row">
           <div><label>反向预设</label>
@@ -1571,7 +1572,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.3</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.6</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -2108,7 +2109,7 @@ function renderCharPromptShortcuts(){
   const active=chars.map((c,i)=>({c,i}));box.hidden=!active.length;
   active.forEach(({c,i})=>{
     const b=document.createElement('button');
-    b.type='button';b.className='btn sm';b.textContent='角色 '+(i+1);b.title='插入该角色的正向外貌提示词';
+    b.type='button';b.className='btn sm';b.textContent='角色 '+(i+1)+(c.note?'['+c.note+']':'');b.title='插入该角色的正向外貌提示词';
     b.onclick=()=>{
       const text=String(c.p||'').trim();
       if(!text){toast('请先填写角色 '+(i+1)+' 的正向提示词');return;}
@@ -2124,7 +2125,7 @@ function renderChars(){
     // 如果 c.collapsed 为 true，初始状态就是折叠的
     d.className='char'+(c.enabled===false?' off':'')+(c.collapsed?' collapsed':'');
     d.innerHTML=`<div class="flex char-head">
-      <label class="chk" style="margin:0"><input type="checkbox" class="en" ${c.enabled!==false?'checked':''}> 角色 ${i+1}</label>
+      <label class="chk" style="margin:0"><input type="checkbox" class="en" ${c.enabled!==false?'checked':''}> 角色 ${i+1}<span class="char-note-tag">${c.note?'['+esc(c.note)+']':''}</span></label>
       <div class="char-actions">
         <button type="button" class="btn sm char-order" data-dir="-1" title="上移" aria-label="上移角色 ${i+1}" ${i===0?'disabled':''}>↑</button>
         <button type="button" class="btn sm char-order" data-dir="1" title="下移" aria-label="下移角色 ${i+1}" ${i===chars.length-1?'disabled':''}>↓</button>
@@ -2141,7 +2142,7 @@ function renderChars(){
     const head = d.querySelector('.char-head');
     const en = d.querySelector('.en');
     const [ta1,ta2]=d.querySelectorAll('textarea');const noteInput=d.querySelector('.char-note');
-    noteInput.oninput=()=>{c.note=noteInput.value;saveCfg();};
+    noteInput.oninput=()=>{c.note=noteInput.value;saveCfg();renderCharPromptShortcuts();const tag=d.querySelector('.char-note-tag');if(tag)tag.textContent=c.note?'['+c.note+']':'';};
 
     const [x,y]=d.querySelectorAll('input[type=number]');
     const delBtn = d.querySelector('.del');
@@ -3093,10 +3094,13 @@ if (artistStr) {
   // 4. 还原角色框和基础设置
   $('ucPreset').value='3';$('qualityToggle').checked=typeof c.qualityToggle==='boolean'?c.qualityToggle:(typeof c.quality_toggle==='boolean'?c.quality_toggle:false);
   const cc=c.v4_prompt?.caption?.char_captions;
-  chars=[];
-  if(cc?.length){
-    chars=cc.map((x,i)=>({p:x.char_caption,n:c.v4_negative_prompt?.caption?.char_captions?.[i]?.char_caption||'',x:x.centers?.[0]?.x??.5,y:x.centers?.[0]?.y??.5,enabled:true}));
-  }
+  const parsedChars=cc?.length?cc.map((x,i)=>({p:x.char_caption,n:c.v4_negative_prompt?.caption?.char_captions?.[i]?.char_caption||'',x:x.centers?.[0]?.x??.5,y:x.centers?.[0]?.y??.5,enabled:true})):[];
+  let charNote='';
+  if(parsedChars.length){
+    if(!chars.length||confirm('这张图片里有 '+parsedChars.length+' 个角色词，要覆盖你当前的角色栏吗？\n点「取消」会保留当前角色。')){
+      chars=parsedChars;charNote='，并还原了 '+parsedChars.length+' 个角色';
+    }else{charNote='，已保留你当前的角色';}
+  }else if(chars.length){charNote='，已保留你当前的角色';}
   
   document.querySelector('[data-v=viewGen]').click();
   renderChars();
@@ -3106,7 +3110,7 @@ if (artistStr) {
    $('decrisp').checked=!!c.dynamic_thresholding;
    set('nSamples',c.n_samples??1);set('strength',c.strength??0.7);set('noise',c.noise??0);
    if(typeof c.model==='string'&&c.model.trim()){const restoredModel=c.model.trim();ensureModelOption(restoredModel);$('model').value=restoredModel;$('customModel').value=restoredModel;}
-   saveCfg();toast('✓ 已套用可读取的参数；请核对模型及参考图');
+   saveCfg();toast('✓ 已套用可读取的参数'+charNote+'；请核对模型及参考图');
 };
   
 /* ---------- unified quick prompts ---------- */
