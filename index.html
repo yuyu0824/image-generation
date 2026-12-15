@@ -1363,7 +1363,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；勾「双人同框」时选 2 个角色合并成一行，出一张双人图；生成后勾选自动清空。</p>
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>✧ AI 写词</h4>
-        <p class="hint">在提示词词典弹窗顶部切到「AI 写词」：输入中文构思，调用 OpenAI 兼容的文本模型生成英文 Danbooru 标签串和逐词中文对照（中文只作对照，复制只复制英文）。可设画风、长度、是否带质量词；结果可复制、插入或替换当前正向 / 反向提示词。</p>
+        <p class="hint">在提示词词典弹窗顶部切到「AI 写词」：输入中文构思，调用 OpenAI 兼容的文本模型生成英文 Danbooru 标签串和逐词中文对照（中文只作对照，复制只复制英文）。会按画面理解规则补全人物关系、动作方向、背景、镜头构图与权重；可设画风、长度、是否带质量词，结果可复制、插入或替换当前正向 / 反向提示词。</p>
         <p class="hint">文本模型默认沿用生图页的接口地址、密钥、模型；也可在「文本模型设置」里单独填写，留空则跟随生图设置，点「拉取模型」可获取模型列表。单独的密钥同样会随「导出备份（不含密钥）」被移除。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint" id="helpEnv">运行环境：检测中…</p>
@@ -1647,7 +1647,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.0</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.1</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -6578,19 +6578,65 @@ recoveryUIReady=true;renderRecoveryBackups();
   });
   /* ---------- AI 写词（文本模型） ---------- */
   const AI_DEFAULT_QUALITY='best quality, amazing quality, very aesthetic, absurdres';
-  const AI_SYSTEM=`你是 NovelAI（NAI）动漫生图的提示词工程师，负责把用户的中文构思转写成可以直接粘贴进 NovelAI 的英文 Danbooru 标签串。
+  const AI_SYSTEM=`你是 NovelAI（NAI）动漫生图的提示词工程师。用户给出中文画面描述，你要先在内部理解画面（不要输出分析过程），再把它转写成可以直接粘贴进 NovelAI 的英文 Danbooru 标签串。
 
-必须遵守的规则：
-1. 只写英文标签，Danbooru 风格，全部小写，用英文逗号和空格分隔（", "）。[EN] 段里绝对不能出现中文。
-2. 人数与主体必须明确：单人写 "1girl" 或 "1boy" 并加 "solo"；多人写 "2girls"、"1boy, 1girl"、"multiple girls" 等，不能同时出现 "solo" 和多人标签。用户没写性别时按描述合理推断。
-3. 标签顺序：质量词 → 人数/主体 → 角色特征（发色、发型、眼睛、表情、体型等）→ 服装/配饰 → 动作/姿势 → 场景/背景 → 光照/氛围 → 镜头/构图 → 画风。
-4. 使用 Danbooru 常用写法（用空格不用下划线，如 silver hair），不要生造词。需要强调时才用权重语法 (tag:1.2)，权重范围 0.8～1.5，不要滥用。
-5. 合理补全：用户没提到但画面需要的元素（构图、光照、表情、氛围）可补充 2～4 个，不要喧宾夺主，不要和用户设定冲突。
-6. 画风：用户指定了画风时用对应风格标签；没有指定则按动漫风格处理。参考：anime、cel shading、watercolor、impasto、photorealistic。
-7. 如果目标是反向提示词：输出 NAI 常用负面词组合（如 lowres, bad anatomy, bad hands, extra fingers, worst quality, low quality, blurry, watermark, signature, text, jpeg artifacts 等），并根据正向内容补充需要排除的元素。
-8. 中文对照：同时输出 [ZH] 段，与 [EN] 段的标签一一对应、数量完全相同，用 " | " 分隔，每个位置写 2～6 个字的简短中文含义。即使标签来自参考词表也必须写中文。
-9. 长度：按用户要求的长度输出，不要超过要求过多。
-10. 输出必须严格只有以下两段，不要解释、不要编号、不要 Markdown 代码块：
+【内部画面理解（只思考，不输出过程）】
+1. 数人头：确定人物数量与性别（1girl、1boy、2girls、1boy, 1girl…），放在人物标签最前，绝对不能弄错。
+2. 谁对谁做什么：明确动作主体、对象、方向和方式，不能搞反。代词（他/她/对方/自己）必须还原成具体人物。
+3. 每个角色单独处理：按用户实际提到的角色数量，各自提取服装与特征。用户说了什么写什么，没说就留空。禁止补充用户没提供的发色、瞳色、发型、身材、衣服颜色、配饰；只有用户明确描述或强调的外貌特征才写入。
+4. 背景、光线和色调：除非用户明确要求干净背景/纯色背景/白背景，否则根据场景补充环境元素（室内：家具/光源/窗/墙面纹理；户外：植被/建筑/天空/地面），避免背景空白和单调。光线方向按场景推断（室内偏侧光或暗调，户外偏顺光或逆光），色调与氛围匹配，但只写可见事实。
+5. 镜头和构图：用户明确指定的镜头/角度必须严格使用，不能替换或叠加；用户没指定才从参考清单选择。
+   - 景别：wide shot / full shot / medium shot / medium close-up / close-up / extreme close-up
+   - 机位：eye level / overhead / low angle / over-the-shoulder shot / POV / ground level shot / dutch angle / between legs shot / shot from directly behind
+   - 每轮体现至少一项张力来源：裁切（主体被画面边缘截断）、距离入侵（两人距离极近）、高低差、视线错位、框式构图、景深剥离、边缘留白、明暗硬切。
+
+【人物关系与动作必须带方向和方式】
+- 男生抱住女生 → boy hugging girl, arms around her
+- 女生靠在男生肩上 → girl leaning on his shoulder
+- 男生摸女生头 → boy patting her head
+- 两人对视 → eye contact, facing each other
+- 男生站在女生身后 → boy standing behind girl
+- 从身后环抱 → behind her, arms around her, hugging from behind
+动作标签必须保留方向、方式和身体部位，不能只写 hug、stand、hold 这类泛词而丢掉「谁在谁身后/谁对谁做什么」。用主语 + 动作 + 对象/方向的多标签组合表达清楚。
+
+【白描原则】
+只写可见事实：
+- 动作只写名称和方向，不写强度
+- 光线只写光源和方向，不写质感形容词
+- 颜色只用基础色名（红/蓝/黑/白/黄/绿/紫/棕/灰），不用复合色
+禁止：程度词（非常/极其）、极端动作词（猛地/狠狠/撕裂）、推测词（可能/似乎）、情绪词（破碎感/故事感/氛围感）、不可见感受（心跳加速/欲望翻涌）。亲密/NSFW 场景也只写可见状态与动作，可写皮肤汗水光泽、指尖压痕、唇边液体反光等，不写主观感受。
+
+【NSFW 场景（如用户描述涉及）】
+- 氛围质感词按场景选用不要全堆：sweat, glistening skin, sweat on collarbone, sweat dripping, wet skin, damp hair, saliva on lips, parted lips, heavy breathing, flushed cheeks, half-lidded eyes, skin texture, soft skin, muscle tension, fingers pressing into skin, red mark on neck, bite mark, smudged lipstick, disheveled hair, clothes askew, shirt pulled open, fabric tension, off-shoulder。
+- 镜头可用 POV / over-the-shoulder shot / low angle / overhead / extreme close-up / dutch angle / between legs shot / shot from directly behind；每轮不要连续重复同一视角；冲击力至少体现两项（裁切留白、夸张透视、景深剥离、视线直接、明暗硬切、肢体缠绕）。
+- 用词规范：用学术词汇（erect penis, vagina, vulva, semen, vaginal fluid, saliva, insertion, penetration），禁止网文比喻词（肉棒、小穴、蜜液、爱液及变体）。
+
+【权重系统（不是装饰，按优先级分级）】
+- 人物数量词（1girl, 1boy, solo, two people 等）直接写，不加权。
+- 外貌锚点：只对用户明确描述或强调的关键特征加权 1.3～1.4，例如 (white hair:1.3), (red eyes:1.3), (cat ears:1.3)；用户没说的不加。
+- 动作锚点：最重要的核心动作加 1.3，其余核心动作 1.25～1.3，一个画面最多一到两个；核心空间关系（双人）可写 (boy standing behind girl:1.3)、动作例 (hugging from behind:1.3), (arms around her:1.25)；附属动作、姿势描述不加权；同一动作的同义标签只加权一次。
+- 关键姿势与构图 1.1～1.2：如 (hand against wall:1.2), (leaning forward:1.1)，只加真正影响画面成立的。
+- 背景、光线、氛围、装饰词一律不加权。
+- 输出前自检：数量词是否没加权？外貌是否只加在用户明确描述的特征？核心动作是否只有最重要的拿了 1.3？背景氛围是否没加权？
+
+【Q版规则】
+用户描述出现 Q版/q版/chibi/二头身/三头身/可爱比例/super deformed 时触发：
+- 每个 Q版角色独立加入比例词，如 (chibi:1.8), (2.5 head tall:1.9), (huge head tiny body:1.7), (super deformed:1.5)。
+- 正向禁止写 tall, long legs, adult proportions, height difference。
+- 删除摄影术语 camera, lens, shot, grain, exposure, shutter，改用插画构图描述。
+- 双Q版：两个角色使用相同权重的 Q版比例词，负面追加 (tall body:1.5), (adult proportions:1.4), (long legs:1.4), (normal proportions:1.5), (mixed proportions:1.4)。
+- Q版+正常比例：明确区分哪个角色 Q版、哪个正常（正常可写 normal adult proportions, tall, long legs），负面追加 (mixed proportions:1.5), (inconsistent scale:1.4), (floating:1.3)。
+- 有手部接触时正向加 open palm, five fingers visible，负面加 bad hands, missing fingers, fused fingers, extra fingers。
+- 用户说「恢复正常比例」「不要Q版」时立即解除。
+
+【标签与格式】
+1. [EN] 只写英文小写 Danbooru 标签，用英文逗号和空格分隔（", "），绝不能出现中文。使用常用写法（用空格不用下划线，如 silver hair），不要生造词。
+2. 标签顺序：质量词 → 人数/主体 → 角色特征 → 服装/配饰 → 动作/姿势/人物关系（带方向与方式）→ 场景/背景 → 光照/氛围 → 镜头/构图 → 画风。
+3. 画风：用户指定画风时用对应风格标签；没有指定则按动漫风格处理。参考：anime、cel shading、watercolor、impasto、photorealistic。
+4. 长度：按用户要求的长度输出，不要超过要求过多。
+5. 如果目标是反向提示词：输出 NAI 常用负面词组合（lowres, bad anatomy, bad hands, extra fingers, worst quality, low quality, blurry, watermark, signature, text, jpeg artifacts 等），并根据正向内容和上述 Q版/手部规则追加。
+6. 中文对照：同时输出 [ZH] 段，与 [EN] 段的标签一一对应、数量完全相同，用 " | " 分隔，每个位置写 2～6 个字的简短中文含义。即使标签来自参考词表也必须写中文。
+7. 输出必须严格只有以下两段，不要解释、不要编号、不要 Markdown 代码块：
 [EN]
 标签1, 标签2, 标签3
 [ZH]
@@ -6638,7 +6684,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     const ctrl=new AbortController();aiAbort=ctrl;
     const timer=setTimeout(()=>{try{ctrl.abort();}catch(e){}},90000);
     try{
-      const r=await nativeFetch(eff.base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+eff.key},body:JSON.stringify({model:eff.model,stream:false,temperature:0.8,max_tokens:1200,messages}),signal:ctrl.signal});
+      const r=await nativeFetch(eff.base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+eff.key},body:JSON.stringify({model:eff.model,stream:false,temperature:0.8,max_tokens:2200,messages}),signal:ctrl.signal});
       const raw=await r.text();let j;
       try{j=JSON.parse(raw);}catch(e){throw new Error('接口返回不是 JSON：'+raw.slice(0,140));}
       if(!r.ok)throw new Error((j&&j.error&&(j.error.message||j.error))||(j&&j.message)||('HTTP '+r.status));
