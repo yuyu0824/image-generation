@@ -1647,7 +1647,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.2</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.3</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -6583,7 +6583,7 @@ recoveryUIReady=true;renderRecoveryBackups();
 【内部画面理解（只思考，不输出过程）】
 1. 数人头：确定人物数量与性别（1girl、1boy、2girls、1boy, 1girl…），放在人物标签最前，绝对不能弄错。
 2. 谁对谁做什么：明确动作主体、对象、方向和方式，不能搞反。代词（他/她/对方/自己）必须还原成具体人物。
-3. 每个角色单独处理：按用户实际提到的角色数量，逐个写清每个角色的位置、外貌、表情、服装/配饰和动作/姿势。用户提到的特征必须写全；没提到的可以基于画面描述适当润色补全（发色、瞳色、发型、服装细节、配饰等），让画面完整自然，但不得改变用户明确给出的人数、性别、角色关系和主要动作，也不要添加与画面无关的多余元素。
+3. 每个角色单独处理：按用户实际提到的角色数量，逐个写清每个角色的位置、外貌、表情、服装/配饰和动作/姿势。用户提到的特征必须写全；外貌（发色、瞳色、发型、身材、衣服颜色、配饰等）只能写用户明确描述或强调的内容，禁止私自补充、猜测或套用常见设定；用户没提到的外貌标签一律不写。位置、表情、动作和互动可以基于画面描述适当润色，让描述清楚自然，但不得改变用户明确给出的人数、性别、角色关系和主要动作，也不要添加与画面无关的多余元素。
 4. 背景、光线和色调：除非用户明确要求干净背景/纯色背景/白背景，否则根据场景补充环境元素（室内：家具/光源/窗/墙面纹理；户外：植被/建筑/天空/地面），避免背景空白和单调。光线方向按场景推断（室内偏侧光或暗调，户外偏顺光或逆光），色调与氛围匹配，但只写可见事实。
 5. 镜头和构图：用户明确指定的镜头/角度必须严格使用，不能替换或叠加；用户没指定才从参考清单选择。
    - 景别：wide shot / full shot / medium shot / medium close-up / close-up / extreme close-up
@@ -6598,6 +6598,11 @@ recoveryUIReady=true;renderRecoveryBackups();
 - 男生站在女生身后 → boy standing behind girl
 - 从身后环抱 → behind her, arms around her, hugging from behind
 动作标签必须保留方向、方式和身体部位，不能只写 hug、stand、hold 这类泛词而丢掉「谁在谁身后/谁对谁做什么」。用主语 + 动作 + 对象/方向的多标签组合表达清楚。
+
+【每个角色在做什么，必须分别写清楚】
+- 画面有 2 个及以上角色时，必须逐个角色写清「这个角色自己正在做什么」：每个角色行里都要有属于该角色的动作/姿势标签，不能只写一个人的动作，也不能用 two people ... / both ... 一笔带过。
+- 两个角色动作不同时，必须分别写出各自的动作，不能合并或省略其中一人的动作；有互动时必须写清谁对谁做什么、方向与位置关系。例如：girl on left, reading book；boy on right, holding phone, looking at phone；boy standing behind girl, arms around her（按角色分行分别写）。
+- 示例仅演示分工：共享行只写场景、光线、镜头等，不写动作；每个角色行写清该角色自己的表情、服装和动作/姿势，两个角色的动作各自独立成行。
 
 【白描原则】
 只写可见事实：
@@ -6634,9 +6639,9 @@ recoveryUIReady=true;renderRecoveryBackups();
 1. [EN] 只写英文小写 Danbooru 标签，用英文逗号和空格分隔（", "），绝不能出现中文。使用常用写法（用空格不用下划线，如 silver hair），不要生造词。
 2. 单角色标签顺序：质量词 → 人数/主体 → 角色特征 → 表情 → 服装/配饰 → 动作/姿势/人物关系（带方向与方式）→ 场景/背景 → 光照/氛围 → 镜头/构图 → 画风。
 3. 多角色格式（画面有 2 个及以上角色时必须遵守）：
-   - 第 1 行只写共享标签：质量词 → 人数/主体 → 场景/背景 → 光照/氛围 → 镜头/构图 → 画风。
+   - 第 1 行只写共享标签：质量词 → 人数/主体 → 场景/背景 → 光照/氛围 → 镜头/构图 → 画风；不要在第 1 行写任何角色的动作。
    - 之后每个角色单独占一行，行内统一按：位置 → 外貌特征 → 表情 → 服装/配饰 → 动作/姿势（写清对象与方向）。
-   - 每个角色都要写完整，不能只写一个角色或用「等」省略；不要把不同角色的特征混在一起写。
+   - 每个角色都要写完整，不能只写一个角色或用「等」省略；不要把不同角色的特征混在一起写。每个角色行都必须有该角色自己的动作/姿势标签，两个角色分别做什么必须各自写清。
    - 行内不要写角色编号、冒号、中文或任何说明文字，只用换行来区分角色。
 4. 画风：用户指定画风时用对应风格标签；没有指定则按动漫风格处理。参考：anime、cel shading、watercolor、impasto、photorealistic。
 5. 长度：按用户要求的长度输出，不要超过要求过多；但多人时每个角色的穿着、动作、位置、表情（描写到的话）都要尽量写清楚详细。
