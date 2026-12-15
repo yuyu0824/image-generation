@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="OVONovelAI生图">
 <meta name="description" content="OVONovelAI生图 - NovelAI 第三方生图站">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
 
 <link href="https://fonts.loli.net/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
@@ -592,6 +595,33 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .ptb-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .ptb-actions .main{flex:1 1 170px;width:auto;padding:9px;font-size:13px}
 .ptb-actions .btn{white-space:nowrap}
+.dict-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.dict-tab{font:inherit;font-size:12px;border:1px solid transparent;border-bottom:0;background:transparent;color:var(--ink2);padding:7px 12px;border-radius:9px 9px 0 0;cursor:pointer}
+.dict-tab.on{background:#fff7fa;border-color:var(--pink2);color:var(--rose);font-weight:700}
+.ai-idea{width:100%;min-height:74px;resize:vertical;font:inherit;font-size:12.5px;line-height:1.6;padding:8px 10px;border:1px solid var(--pink2);border-radius:10px;background:#fff}
+.ai-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ai-opts label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);margin:0}
+.ai-opts select{width:auto;min-width:76px;padding:5px 7px;font-size:11.5px}
+.ai-opts input[type=checkbox]{width:auto}
+.ai-cfg{border:1px dashed var(--pink2);border-radius:10px;background:#fffafc;padding:7px 10px;margin:8px 0}
+.ai-cfg summary{cursor:pointer;font-size:11.5px;color:var(--rose);font-weight:600}
+.ai-cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ai-cfg-grid label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ink2);margin:0;min-width:0}
+.ai-cfg-grid input{padding:7px 9px;font-size:12px;min-width:0}
+.ai-cfg-grid .btn{align-self:end;justify-self:start}
+.ai-status{font-size:11px;color:var(--ink2);margin-left:2px}
+.ai-label{font-size:11.5px;color:var(--ink2);margin:10px 0 5px;display:flex;align-items:center;gap:6px}
+.ai-en{width:100%;min-height:70px;resize:vertical;font:inherit;font-size:12.5px;line-height:1.65;padding:8px 10px;border:1px solid var(--pink2);border-radius:10px;background:#fff;color:var(--ink)}
+.ai-zh-head{font-size:11.5px;color:var(--ink2);margin:9px 0 4px}
+.ai-zh{border:1px solid var(--line);border-radius:10px;background:#fffafc;padding:6px 10px;max-height:30vh;overflow:auto}
+.ai-zh-row{display:flex;gap:10px;padding:4px 0;border-top:1px dashed #f3dfe6;font-size:11.5px}
+.ai-zh-row:first-child{border-top:0}
+.ai-zh-row code{flex:1;min-width:0;word-break:break-word;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.ai-zh-row span{flex:0 0 42%;color:var(--ink2);line-height:1.5}
+.ai-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.ai-actions .btn{padding:7px 10px;font-size:11.5px;white-space:nowrap}
+.ai-go{background:linear-gradient(#f6c6d3,#e8a0b4);border-color:var(--rose);color:#fff}
+@media(max-width:720px){.ai-cfg-grid{grid-template-columns:1fr}}
 .dict-dialog{width:min(840px,100%)}
 .dict-target{font-size:10.5px;color:var(--rose);border:1px solid #f0cbd8;background:#fff7fa;border-radius:10px;padding:2px 7px}
 .dict-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -1332,6 +1362,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
         <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；勾「双人同框」时选 2 个角色合并成一行，出一张双人图；生成后勾选自动清空。</p>
         <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
+      <div class="help-sec"><h4>✧ AI 写词</h4>
+        <p class="hint">在提示词词典弹窗顶部切到「AI 写词」：输入中文构思，调用 OpenAI 兼容的文本模型生成英文 Danbooru 标签串和逐词中文对照（中文只作对照，复制只复制英文）。可设画风、长度、是否带质量词；结果可复制、插入或替换当前正向 / 反向提示词。</p>
+        <p class="hint">文本模型默认沿用生图页的接口地址、密钥、模型；也可在「文本模型设置」里单独填写，留空则跟随生图设置，点「拉取模型」可获取模型列表。单独的密钥同样会随「导出备份（不含密钥）」被移除。</p></div>
       <div class="help-sec"><h4>⇩ 备份与存储</h4>
         <p class="hint" id="helpEnv">运行环境：检测中…</p>
         <p class="hint">所有数据只保存在本机浏览器，换浏览器或清理缓存会丢失。建议定期「导出备份」：完整备份含历史图片，轻量备份不含，二进制格式体积更小。</p>
@@ -1537,15 +1570,57 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
   <div class="lib-dialog dict-dialog">
     <div class="lib-dialog-head"><span id="dictTitle">✒ 提示词词典</span><span class="dict-target" id="dictTargetBadge">正向</span><span class="grow"></span><button type="button" class="lib-x" id="dictClose" aria-label="关闭">×</button></div>
     <div class="lib-dialog-body">
-      <div class="dict-tools">
-        <input id="dictSearch" type="search" placeholder="搜中文/英文，例如：银发 / silver hair" aria-label="搜索词典">
-        <button type="button" class="btn" id="dictCompare">对照当前</button>
-        <button type="button" class="btn" id="dictCopyCn">复制中文</button>
+      <div class="dict-tabs" role="tablist">
+        <button type="button" class="dict-tab on" role="tab" aria-selected="true" data-dict-tab="dict">词典</button>
+        <button type="button" class="dict-tab" role="tab" aria-selected="false" data-dict-tab="ai">✧ AI 写词</button>
       </div>
-      <div id="dictCats" class="dict-cats"></div>
-      <div id="dictList" class="dict-list"></div>
-      <div id="dictPreview" class="dict-preview" hidden></div>
-      <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
+      <div id="dictPanel">
+        <div class="dict-tools">
+          <input id="dictSearch" type="search" placeholder="搜中文/英文，例如：银发 / silver hair" aria-label="搜索词典">
+          <button type="button" class="btn" id="dictCompare">对照当前</button>
+          <button type="button" class="btn" id="dictCopyCn">复制中文</button>
+        </div>
+        <div id="dictCats" class="dict-cats"></div>
+        <div id="dictList" class="dict-list"></div>
+        <div id="dictPreview" class="dict-preview" hidden></div>
+        <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
+      </div>
+      <div id="aiPromptPanel" hidden>
+        <textarea id="aiIdea" class="ai-idea" rows="3" placeholder="用中文描述你想画的画面，例如：银发红瞳的少女，穿着和服，樱花树下，夜景，柔和月光"></textarea>
+        <div class="ai-opts">
+          <label>画风 <select id="aiStyle"><option value="">默认</option><option value="动漫赛璐璐（anime, cel shading）">动漫</option><option value="厚涂（impasto, painterly）">厚涂</option><option value="写实（photorealistic, realistic）">写实</option><option value="水彩（watercolor, watercolor (medium)）">水彩</option></select></label>
+          <label>长度 <select id="aiLength"><option value="短（约 15~25 个标签）">短</option><option value="标准（约 25~40 个标签）" selected>标准</option><option value="详细（约 40~60 个标签）">详细</option></select></label>
+          <label><input type="checkbox" id="aiQuality" checked> 带质量词</label>
+        </div>
+        <details class="ai-cfg" id="aiCfgBox">
+          <summary>文本模型设置（留空 = 沿用生图接口 / 密钥 / 模型）</summary>
+          <div class="ai-cfg-grid">
+            <label>接口地址<input id="aiBaseUrl" type="text" placeholder="留空沿用生图接口地址" autocomplete="off" spellcheck="false"></label>
+            <label>API 密钥<input id="aiApiKey" type="password" placeholder="留空沿用生图密钥；可单独填写" autocomplete="off" spellcheck="false"></label>
+            <label>模型<input id="aiModel" type="text" list="aiModelList" placeholder="留空沿用生图模型" autocomplete="off" spellcheck="false"><datalist id="aiModelList"></datalist></label>
+            <button type="button" class="btn sm" id="aiFetchModels">拉取模型</button>
+          </div>
+          <p class="hint">使用 OpenAI 兼容的 /v1/chat/completions 接口。留空的项会跟随生图页当前设置；单独填写后只影响 AI 写词。</p>
+        </details>
+        <div class="ai-actions">
+          <button type="button" class="btn ai-go" id="aiGenerate">✧ 生成提示词</button>
+          <button type="button" class="btn" id="aiStop" hidden>停止</button>
+          <span class="ai-status" id="aiStatus"></span>
+        </div>
+        <div id="aiResult" hidden>
+          <div class="ai-label">英文结果（可编辑，复制只复制这一块）<span class="dict-target" id="aiTargetBadge">正向</span></div>
+          <textarea id="aiEn" class="ai-en" rows="3" spellcheck="false" placeholder="英文提示词"></textarea>
+          <div class="ai-zh-head">中文对照</div>
+          <div id="aiZh" class="ai-zh"></div>
+          <div class="ai-actions">
+            <button type="button" class="btn" id="aiCopyEn">复制英文</button>
+            <button type="button" class="btn ai-go" id="aiInsert">插入正向</button>
+            <button type="button" class="btn" id="aiReplace">替换正向</button>
+            <button type="button" class="btn" id="aiRegen">再来一版</button>
+            <button type="button" class="btn" id="aiClear">清空</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1572,7 +1647,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v2.8</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.0</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -1979,20 +2054,22 @@ try{loadLibrary();}catch(e){toast('收藏读取失败：'+e.message,6000);}
 /* ---------- PWA ---------- */
 (function(){
   const icon=`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#f6dbe3"/><path d="M256 420C120 330 80 260 110 190c30-70 120-70 146 0 26-70 116-70 146 0 30 70-10 140-146 230z" fill="#e8a0b4" stroke="#fff" stroke-width="14"/><text x="256" y="290" font-size="90" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold">OVO</text></svg>')}`;
-  const manifest={name:"OVONovelAI生图",short_name:"OVO生图",start_url:location.href.split('#')[0],display:"standalone",background_color:"#fbf3f5",theme_color:"#f6dbe3",icons:[{src:icon,sizes:"512x512",type:"image/svg+xml",purpose:"any"}]};
-  const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(l);
-  const a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);
-  const f=document.createElement('link');f.rel='icon';f.href=icon;document.head.appendChild(f);
-  // 若同目录放置 sw.js 则注册（可选，离线缓存）
+  if(!document.querySelector('link[rel="manifest"]')){
+    const manifest={name:"OVONovelAI生图",short_name:"OVO生图",start_url:location.href.split('#')[0],display:"standalone",background_color:"#fbf3f5",theme_color:"#f6dbe3",icons:[{src:icon,sizes:"512x512",type:"image/svg+xml",purpose:"any"}]};
+    const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(manifest));document.head.appendChild(l);
+  }
+  if(!document.querySelector('link[rel="icon"]')){const f=document.createElement('link');f.rel='icon';f.href=icon;document.head.appendChild(f);}
+  if(!document.querySelector('link[rel="apple-touch-icon"]')){const a=document.createElement('link');a.rel='apple-touch-icon';a.href=icon;document.head.appendChild(a);}
+  // sw.js 负责注入安装所需的 fetch 处理器，并做网络优先的离线兜底
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-    fetch('sw.js',{method:'HEAD'}).then(r=>{if(r.ok)navigator.serviceWorker.register('sw.js')}).catch(()=>{});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
   }
 })();
 
 function loadJSZip(){return window.JSZip?Promise.resolve():Promise.reject(new Error('JSZip 未加载：内置脚本缺失'))}
 /* ---------- settings ---------- */
 const CFG_IDS=['baseUrl','apiKey','apiMode','prompt','negative','ucPreset','qualityToggle','sizePreset','width','height','steps','scale','rescale','sampler','schedule','nSamples','variety','smea','smeaDyn','decrisp','strength','noise','normVibe','crStrength','crFidelity','crStyle','customModel','useCoords','seed','lockSeed'];
-function saveCfg(){const o={};CFG_IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});o.model=$('model').value;o.models=[...$('model').options].map(x=>x.value);o.chars=chars;localStorage.ovoCfg=JSON.stringify(o)}
+function saveCfg(){const o={};CFG_IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});o.model=$('model').value;o.models=[...$('model').options].map(x=>x.value);o.chars=chars;try{const p=JSON.parse(localStorage.ovoCfg||'{}');if(p&&p.ai)o.ai=p.ai;}catch(e){}localStorage.ovoCfg=JSON.stringify(o)}
 function ensureModelOption(value){if(typeof value!=='string'||!value.trim())return;const select=$('model');if(![...select.options].some(o=>o.value===value)){const option=document.createElement('option');option.value=option.textContent=value;select.appendChild(option);}$('mcount').textContent=select.options.length+'个';}
 function loadCfg(){try{const o=JSON.parse(localStorage.ovoCfg||'{}');if(Array.isArray(o.models)&&o.models.length)fillModels(o.models);CFG_IDS.forEach(i=>{if(o[i]===undefined)return;const e=$(i);e.type==='checkbox'?e.checked=o[i]:e.value=o[i]});const selected=o.customModel?.trim()||o.model;if(selected){ensureModelOption(selected);$('model').value=selected;}if(Array.isArray(o.chars))chars=o.chars;}catch(e){toast('设置恢复失败：'+e.message,5000);}}
 
@@ -3245,7 +3322,7 @@ async function buildBackupPayload(options){
  const {light=false,includeKeys=false,includeCovers=true}=options||{};
  saveCfg();localStorage.ovoArtist=$('artistStr').value;
  const cfg=JSON.parse(localStorage.ovoCfg||'{}'),presets=getPresets();
- if(!includeKeys){cfg.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
+ if(!includeKeys){cfg.apiKey='';if(cfg.ai)cfg.ai.apiKey='';Object.values(presets).forEach(p=>p.apiKey='');}
  const history=light?[]:await dbAll();
  const data={app:'OVONovelAI',ver:8,time:new Date().toISOString(),mode:light?'light':'full',cfg,presets,genRecipes:genRecipesGet(),tagColors:libTagColorMap(),artists,authors,artistStr:$('artistStr').value,libData};
  if(includeCovers)data.covers=await coverAll();
@@ -6440,8 +6517,8 @@ recoveryUIReady=true;renderRecoveryBackups();
     target=which==='negative'?'negative':'prompt';curCat='全部';curQuery='';comparing=false;
     const s=$id('dictSearch');if(s)s.value='';
     const b=$id('dictTargetBadge');if(b)b.textContent=target==='negative'?'反向':'正向';
-    renderCats();renderList();toggleCompare(false);modal.hidden=false;
-    setTimeout(()=>{if(s)s.focus();},30);
+    renderCats();renderList();toggleCompare(false);applyAiCfg();updateAiTarget();modal.hidden=false;
+    setTimeout(()=>{if(!$id('aiPromptPanel').hidden){const t=$id('aiIdea');if(t)t.focus();}else if(s)s.focus();},30);
   }
   function closeDict(){modal.hidden=true;hideSuggest();}
   function insertEntry(en){
@@ -6498,6 +6575,199 @@ recoveryUIReady=true;renderRecoveryBackups();
     el.setSelectionRange(cut,caret);
     insertPromptText(b.getAttribute('data-sug-en'),el);
     hideSuggest();
+  });
+  /* ---------- AI 写词（文本模型） ---------- */
+  const AI_DEFAULT_QUALITY='best quality, amazing quality, very aesthetic, absurdres';
+  const AI_SYSTEM=`你是 NovelAI（NAI）动漫生图的提示词工程师，负责把用户的中文构思转写成可以直接粘贴进 NovelAI 的英文 Danbooru 标签串。
+
+必须遵守的规则：
+1. 只写英文标签，Danbooru 风格，全部小写，用英文逗号和空格分隔（", "）。[EN] 段里绝对不能出现中文。
+2. 人数与主体必须明确：单人写 "1girl" 或 "1boy" 并加 "solo"；多人写 "2girls"、"1boy, 1girl"、"multiple girls" 等，不能同时出现 "solo" 和多人标签。用户没写性别时按描述合理推断。
+3. 标签顺序：质量词 → 人数/主体 → 角色特征（发色、发型、眼睛、表情、体型等）→ 服装/配饰 → 动作/姿势 → 场景/背景 → 光照/氛围 → 镜头/构图 → 画风。
+4. 使用 Danbooru 常用写法（用空格不用下划线，如 silver hair），不要生造词。需要强调时才用权重语法 (tag:1.2)，权重范围 0.8～1.5，不要滥用。
+5. 合理补全：用户没提到但画面需要的元素（构图、光照、表情、氛围）可补充 2～4 个，不要喧宾夺主，不要和用户设定冲突。
+6. 画风：用户指定了画风时用对应风格标签；没有指定则按动漫风格处理。参考：anime、cel shading、watercolor、impasto、photorealistic。
+7. 如果目标是反向提示词：输出 NAI 常用负面词组合（如 lowres, bad anatomy, bad hands, extra fingers, worst quality, low quality, blurry, watermark, signature, text, jpeg artifacts 等），并根据正向内容补充需要排除的元素。
+8. 中文对照：同时输出 [ZH] 段，与 [EN] 段的标签一一对应、数量完全相同，用 " | " 分隔，每个位置写 2～6 个字的简短中文含义。即使标签来自参考词表也必须写中文。
+9. 长度：按用户要求的长度输出，不要超过要求过多。
+10. 输出必须严格只有以下两段，不要解释、不要编号、不要 Markdown 代码块：
+[EN]
+标签1, 标签2, 标签3
+[ZH]
+中文1 | 中文2 | 中文3`;
+  let aiAbort=null,aiRunning=false;
+  function getAiCfg(){try{const o=JSON.parse(localStorage.ovoCfg||'{}');const a=(o&&o.ai&&typeof o.ai==='object')?o.ai:{};return {baseUrl:String(a.baseUrl||''),apiKey:String(a.apiKey||''),model:String(a.model||'')};}catch(e){return {baseUrl:'',apiKey:'',model:''};}}
+  function setAiCfg(patch){try{const o=JSON.parse(localStorage.ovoCfg||'{}');o.ai=Object.assign({},(o.ai&&typeof o.ai==='object')?o.ai:{},patch);localStorage.ovoCfg=JSON.stringify(o);}catch(e){toast('文本模型设置保存失败：'+e.message,4000);}}
+  function applyAiCfg(){const a=getAiCfg();const b=$id('aiBaseUrl'),k=$id('aiApiKey'),m=$id('aiModel');if(b)b.value=a.baseUrl;if(k)k.value=a.apiKey;if(m)m.value=a.model;}
+  function aiEffective(){
+    const a=getAiCfg();
+    const bs=(a.baseUrl.trim()||base()).replace(/\/+$/,'').replace(/\/v1$/,'');
+    const key=a.apiKey.trim()||$('apiKey').value.trim();
+    const mdl=a.model.trim()||model();
+    return {base:bs,key,model:mdl};
+  }
+  function updateAiTarget(){
+    const label=target==='negative'?'反向':'正向';
+    const b=$id('aiTargetBadge');if(b)b.textContent=label;
+    const ins=$id('aiInsert'),rep=$id('aiReplace');
+    if(ins)ins.textContent='插入'+label;
+    if(rep)rep.textContent='替换'+label;
+  }
+  function aiDictRefs(idea){
+    const q=String(idea||'').trim();if(!q)return '';
+    const ql=q.toLowerCase();
+    const grams=[];for(let i=0;i<q.length;i++){if(/[\u4e00-\u9fff]/.test(q[i])){for(const n of [2,3,4]){if(i+n<=q.length)grams.push(q.slice(i,i+n));}}}
+    const enTokens=ql.match(/[a-z][a-z0-9 _-]{1,}/g)||[];
+    const scored=[];
+    for(const e of DICT){
+      const en=e[0].toLowerCase(),zh=e[1];let sc=0;
+      if(ql.includes(en))sc+=4;
+      if(q.includes(zh))sc+=5;else if(zh.includes(q)&&q.length>=2)sc+=2;
+      else{const hits=new Set();for(const g of grams)if(g.length>=2&&zh.includes(g))hits.add(g);if(hits.size)sc+=Math.min(3,hits.size);}
+      for(const t of enTokens){const tt=t.trim();if(tt.length>=3&&en.includes(tt))sc+=2;}
+      if(sc>0)scored.push([sc,e]);
+    }
+    scored.sort((a,b)=>b[0]-a[0]);
+    return scored.slice(0,30).map(x=>x[1][1]+' = '+x[1][0]).join('\n');
+  }
+  async function aiChat(messages){
+    const eff=aiEffective();
+    if(!eff.base)throw new Error('请先填写生图接口地址，或单独填写文本模型接口地址');
+    if(!eff.key)throw new Error('请先填写 API 密钥');
+    if(!eff.model)throw new Error('请填写文本模型名称，或点击「拉取模型」后选择');
+    const ctrl=new AbortController();aiAbort=ctrl;
+    const timer=setTimeout(()=>{try{ctrl.abort();}catch(e){}},90000);
+    try{
+      const r=await nativeFetch(eff.base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+eff.key},body:JSON.stringify({model:eff.model,stream:false,temperature:0.8,max_tokens:1200,messages}),signal:ctrl.signal});
+      const raw=await r.text();let j;
+      try{j=JSON.parse(raw);}catch(e){throw new Error('接口返回不是 JSON：'+raw.slice(0,140));}
+      if(!r.ok)throw new Error((j&&j.error&&(j.error.message||j.error))||(j&&j.message)||('HTTP '+r.status));
+      const ch=j&&j.choices&&j.choices[0];
+      let c=ch&&((ch.message&&ch.message.content)??ch.text);
+      if(Array.isArray(c))c=c.map(x=>typeof x==='string'?x:((x&&(x.text||x.content))||'')).join('');
+      if(typeof c!=='string'||!c.trim())throw new Error('接口没有返回文本内容');
+      return c.trim();
+    }catch(e){
+      if(e.name==='AbortError'){const err=new Error('已停止生成');err.name='AiStopped';throw err;}
+      throw e;
+    }finally{clearTimeout(timer);if(aiAbort===ctrl)aiAbort=null;}
+  }
+  function parseAiResult(raw){
+    let t=String(raw||'').replace(/```[a-zA-Z]*/g,'').replace(/```/g,'').trim();
+    let en='',zh='';
+    const m=t.match(/\[EN\]\s*([\s\S]*?)\[ZH\]\s*([\s\S]*)/i);
+    if(m){en=m[1];zh=m[2];}
+    else if(/\[ZH\]/i.test(t)){const i=t.search(/\[ZH\]/i);en=t.slice(0,i);zh=t.slice(i).replace(/^\[ZH\]\s*/i,'');}
+    else{en=t;}
+    en=en.replace(/^\[EN\]\s*/i,'').replace(/\r/g,'').trim();
+    en=en.split(/\n+/).map(s=>s.trim()).filter(Boolean).join(', ');
+    en=en.replace(/^(?:EN|English)\s*[:：]\s*/i,'');
+    const tags=splitTags(en).map(x=>x.replace(/^[,，\s]+|[,，\s]+$/g,'')).filter(Boolean).join(', ');
+    const zhParts=zh?String(zh).replace(/\r/g,'').split(/\s*\|\s*|\n+/).map(s=>s.trim()).filter(Boolean):[];
+    return {en:tags,zhParts};
+  }
+  function renderAiResult(en,zhParts){
+    const enEl=$id('aiEn');if(enEl)enEl.value=en;
+    const tags=splitTags(en),box=$id('aiZh');
+    if(box){
+      if(!tags.length)box.innerHTML='<p class="hint">没有解析到英文标签。</p>';
+      else box.innerHTML=tags.map((raw,i)=>{
+        const hit=lookup(raw),cn=hit?hit[1]:(zhParts[i]||'');
+        return '<div class="ai-zh-row"><code>'+esc(raw)+'</code><span>'+(cn?esc(cn):'—')+'</span></div>';
+      }).join('');
+    }
+    const res=$id('aiResult');if(res)res.hidden=false;
+    if(zhParts.length&&zhParts.length!==tags.length)toast('中文对照数量与标签不一致，已尽量对齐',4000);
+    updateAiTarget();
+  }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+    return new Promise((res,rej)=>{
+      const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy')?res():rej(new Error('浏览器不支持复制'));}catch(e){rej(e);}finally{ta.remove();}
+    });
+  }
+  async function aiGenerate(){
+    const ideaEl=$id('aiIdea'),st=$id('aiStatus'),g=$id('aiGenerate'),stop=$id('aiStop');
+    const idea=ideaEl?ideaEl.value.trim():'';
+    if(!idea)return toast('先写一句中文想法');
+    if(aiRunning)return;
+    aiRunning=true;
+    if(st)st.textContent='生成中…';
+    if(g)g.disabled=true;
+    if(stop)stop.hidden=false;
+    try{
+      const styleEl=$id('aiStyle'),lenEl=$id('aiLength'),qEl=$id('aiQuality');
+      const style=styleEl?styleEl.value:'',len=lenEl?lenEl.value:'标准',quality=qEl?qEl.checked:true;
+      let msg='用户想要：'+idea+'\n';
+      msg+='目标：'+(target==='negative'?'反向提示词（负面标签）':'正向提示词')+'\n';
+      if(style)msg+='期望画风：'+style+'\n';
+      msg+='输出长度：'+len+'\n';
+      msg+=quality?('质量词：请在 [EN] 开头加上 '+AI_DEFAULT_QUALITY+'。\n'):'质量词：不要额外添加质量词。\n';
+      const refs=aiDictRefs(idea);
+      if(refs)msg+='参考词表（中文 = 英文，优先采用这些英文标签；没有合适的就用你自己的知识）：\n'+refs+'\n';
+      msg+='请严格按照 [EN] / [ZH] 两段格式输出。';
+      const out=await aiChat([{role:'system',content:AI_SYSTEM},{role:'user',content:msg}]);
+      const p=parseAiResult(out);
+      if(!p.en)throw new Error('没有解析出英文标签，请重试或换一个模型');
+      renderAiResult(p.en,p.zhParts);
+      if(st)st.textContent='';
+      toast('已生成提示词');
+    }catch(e){
+      if(e&&e.name==='AiStopped'){if(st)st.textContent='已停止';toast('已停止生成');}
+      else{if(st)st.textContent='';toast('生成失败：'+((e&&e.message)||e),6000);}
+    }finally{aiRunning=false;if(g)g.disabled=false;if(stop)stop.hidden=true;}
+  }
+  const dictTabs=modal.querySelectorAll('[data-dict-tab]');
+  dictTabs.forEach(b=>b.addEventListener('click',()=>{
+    const ai=b.getAttribute('data-dict-tab')==='ai';
+    const dp=$id('dictPanel'),ap=$id('aiPromptPanel');
+    if(dp)dp.hidden=ai;if(ap)ap.hidden=!ai;
+    dictTabs.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on?'true':'false');});
+    if(ai){applyAiCfg();updateAiTarget();const t=$id('aiIdea');if(t)setTimeout(()=>t.focus(),20);}
+    else{const s=$id('dictSearch');if(s)setTimeout(()=>s.focus(),20);}
+  }));
+  $id('aiGenerate').addEventListener('click',aiGenerate);
+  $id('aiRegen').addEventListener('click',aiGenerate);
+  $id('aiStop').addEventListener('click',()=>{if(aiAbort){try{aiAbort.abort();}catch(e){}}});
+  $id('aiCopyEn').addEventListener('click',async()=>{
+    const t=$id('aiEn')?$id('aiEn').value.trim():'';
+    if(!t)return toast('还没有可复制的英文');
+    try{await copyText(t);toast('已复制英文提示词（不含中文对照）');}catch(e){toast('复制失败：'+e.message,4000);}
+  });
+  $id('aiInsert').addEventListener('click',()=>{
+    const t=$id('aiEn')?$id('aiEn').value.trim():'';
+    if(!t)return toast('还没有可插入的英文');
+    const label=target==='negative'?'反向提示词':'正向提示词';
+    if(insertPromptText(t,targetEl())){toast('已插入'+label);closeDict();}else toast('插入失败，请先把光标放到提示词里');
+  });
+  $id('aiReplace').addEventListener('click',()=>{
+    const t=$id('aiEn')?$id('aiEn').value.trim():'';
+    if(!t)return toast('还没有可插入的英文');
+    const label=target==='negative'?'反向提示词':'正向提示词';
+    if(!confirm('把当前'+label+'整个替换为 AI 生成的英文？'))return;
+    const el=targetEl();el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}));toast('已替换'+label);closeDict();
+  });
+  $id('aiClear').addEventListener('click',()=>{
+    const en=$id('aiEn'),zh=$id('aiZh'),res=$id('aiResult'),st=$id('aiStatus');
+    if(en)en.value='';if(zh)zh.innerHTML='';if(res)res.hidden=true;if(st)st.textContent='';
+  });
+  $id('aiFetchModels').addEventListener('click',async()=>{
+    const eff=aiEffective();
+    if(!eff.base||!eff.key)return toast('请先填写接口地址和 API 密钥');
+    toast('正在拉取模型…');
+    try{
+      const r=await nativeFetch(eff.base+'/v1/models',{headers:{Authorization:'Bearer '+eff.key}});
+      const j=await r.json();if(!r.ok)throw new Error(j.error?.message||j.error||j.status);
+      const list=(j.data||j.models||[]).map(m=>m.id||m.name||m).filter(Boolean);
+      if(!list.length)throw new Error('没有返回模型');
+      const dl=$id('aiModelList');
+      if(dl){dl.replaceChildren();list.forEach(m=>{const o=document.createElement('option');o.value=String(m);dl.appendChild(o);});}
+      toast('已拉取 '+list.length+' 个模型 ♡');
+    }catch(e){toast('拉取失败：'+e.message,4000);}
+  });
+  [['aiBaseUrl','baseUrl'],['aiApiKey','apiKey'],['aiModel','model']].forEach(([id,k])=>{
+    const el=$id(id);if(el)el.addEventListener('input',()=>{const patch={};patch[k]=el.value;setAiCfg(patch);});
   });
   window.openPromptDict=openDict;
 })();
