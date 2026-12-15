@@ -599,6 +599,9 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .dict-tab{font:inherit;font-size:12px;border:1px solid transparent;border-bottom:0;background:transparent;color:var(--ink2);padding:7px 12px;border-radius:9px 9px 0 0;cursor:pointer}
 .dict-tab.on{background:#fff7fa;border-color:var(--pink2);color:var(--rose);font-weight:700}
 .ai-idea{width:100%;min-height:74px;resize:vertical;font:inherit;font-size:12.5px;line-height:1.6;padding:8px 10px;border:1px solid var(--pink2);border-radius:10px;background:#fff}
+.ai-idea-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.ai-idea-head span{font-size:11.5px;color:var(--ink2)}
+.ai-idea-head .btn{padding:3px 9px;font-size:11px;white-space:nowrap}
 .ai-opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .ai-opts label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink2);margin:0}
 .ai-opts select{width:auto;min-width:76px;padding:5px 7px;font-size:11.5px}
@@ -1586,6 +1589,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
       </div>
       <div id="aiPromptPanel" hidden>
+        <div class="ai-idea-head"><span>中文描述</span><button type="button" class="btn" id="aiIdeaClear" title="清空中文描述">清空</button></div>
         <textarea id="aiIdea" class="ai-idea" rows="3" placeholder="用中文描述你想画的画面，例如：银发红瞳的少女，穿着和服，樱花树下，夜景，柔和月光"></textarea>
         <div class="ai-opts">
           <label>画风 <select id="aiStyle"><option value="">默认</option><option value="动漫赛璐璐（anime, cel shading）">动漫</option><option value="厚涂（impasto, painterly）">厚涂</option><option value="写实（photorealistic, realistic）">写实</option><option value="水彩（watercolor, watercolor (medium)）">水彩</option></select></label>
@@ -1647,7 +1651,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.3</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.4</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -6794,6 +6798,11 @@ boy on right, black hair, blue eyes, smile, black jacket, holding umbrella
   $id('aiGenerate').addEventListener('click',aiGenerate);
   $id('aiRegen').addEventListener('click',aiGenerate);
   $id('aiStop').addEventListener('click',()=>{if(aiAbort){try{aiAbort.abort();}catch(e){}}});
+  $id('aiIdeaClear').addEventListener('click',()=>{
+    const ta=$id('aiIdea');if(!ta)return;
+    if(ta.value){ta.value='';ta.dispatchEvent(new Event('input',{bubbles:true}));toast('已清空中文描述');}
+    ta.focus();
+  });
   $id('aiCopyEn').addEventListener('click',async()=>{
     const t=$id('aiEn')?$id('aiEn').value.trim():'';
     if(!t)return toast('还没有可复制的英文');
