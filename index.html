@@ -814,6 +814,11 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 .gq-task.done .gq-st{color:#4f8a68;border-color:#b9dcc8}
 .gq-task.failed .gq-st{color:#b34f70;border-color:#e9b3c5}
 .gq-task.cancelled .gq-st{color:#9a6477}
+.dict-cat small{font-size:9px;opacity:.75;margin-left:1px}
+.dict-count{font-size:10.5px;color:var(--ink2);margin:0 0 6px}
+.dict-more{grid-column:1/-1;justify-self:center}
+.dict-item b{flex:1 1 auto}
+.dict-item small{white-space:normal;max-width:52%;line-height:1.3;word-break:break-word;text-align:right}
 </style>
 </head>
 <body>
@@ -1584,6 +1589,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
           <button type="button" class="btn" id="dictCopyCn">复制中文</button>
         </div>
         <div id="dictCats" class="dict-cats"></div>
+        <div id="dictCount" class="dict-count"></div>
         <div id="dictList" class="dict-list"></div>
         <div id="dictPreview" class="dict-preview" hidden></div>
         <p class="hint">点词条插入到当前光标处；已有权重、括号、逗号不会被改动。中文只作释义，不会写进提示词。</p>
@@ -1651,7 +1657,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.4</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.5</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -6455,25 +6461,555 @@ recoveryUIReady=true;renderRecoveryBackups();
 
 /* ---------- P1 提示词本地词典 ---------- */
 (()=>{
-  const DICT=[
-    ['masterpiece','杰作','质量'],['best quality','最佳质量','质量'],['highres','高分辨率','质量'],['absurdres','超高分辨率','质量'],['ultra detailed','超精细','质量'],['detailed','细节丰富','质量'],['sharp focus','清晰对焦','质量'],['8k','8K','质量'],['official art','官方艺术','质量'],['intricate details','复杂细节','质量'],['depth of field','景深','质量'],['bokeh','背景虚化','质量'],
-    ['anime','动漫','画风'],['anime coloring','动漫上色','画风'],['flat color','平涂','画风'],['watercolor','水彩','画风'],['oil painting','油画','画风'],['sketch','草图','画风'],['lineart','线稿','画风'],['monochrome','单色','画风'],['pastel colors','粉彩色','画风'],['cel shading','赛璐璐上色','画风'],['chibi','Q版','画风'],
-    ['cinematic lighting','电影光','光影'],['soft lighting','柔光','光影'],['backlighting','逆光','光影'],['rim light','轮廓光','光影'],['god rays','耶稣光','光影'],['glowing','发光','光影'],['dramatic shadows','戏剧阴影','光影'],['neon lights','霓虹灯','光影'],['sunlight','阳光','光影'],['moonlight','月光','光影'],
-    ['close-up','特写','构图'],['upper body','上半身','构图'],['cowboy shot','七分身','构图'],['full body','全身','构图'],['from above','俯视','构图'],['from below','仰视','构图'],['dutch angle','倾斜构图','构图'],['wide shot','广角','构图'],['portrait','肖像','构图'],['looking at viewer','看向观众','构图'],
-    ['long hair','长发','头发'],['short hair','短发','头发'],['twintails','双马尾','头发'],['ponytail','马尾','头发'],['braid','编发','头发'],['bangs','刘海','头发'],['ahoge','呆毛','头发'],['silver hair','银发','头发'],['black hair','黑发','头发'],['blonde hair','金发','头发'],['pink hair','粉发','头发'],['blue hair','蓝发','头发'],['hair ornament','发饰','头发'],
-    ['dress','连衣裙','服装'],['school uniform','校服','服装'],['sailor collar','水手领','服装'],['hoodie','连帽衫','服装'],['jacket','夹克','服装'],['skirt','裙子','服装'],['thighhighs','过膝袜','服装'],['gloves','手套','服装'],['ribbon','丝带','服装'],['lace','蕾丝','服装'],['kimono','和服','服装'],['armor','盔甲','服装'],
-    ['smile','微笑','表情'],['grin','咧嘴笑','表情'],['blush','脸红','表情'],['crying','哭泣','表情'],['closed eyes','闭眼','表情'],['open mouth','张嘴','表情'],['expressionless','无表情','表情'],['angry','生气','表情'],['surprised','惊讶','表情'],['shy','害羞','表情'],
-    ['sitting','坐','动作'],['standing','站','动作'],['walking','走','动作'],['running','跑','动作'],['lying','躺','动作'],['holding','拿着','动作'],['arms up','举手','动作'],['hand on hip','手叉腰','动作'],['crossed arms','抱臂','动作'],['kneeling','跪','动作'],
-    ['city','城市','场景'],['night','夜晚','场景'],['indoors','室内','场景'],['outdoors','室外','场景'],['forest','森林','场景'],['beach','海滩','场景'],['sky','天空','场景'],['clouds','云','场景'],['rain','雨','场景'],['snow','雪','场景'],['cherry blossoms','樱花','场景'],['classroom','教室','场景'],['cafe','咖啡馆','场景'],
-    ['lowres','低分辨率','负面'],['bad anatomy','解剖错误','负面'],['bad hands','手部错误','负面'],['extra fingers','多余手指','负面'],['missing fingers','缺少手指','负面'],['worst quality','最差质量','负面'],['low quality','低质量','负面'],['blurry','模糊','负面'],['watermark','水印','负面'],['signature','签名','负面'],['text','文字','负面'],['jpeg artifacts','JPEG 伪影','负面'],['deformed','变形','负面'],['extra limbs','多余肢体','负面'],
-    ['1girl','一个女孩','其他'],['1boy','一个男孩','其他'],['solo','单人','其他'],['multiple girls','多个女孩','其他'],['character','角色','其他'],['scenery','风景','其他']
+    const DICT=[
+    // 质量
+    ["8k","8K","质量"],["absurdres","超高分辨率","质量"],["best quality","最佳质量","质量"],["CG","计算机生成的动画","质量"],["detailed","细节丰富","质量"],["extremely detailed","极其详细","质量"],
+    ["extremely detailed cg unity 8k wallpaper","极高分辨率 CG 壁纸","质量"],["highres","高分辨率","质量"],["incredibly absurdres","极高分辨率","质量"],["intricate details","复杂细节","质量"],["masterpiece","杰作","质量"],["official art","官方艺术","质量"],
+    ["sharp focus","清晰对焦","质量"],["tall image","长图","质量"],["ultra detailed","超精细","质量"],["unity","Unity 游戏引擎","质量"],["wallpaper","壁纸","质量"],["wide image","宽图","质量"],
+    ["widescreen","宽屏幕","质量"],
+    // 画风
+    ["1koma","单格漫画","画风"],["2koma","双分镜漫画","画风"],["3d","3D","画风"],["3koma","三格漫画","画风"],["4koma","四格","画风"],["5koma","五格漫画","画风"],
+    ["abstract","抽象","画风"],["acrylic paint (medium)","亚克力画风","画风"],["age comparison","年龄对比","画风"],["age progression","年龄段展现","画风"],["aged down","年龄减少","画风"],["aged up","年龄增加","画风"],
+    ["airbrush (medium)","喷枪","画风"],["album","专辑","画风"],["album cover","专辑封面","画风"],["alphonse mucha","阿尔丰斯·慕夏","画风"],["alternate universe","异世界","画风"],["amigurumi (medium)","钩织玩偶/毛线娃娃","画风"],
+    ["animated","动图","画风"],["animated gif","GIF 动图","画风"],["animated png","PNG 动图","画风"],["anime","动漫","画风"],["anime coloring","动漫上色","画风"],["anime screencap","动画截图","画风"],
+    ["art deco","装饰艺术","画风"],["art nouveau","新艺术","画风"],["artbook","原画","画风"],["ballpoint pen (medium)","圆珠笔","画风"],["book cover (medium)","书本封面","画风"],["brush (medium)","刷子","画风"],
+    ["brushpen (medium)","毛笔","画风"],["calendar (medium)","日历(介质)","画风"],["calligraphy brush (medium)","书法毛笔","画风"],["calligraphy pen (medium)","书法笔","画风"],["canvas (medium)","画布","画风"],["card (medium)","卡片(介质)","画风"],
+    ["cel shading","赛璐璐上色","画风"],["chalk (medium)","粉笔","画风"],["character doll","角色公仔","画风"],["character single","单人封面","画风"],["charcoal (medium)","炭笔","画风"],["chibi","Q版","画风"],
+    ["clay (medium)","黏土","画风"],["color connection","色彩关联","画风"],["color ink (medium)","彩色墨水","画风"],["color trace","原画","画风"],["colored pencil (medium)","彩色铅笔画","画风"],["colored with greyscale background","有色角色与黑白背景","画风"],
+    ["colorful","色彩斑斓的","画风"],["colorized","上色","画风"],["comic","漫画","画风"],["cosplay","角色扮演","画风"],["coupy pencil (medium)","Coupy 铅笔","画风"],["cover","封面","画风"],
+    ["cover page","封面","画风"],["covr","封面","画风"],["crayon (medium)","蜡笔","画风"],["crossover","穿越","画风"],["cursor (medium)","光标","画风"],["cyberpunk","赛博朋克","画风"],
+    ["dakimakura","抱枕","画风"],["dakimakura (medium)","抱枕","画风"],["disc (medium)","碟片","画风"],["doujin cover","同人封面","画风"],["dvd cover","DVD 封面","画风"],["easytoon","EasyToon","画风"],
+    ["eromanga","色情漫画","画风"],["everyone","一部作品中的主要人物集齐","画风"],["fake cover","(同人向玩梗向的)封面","画风"],["fake screenshot","(同人向玩梗向的)截图","画风"],["faux figurine","仿手办风格","画风"],["faux traditional media","仿手绘","画风"],
+    ["ff gradient","最终幻想式渐变","画风"],["fine art parody","对某美术品的模仿/模仿名画","画风"],["flame painter","Flame Painter (工具)","画风"],["flash","Flash","画风"],["flat color","平涂","画风"],["fudepen (medium)","墨笔/毛钢笔","画风"],
+    ["fusion","融合/合体","画风"],["g-pen (medium)","G 笔","画风"],["game cg","游戏 CG","画风"],["glitch","画面噪点","画风"],["google sketchup (medium)","Google Sketchup","画风"],["gouache (medium)","水粉","画风"],
+    ["gradient","渐变色","画风"],["graffiti (medium)","涂鸦","画风"],["graphite (medium)","铅笔画/炭笔画","画风"],["greyscale","纯黑白色/黑白照片化/灰度","画风"],["greyscale with colored background","黑白角色与有色背景","画风"],["guro","猎奇","画风"],
+    ["gyotaku (medium)","鱼拓 (介质)","画风"],["hatching (texture)","线影法(纹理)","画风"],["high contrast","高对比度","画风"],["icon","图标","画风"],["if they mated","假如这两个角色有孩子了","画风"],["illustration","插画","画风"],
+    ["illustrator (medium)","Illustrator","画风"],["impressionism","印象派","画风"],["ink (medium)","墨水","画风"],["inverted colors","色彩反转","画风"],["isometric","等轴图","画风"],["kirigami","剪纸","画风"],
+    ["landscape/scenery","风景","画风"],["leaf (medium)","树叶","画风"],["left-to-right manga","从左往右读的漫画","画风"],["lego (medium)","乐高","画风"],["ligne claire","白描","画风"],["limited palette","色块风格","画风"],
+    ["lineart","线稿","画风"],["live2d","Live2D","画风"],["looping animation","循环播放动画","画风"],["magazine cover","杂志封面","画风"],["manga cover","漫画封面","画风"],["marker (medium)","马克笔风格","画风"],
+    ["millipen (medium)","毫厘笔","画风"],["minimalism","极简主义","画风"],["monochrome","单色","画风"],["mousepad (medium)","手绘板","画风"],["multiple 4koma","多列四格漫画","画风"],["music video","音乐视频","画风"],
+    ["muted color","哑光","画风"],["neon palette","霓虹色彩","画风"],["nib pen (medium)","蘸水笔画风","画风"],["nihonga","日本画","画风"],["no lineart","几乎没用勾线的画","画风"],["non-repeating animation","非循环动画","画风"],
+    ["oekaki","简朴的画作","画风"],["official wallpaper","官方壁纸图","画风"],["oil painting","油画","画风"],["oil painting (medium)","油画风格","画风"],["omake","附图","画风"],["optical illusion","视觉错误","画风"],
+    ["original","原创","画风"],["outline","角色形象有描边","画风"],["painting (medium)","传统绘图工具","画风"],["pale color","苍白的颜色","画风"],["paper child","纸质角色","画风"],["paper cutout","纸艺模型","画风"],
+    ["papercraft","纸艺","画风"],["parody","拙劣的模仿","画风"],["partially colored","部分上色","画风"],["pastel (medium)","像粉笔蜡笔作画的","画风"],["pastel color","粉彩","画风"],["pastel colors","粉彩色","画风"],
+    ["pen (medium)","钢笔","画风"],["personification","拟人","画风"],["phonecard","电话卡","画风"],["photo","照片","画风"],["photorealistic","很像照片的画","画风"],["pixel art","像素风","画风"],
+    ["porcelain (medium)","瓷器","画风"],["postcard","明信片","画风"],["poster","海报","画风"],["print (medium)","印刷品","画风"],["real","真实","画风"],["realistic","写实","画风"],
+    ["retro artstyle","赛璐璐/复古艺术","画风"],["revision","修正版","画风"],["right-to-left comic","从右往左读的漫画","画风"],["roulette animation","轮转动画","画风"],["sample","图上有sample字样","画风"],["scan","扫描件","画风"],
+    ["science fiction","科技幻想","画风"],["sepia","深棕色/乌贼墨色","画风"],["shitajiki","垫板","画风"],["silent comic","默剧漫画","画风"],["silhouette","剪影","画风"],["sketch","草图","画风"],
+    ["spot color","黑白画中的少量颜色","画风"],["style parody","画风模仿","画风"],["sumi-e","墨绘","画风"],["surreal","怪诞的/超现实主义","画风"],["swapnote (medium)","交换笔记","画风"],["tegaki","来自 tegaki 博客","画风"],
+    ["tempera (medium)","蛋彩画","画风"],["theatre (medium)","剧场","画风"],["traditional media","手绘","画风"],["triptych (art)","三联画 (艺术)","画风"],["ukiyo-e","浮世绘","画风"],["unfinished","未完成的","画风"],
+    ["variations","(变装、变化、变色、成长)对比图","画风"],["vector trace","矢量画","画风"],["video","视频","画风"],["video game cover","视频游戏封面","画风"],["washi tape (medium)","和纸胶带","画风"],["watercolor","水彩","画风"],
+    ["watercolor (medium)","水彩","画风"],["watercolor pencil (medium)","彩铅","画风"],["what","不知所谓","画风"],["whiteboard (medium)","白板","画风"],
+    // 光影
+    ["aqua theme","水蓝色","光影"],["backlighting","逆光","光影"],["black theme","黑色主题","光影"],["blue theme","蓝色","光影"],["bokeh","背景虚化","光影"],["brown theme","棕色主题","光影"],
+    ["cinematic lighting","电影光","光影"],["dark","暗的","光影"],["depth of field","景深","光影"],["dramatic shadows","戏剧阴影","光影"],["glowing","发光","光影"],["god rays","耶稣光","光影"],
+    ["green theme","绿色主题","光影"],["grey theme","灰色","光影"],["light","亮的","光影"],["moonlight","月光","光影"],["neon lights","霓虹灯","光影"],["orange theme","橙色","光影"],
+    ["pink theme","粉色主题","光影"],["purple theme","紫色","光影"],["rainbow","彩虹","光影"],["rainbow order","彩虹色序排列","光影"],["red theme","红色/红色主题","光影"],["rim light","轮廓光","光影"],
+    ["soft lighting","柔光","光影"],["sunlight","阳光","光影"],["white theme","白色主题","光影"],["yellow theme","黄色主题","光影"],
+    // 构图
+    ["afterimage","残像","构图"],["atmospheric perspective","大气距离感","构图"],["back","背影像","构图"],["between fingers","(突出)指间","构图"],["between legs","(强调)两腿之间","构图"],["between thighs","(强调)大腿之间","构图"],
+    ["blurry foreground","前景模糊","构图"],["border","边框","构图"],["borderless panels","无边框漫画","构图"],["breast awe","着迷于乳房","构图"],["breast conscious","对胸部在意","构图"],["bust","半身像","构图"],
+    ["bust chart","胸围图","构图"],["character chart","人设图","构图"],["chart","图表","构图"],["close-up","特写","构图"],["collage","拼贴画","构图"],["column lineup","小图拼接","构图"],
+    ["cowboy shot","七分身","构图"],["cut-in","插入画面","构图"],["diagram","图表","构图"],["dutch angle","倾斜构图","构图"],["expression chart","角色的多表情展示","构图"],["fading border","褪色边框","构图"],
+    ["fake scrollbar","假的滚动条","构图"],["feet out of frame","脚部脱框","构图"],["first-person view","第一人称视角","构图"],["fisheye","鱼眼镜头","构图"],["fourth wall","虚实穿插/现实感/次元壁","构图"],["framed","画框","构图"],
+    ["from above","俯视","构图"],["from behind","背影","构图"],["from below","仰视","构图"],["from outside","室外看向室内(的镜头)","构图"],["from side","角色的侧面","构图"],["full body","全身","构图"],
+    ["head out of frame","头部脱框","构图"],["letterboxed","宽银幕格式","构图"],["lineup","一排人","构图"],["looking at viewer","看向观众","构图"],["mosaic art","马赛克艺术","构图"],["move chart","动作演示图","构图"],
+    ["multiple views","多视图","构图"],["negative space","大量留白","构图"],["out of frame","脱框","构图"],["outside border","一部分画到了背景框外面","构图"],["panorama","全景","构图"],["partially underwater shot","部分水下拍摄","构图"],
+    ["perspective","透视画法","构图"],["photomosaic","马赛克拼图","构图"],["pillarboxed","柱状画布背景","构图"],["polar opposites","两极对称","构图"],["portrait","肖像","构图"],["pov","主观视角","构图"],
+    ["projected inset","类似海报或杂志的插图效果","构图"],["reference sheet","设定图","构图"],["relationship graph","关系表","构图"],["rotated","经过旋转的","构图"],["rotational symmetry","对称旋转/《少女革命》女同转圈圈","构图"],["rounded corners","背景或画框是圆角","构图"],
+    ["seating chart","座次表","构图"],["sideways","横向显示的","构图"],["social media composition","社交媒体整合","构图"],["stats","属性栏/状态表","构图"],["symmetry","左右对称","构图"],["tachi-e","立绘样式","构图"],
+    ["three sided view","三视图","构图"],["trim marks","裁剪标记","构图"],["upper body","上半身","构图"],["vanishing point","远景透视画法","构图"],["viewfinder","相机取景框","构图"],["wide shot","广角","构图"],
+    ["zoom layer","人物立绘缩放(剪影)图层","构图"],
+    // 特效
+    ["anaglyph","互补色","特效"],["blending","混合","特效"],["bloom","泛光/辉光","特效"],["caustics","焦散","特效"],["checkered","格子的","特效"],["chiaroscuro","明暗对比","特效"],
+    ["chromatic aberration","色差","特效"],["chromatic aberration abuse","色差滥用","特效"],["diffraction spikes","衍射十字星","特效"],["dithering","抖动","特效"],["drop shadow","立绘阴影","特效"],["emphasis lines","集中线","特效"],
+    ["film grain","胶片颗粒感/老电影滤镜","特效"],["foreshortening","正前缩距透视法","特效"],["glowing light","荧光","特效"],["halftone","一种漫画中常见的网点状的组色组图画法","特效"],["image fill","图像填充","特效"],["lens flare","镜头光晕","特效"],
+    ["lens flare abuse","镜头光晕滥用","特效"],["motion blur","动态模糊","特效"],["motion lines","体现运动的线","特效"],["multiple monochrome","多个单色结构拼接成的","特效"],["overexposure","过曝","特效"],["ray tracing","光线追踪","特效"],
+    ["reflection light","反射光","特效"],["scanlines","扫描线","特效"],["sparkle","闪耀效果","特效"],["speed lines","速度线","特效"],["stereogram","立体画","特效"],["tileable","可平铺拼贴","特效"],
+    ["vignetting","晕影","特效"],
+    // 人物
+    ["1boy","一个男孩","人物"],["1girl","一个女孩","人物"],["2boys","2男孩","人物"],["2girls","2女孩","人物"],["3boys","3男孩","人物"],["3girls","3女孩","人物"],
+    ["adapted costume","原设服装改编","人物"],["adolescent","青春期的","人物"],["adorable girl","可爱的女孩","人物"],["alternate color","异色","人物"],["alternate costume","角色换装","人物"],["alternate element","与原设不同元素","人物"],
+    ["alternate eye color","与原设不同瞳色","人物"],["alternate hair color","与原设不同发色变化","人物"],["alternate hair length","与原设不同头发长度变化","人物"],["alternate hairstyle","与原设不同发型变化","人物"],["alternate headwear","与原设不同头饰变化","人物"],["alternate skin color","与原设不同肤色变化","人物"],
+    ["alternate weapon","与原设不同武器变化","人物"],["alternate wings","与原设不同翅膀","人物"],["angel","天使","人物"],["angel and devil","天使与恶魔","人物"],["animalization","动物化","人物"],["ballerina","芭蕾舞女演员","人物"],
+    ["bara","大叔","人物"],["bishoujo","美少女","人物"],["boy","男孩","人物"],["brother and sister","姐弟/兄妹","人物"],["bunny girl","兔娘/兔女郎","人物"],["butler","管家","人物"],
+    ["cat girl","猫娘","人物"],["centaur","人马","人物"],["character","角色","人物"],["cheerleader","啦啦队","人物"],["chef","厨师","人物"],["child","儿童","人物"],
+    ["Chinese","中文/中国人","人物"],["contemporary","现代改编","人物"],["costume combination","服装组合","人物"],["costume switch","服饰互换","人物"],["cousins","表亲","人物"],["cow girl","牛娘","人物"],
+    ["crossdressing","伪娘","人物"],["dancer","舞者","人物"],["dark elf","暗精灵","人物"],["demon girl","魅魔","人物"],["devil","魔鬼（撒旦）","人物"],["doctor","医生","人物"],
+    ["dog girl","犬娘","人物"],["doll","人偶","人物"],["dragon girl","龙娘","人物"],["elf","妖精","人物"],["English","英文/英国人","人物"],["fairy","小精灵","人物"],
+    ["female","女人","人物"],["female pervert","痴女","人物"],["foodification","食物化","人物"],["fox girl","狐娘","人物"],["French","法文/法国人","人物"],["furrification","多毛化","人物"],
+    ["furry","兽人","人物"],["genderswap","性转","人物"],["genderswap (ftm)","男体化","人物"],["genderswap (mtf)","女体化","人物"],["ghost","幽灵","人物"],["giantess","女巨人","人物"],
+    ["girl","女孩","人物"],["goblin","哥布林","人物"],["goddess","女神","人物"],["gyaru","辣妹","人物"],["gym leader","体操队队长","人物"],["hair down","披下来的头发","人物"],
+    ["hair up","盘起来的头发","人物"],["harem","后宫","人物"],["headwear switch","头饰互换","人物"],["horse girl","马娘","人物"],["humanization","拟人化","人物"],["husband and wife","夫妻","人物"],
+    ["idol","偶像","人物"],["imp","小恶魔","人物"],["Japanese","日文/日本人","人物"],["k/da (league of legends)","KDA组合(英雄联盟)","人物"],["kawaii","可爱","人物"],["kirisame marisa (cosplay)","cos成雾雨魔理沙","人物"],
+    ["kitsune","妖狐","人物"],["kogal","小辣妹","人物"],["kyuubi","九尾|九尾狐","人物"],["kyuudou","弓道","人物"],["light persona","美化","人物"],["little boy","小男孩","人物"],
+    ["little girl","小女孩","人物"],["loli","萝莉","人物"],["long neck","长脖子","人物"],["magical girl","魔法少女","人物"],["maid","女仆","人物"],["male","男人","人物"],
+    ["mature","成熟","人物"],["mature female","成熟女性","人物"],["mecha musume","机娘","人物"],["mechanization","机械化","人物"],["mermaid","美人鱼","人物"],["mesugaki","雌小鬼","人物"],
+    ["miko","巫女","人物"],["milf","熟女","人物"],["minigirl","迷你女孩","人物"],["monster","怪物","人物"],["monsterification","魔物化","人物"],["mother and daughter","母女","人物"],
+    ["mother and son","母子","人物"],["multiple girls","多个女孩","人物"],["ninja","忍者","人物"],["no animal ears","去掉了(原设有的)兽耳","人物"],["no eyewear","去掉了(原设有的)眼镜","人物"],["no fire","无火化","人物"],
+    ["no headwear","去掉了(原设有的)头饰","人物"],["no horn","无角化","人物"],["no humans","无人","人物"],["no mask","去掉了(原设有的)面具","人物"],["no tail","无尾化","人物"],["no wings","去掉了(原设有的)翅膀","人物"],
+    ["nun","修女","人物"],["nurse","护士","人物"],["objectification","物品化","人物"],["office lady","办公室女职员","人物"],["ojousama","大小姐","人物"],["orc","半兽人","人物"],
+    ["out of character","不符角色原本性格","人物"],["palette swap","色调互换","人物"],["personality switch","人格替换","人物"],["player 2","2P玩家角色风格颜色替换","人物"],["police","警察","人物"],["policewoman","女警","人物"],
+    ["priest","牧师","人物"],["princess","公主","人物"],["raccoon girl","浣熊娘","人物"],["race queen","赛车女郎","人物"],["role reversal","角色转换","人物"],["sailor senshi","美少女战士","人物"],
+    ["shota","正太","人物"],["siblings","兄弟姐妹","人物"],["sisters","姐妹","人物"],["slimification","史莱姆化","人物"],["solo","单人","人物"],["spider girl","蜘蛛娘","人物"],
+    ["stewardess","空姐","人物"],["student","学生","人物"],["teenage","青少年","人物"],["trap","伪娘","人物"],["twins","双胞胎","人物"],["unusually open eyes","(与原设不同)睁眼","人物"],
+    ["valkyrie","女武神","人物"],["vampire","吸血鬼","人物"],["vehicalization","载具化","人物"],["voyakiloid","弱音(歌手)","人物"],["wa lolita","和风萝莉","人物"],["wa maid","和风女仆","人物"],
+    ["waitress","女服务员","人物"],["witch","女巫","人物"],["wolf girl","狼女孩","人物"],["yaoi","搞基","人物"],["yukkuri shiteitte ne","油库里","人物"],["yuri","百合","人物"],
+    ["zombification","僵尸化","人物"],
+    // 头发
+    ["absurdly long hair","特别长","头发"],["afro","鸟窝头/爆炸头","头发"],["ahoge","呆毛","头发"],["antenna hair","多根呆毛","头发"],["aqua hair","水色","头发"],["asymmetrical bangs","不对称刘海","头发"],
+    ["asymmetrical hair","不对称的头发","头发"],["bald","秃头","头发"],["bald girl","秃头女孩","头发"],["bangs","刘海","头发"],["bangs pinned back","往后夹","头发"],["beehive hairdo","蜂窝头","头发"],
+    ["big hair","大头发","头发"],["black hair","黑发","头发"],["blonde hair","金发","头发"],["blue hair","蓝发","头发"],["blunt bangs","齐刘海","头发"],["bob cut","妹妹切","头发"],
+    ["bow-shaped hair","弓形头发","头发"],["bowl cut","锅盖头","头发"],["braid","编发","头发"],["braided bangs","辫子刘海","头发"],["braided bun","编织发髻","头发"],["braided ponytail","编马尾","头发"],
+    ["brown hair","棕色","头发"],["buzz cut","寸头","头发"],["chonmage","丁髷","头发"],["cloud hair","云絮状发型","头发"],["colored inner hair","内层彩发","头发"],["comb over","遮盖头发稀少部分","头发"],
+    ["cornrows","玉米垄发型","头发"],["crew cut","平头/板寸头","头发"],["crossed bangs","交叉刘海","头发"],["crown braid","皇冠编织","头发"],["crystal hair","水晶状的头发","头发"],["curly hair","卷发","头发"],
+    ["curtained hair","窗帘/瀑布发型","头发"],["diagonal bangs","斜刘海","头发"],["disheveled hair","蓬发","头发"],["doughnut hair bun","圆环发髻","头发"],["dreadlocks","脏辫","头发"],["drill hair","公主卷","头发"],
+    ["dyed bangs","染刘海","头发"],["expressive hair","富有表现力的头发","头发"],["flattop","平顶","头发"],["flipped hair","外卷发型","头发"],["floating hair","漂浮的头发","头发"],["folded ponytail","折叠马尾","头发"],
+    ["french braid","法式辫子","头发"],["front braid","前辫","头发"],["front ponytail","前马尾","头发"],["gradient hair","渐变","头发"],["green hair","绿色","头发"],["grey hair","灰色","头发"],
+    ["hair behind ear","耳朵后面的头发","头发"],["hair between breasts","乳房之间的毛发","头发"],["hair between eyes","眼睛之间的头发","头发"],["hair bikini","头发比基尼","头发"],["hair ears","耳状头发","头发"],["hair flaps","在摆动的头发","头发"],
+    ["hair in mouth","嘴里有头发","头发"],["hair in takes","收拢","头发"],["hair intakes","进气口发型","头发"],["hair one side up","一侧绑发","头发"],["hair over breasts","乳房上的头发","头发"],["hair over eyes","头发遮住眼睛","头发"],
+    ["hair over one eye","一只眼睛上的头发","头发"],["hair over shoulder","头发过肩","头发"],["hair pulled back","头发向后拉","头发"],["hair scarf","头发围巾","头发"],["hair slicked back","头发向后梳","头发"],["hair spread out","散发","头发"],
+    ["hair strand","发丝","头发"],["hair two side up","双侧绑发","头发"],["hair wings","翼状头发","头发"],["half updo","侧发后梳","头发"],["heart ahoge","心形呆毛","头发"],["heart hair bun","心形发髻","头发"],
+    ["high ponytail","高马尾","头发"],["hime cut","姬发式","头发"],["huge afro","超大鸟窝头","头发"],["huge ahoge","大呆毛","头发"],["light blue hair","浅蓝","头发"],["light brown hair","浅棕","头发"],
+    ["light purple hair","浅紫","头发"],["lone nape hair","孤颈毛","头发"],["long bangs","长刘海","头发"],["long braid","长辫子","头发"],["long hair","长发","头发"],["low ponytail","低扎马尾","头发"],
+    ["low twin braids","低双辫","头发"],["low twintails","低扎双尾","头发"],["low-braided long hair","低辫长发","头发"],["low-tied long hair","低扎长发","头发"],["medium hair","中发","头发"],["messy hair","凌乱发型","头发"],
+    ["mizura","角发","头发"],["mohawk","莫霍克发型","头发"],["mullet","鲻鱼头","头发"],["multicolored hair","多色","头发"],["multiple braids","多股(麻花)辫","头发"],["nihongami","日本发","头发"],
+    ["okappa","河童头","头发"],["one side up","只扎了一边的头发","头发"],["orange hair","橙色","头发"],["parted bangs","分刘海","头发"],["pink hair","粉发","头发"],["pixie cut","精灵头","头发"],
+    ["platinum blonde hair","铂金色","头发"],["pointy hair","尖头头发","头发"],["pompadour","蓬帕杜发型","头发"],["ponytail","马尾","头发"],["purple hair","紫色","头发"],["quad braids","四股辫","头发"],
+    ["quad drills","多钻头卷","头发"],["quad tails","四马尾","头发"],["quiff","蓬松感油头","头发"],["quin tails","有五股辫子","头发"],["rainbow hair","彩虹发","头发"],["red hair","红色","头发"],
+    ["ringlets","垂下的长鬈发","头发"],["shiny hair","闪亮","头发"],["short hair","短发","头发"],["short hair with long locks","短发长鬓角","头发"],["short ponytail","短马尾","头发"],["short twintails","短双马尾","头发"],
+    ["shouten pegasus mix mori","昇天ペガサスMIX盛り","头发"],["side braid","侧辫子","头发"],["side braids","披在两侧的两条辫子","头发"],["side bun","披在两侧的发髻","头发"],["side drill","单侧钻头卷","头发"],["Side ponytail","侧马","头发"],
+    ["side swept bangs","朝一个方向的刘海","头发"],["sidelocks","耳前发","头发"],["silver hair","银发","头发"],["single braid","单辫","头发"],["single hair intake","单侧进气口发型","头发"],["single hair ring","单发圈","头发"],
+    ["single sidelock","单耳前发","头发"],["spiked hair","尖刺的头发","头发"],["split ponytail","尾部散开的单马尾发型","头发"],["split-color hair","分色头发","头发"],["straight hair","直发","头发"],["streaked hair","挑染","头发"],
+    ["swept bangs","侧扫刘海","头发"],["topknot","丸子头","头发"],["tri braids","三股辫","头发"],["tri tails","有三股辫子","头发"],["triple bun","三发髻","头发"],["twin braids","双辫子","头发"],
+    ["twin drills","双钻头卷","头发"],["twintails","双马尾","头发"],["two side up","小型双股辫","头发"],["two-tone hair","双色","头发"],["undercut","帽盔式发型","头发"],["uneven twintails","两股辫子大小不一","头发"],
+    ["very long hair","很长","头发"],["very short hair","很短","头发"],["wavy hair","波浪头","头发"],["wet hair","湿头发","头发"],["white hair","白色","头发"],["widow's peak","美人尖","头发"],
+    // 眼睛
+    ["@ @","晕眼","眼睛"],["+ +","加号型眼","眼睛"],["aegyo sal","眼袋","眼睛"],["amber eyes","琥珀色眼","眼睛"],["amphibian eyes","两栖动物的眼睛","眼睛"],["aqua eyes","水蓝色","眼睛"],
+    ["bags under eyes","眼袋","眼睛"],["black eyes","黑色","眼睛"],["black sclera","黑色巩膜","眼睛"],["blank eyes","空白的眼睛","眼睛"],["blood from eyes","眼睛里的血","眼睛"],["bloodshot eyes","布满血丝的眼睛","眼睛"],
+    ["blue eyes","蓝色","眼睛"],["blue eyeshadow","蓝色眼影","眼睛"],["blue sclera","蓝色巩膜","眼睛"],["brown eyes","棕色","眼睛"],["bruised eye","瘀伤的眼睛","眼睛"],["button eyes","纽扣眼","眼睛"],
+    ["cephalopod eyes","头足类眼睛","眼睛"],["compound eyes","复合眼","眼睛"],["covered eyes","蒙住眼睛","眼睛"],["covering eyes","遮住眼睛","眼睛"],["crazy eyes","疯狂的眼睛","眼睛"],["crying with eyes open","睁着眼睛哭","眼睛"],
+    ["diamond-shaped pupils","钻石形瞳孔","眼睛"],["empty eyes","空洞的眼睛","眼睛"],["extra eyes","额外的眼睛","眼睛"],["eyes visible through hair","透过头发看见眼睛","眼睛"],["eyeshadow","眼影","眼睛"],["flaming eyes","燃烧的眼睛","眼睛"],
+    ["flower-shaped pupils","花形瞳孔","眼睛"],["glowing eye","发光的眼睛(单眼)","眼睛"],["glowing eyes","发光的眼睛","眼睛"],["gradient eyes","渐变","眼睛"],["green eyes","绿色","眼睛"],["green eyeshadow","绿色眼影","眼睛"],
+    ["green sclera","绿色巩膜","眼睛"],["grey eyes","灰色","眼睛"],["half-closed eyes","半闭眼","眼睛"],["heart-shaped eyes","心形眼睛","眼睛"],["hidden eyes","隐藏的眼睛","眼睛"],["horizontal pupils","一字型瞳孔/蛙眼","眼睛"],
+    ["mako eyes","魔眼","眼睛"],["multicolored eyes","五彩","眼睛"],["narrowed eyes","眯起眼睛","眼睛"],["no eyes","没有眼睛","眼睛"],["no sclera","无色巩膜","眼睛"],["orange eyes","橙色","眼睛"],
+    ["orange sclera","橙色巩膜","眼睛"],["pac-man eyes","吃豆人形眼","眼睛"],["pink eyes","粉红","眼睛"],["pink eyeshadow","粉色眼影","眼睛"],["purple eyes","紫色","眼睛"],["purple eyeshadow","紫色眼影","眼睛"],
+    ["red eyes","红色","眼睛"],["red eyeshadow","红色眼影","眼睛"],["red sclera","红色巩膜","眼睛"],["ringed eyes","眼圈","眼睛"],["rolling eyes","翻白眼","眼睛"],["solid circle eyes","实心圆眼","眼睛"],
+    ["solid oval eyes","实心椭圆形眼睛","眼睛"],["sparkling eyes","闪闪发光的眼睛","眼睛"],["uneven eyes","不均匀的眼睛","眼睛"],["white eyes","白色","眼睛"],["yellow eyes","黄色","眼睛"],["yellow sclera","黄色巩膜","眼睛"],
+    // 表情
+    [";)",";)","表情"],[";<",";<","表情"],[";3",";3","表情"],[";d","单眼咧嘴笑","表情"],[";o",";o","表情"],[";p",";p","表情"],
+    [";q",";q","表情"],[":/","斜嘴","表情"],[":<",":<","表情"],[":<>","张大嘴","表情"],[":>",":>","表情"],[":>=",":>=","表情"],
+    [":|","无语","表情"],[":3","ω猫嘴","表情"],[":c","伤心","表情"],[":d","杯型笑脸","表情"],[":i",":i","表情"],[":o","惊讶","表情"],
+    [":p","向下吐舌头","表情"],[":q","向上吐舌头","表情"],[":t","不耐烦","表情"],[":x",":x","表情"],[". .","._.","表情"],["(-3-)","嘟嘴","表情"],
+    ["\\(^o^)/","\\(^o^)/","表情"],["^ ^","^_^","表情"],["^^^","惊讶的","表情"],["^o^","^o^","表情"],["^q^","^q^","表情"],["+ -","+_-","表情"],
+    ["<|> <|>","<|>_<|>","表情"],["<o> <o>","<o>_<o>","表情"],["= =","=_=","表情"],["=^=","=^=","表情"],["=v=","=v=","表情"],["> @",">_@","表情"],
+    ["> <",">_<","表情"],[">:(","愤怒","表情"],[">:)","嘲笑","表情"],[">3<","亲嘴","表情"],[">o<",">o<","表情"],["| |","|_|","表情"],
+    ["0 0","0_0","表情"],["03:00:00","斜嘴","表情"],["anger vein","青筋","表情"],["angry","生气","表情"],["animal ear fluff","动物耳绒毛","表情"],["animal ears","动物耳朵","表情"],
+    ["annoyed","苦恼的","表情"],["beautiful detailed eyes","美丽的细节眼睛","表情"],["blush","脸红","表情"],["blush stickers","表情贴纸","表情"],["bored","无聊的","表情"],["bright pupils","明亮的瞳孔","表情"],
+    ["bunny ears","兔子耳朵","表情"],["c:","c:","表情"],["cat ears","猫耳","表情"],["cheek bulge","鼓着腮帮","表情"],["cheek pinching","捏脸颊","表情"],["cheek poking","戳脸颊","表情"],
+    ["cheek pull","扯脸颊","表情"],["cheek-to-cheek","脸贴脸","表情"],["chin grab","抬下巴","表情"],["clenched teeth","咬紧牙关","表情"],["closed eyes","闭眼","表情"],["closed mouth","闭嘴","表情"],
+    ["color drain","惊讶到掉色","表情"],["confused","疑惑","表情"],["constricted pupils","收缩的瞳孔","表情"],["covering","挡住脸","表情"],["covering face","挡住脸","表情"],["covering mouth","挡住嘴巴","表情"],
+    ["crazy","疯狂的","表情"],["crazy smile","疯狂地笑","表情"],["cross-eyed","斗鸡眼","表情"],["crying","哭泣","表情"],["cute face","可爱表情","表情"],["d:","d:","表情"],
+    ["dark persona","黑化的","表情"],["dashed eyes","黑眼圈中的水平线","表情"],["depressed","压抑的/郁闷的","表情"],["despair","绝望","表情"],["determined","有决心的","表情"],["dilated pupils","瞳孔扩张","表情"],
+    ["disappointed","失望的","表情"],["disdain","蔑视","表情"],["disgust","恶心","表情"],["dog ears","狗耳","表情"],["dot mouth","小圆点嘴","表情"],["dot nose","小圆点鼻","表情"],
+    ["doyagao","得意脸","表情"],["drooling","流口水","表情"],["drunk","喝醉的","表情"],["ear blush","耳红","表情"],["embarrassed","尴尬的","表情"],["endured face","忍耐的表情","表情"],
+    ["envy","嫉妒","表情"],["evil","邪恶","表情"],["evil smile","坏笑","表情"],["excited","兴奋","表情"],["expressionless","无表情","表情"],["expressionless eyes","失神","表情"],
+    ["expressions","表情","表情"],["eye reflection","眼睛反射","表情"],["eyeball","盯着看","表情"],["eyebrows behind hair","挡在头发下的眉毛","表情"],["eyebrows visible through hair","透过头发可以看到的眉毛","表情"],["eyelashes","睫毛","表情"],
+    ["eyelid pull","做鬼脸","表情"],["eyeliner","眼线","表情"],["eyes closed","闭眼","表情"],["face-to-face","脸贴脸","表情"],["facepaint","面纹","表情"],["facepalm","以手掩面","表情"],
+    ["facial hair","胡子","表情"],["facing another","二人面对面(脸贴得很近)","表情"],["fake animal ears","动物耳朵","表情"],["fang","虎牙","表情"],["fang out","露出虎牙/露出尖牙","表情"],["fangs","尖牙","表情"],
+    ["flower in mouth","花在嘴里","表情"],["flustered","慌乱的","表情"],["food on face","食物在脸上（食物可替换）","表情"],["forced smile","强迫笑","表情"],["forehead","额头","表情"],["forehead-to-forehead","额头贴额头","表情"],
+    ["fox ears","狐狸耳朵","表情"],["frown","皱眉","表情"],["frustrated","沮丧","表情"],["full blush","整张脸泛红","表情"],["full-face blush","整张脸泛红","表情"],["fume","气得冒烟(漫画)","表情"],
+    ["furrowed brow","下眉毛","表情"],["glaring","轻蔑/怒视","表情"],["glasgow smile","格拉斯哥微笑","表情"],["glint","眼中闪现强烈的情感","表情"],["gloom (expression)","消沉(表情)","表情"],["grimace","(因痛苦、厌恶等)做怪相","表情"],
+    ["grin","咧嘴笑","表情"],["guilt","有罪的","表情"],["hair ear","头发上耳朵","表情"],["half-closed eye","半闭的眼睛(单眼)","表情"],["happy","快乐/幸福","表情"],["happy tears","开心的眼泪","表情"],
+    ["heart in eye","❤","表情"],["heart-shaped pupils","爱心瞳孔","表情"],["heavy breathing","喘粗气","表情"],["heterochromia","异色瞳","表情"],["heterochromia blue red","红蓝眼","表情"],["holding breath","憋气","表情"],
+    ["hollow eyes","漆黑的眼睛","表情"],["horrified","恐惧表情","表情"],["jealous","嫉妒的","表情"],["jitome","鄙夷","表情"],["kubrick stare","库布里克凝视","表情"],["laughing","笑","表情"],
+    ["licking lips","舔嘴唇","表情"],["light blush","淡淡腮红","表情"],["light smile","微笑","表情"],["lips","嘴唇","表情"],["lipstick","口红","表情"],["lonely","孤独的","表情"],
+    ["long tongue","长舌头","表情"],["longeyelashes","长睫毛","表情"],["makeup","浓装","表情"],["mismatched pupils","左右眼颜色不同","表情"],["mismatched sclera","左右眼不同颜色的眼白","表情"],["moaning","呻吟","表情"],
+    ["mole under eye","眼下痣","表情"],["mouse ears","叔耳","表情"],["mouth drool","嘴角画着口水滴形状的缺口","表情"],["mouth hold","嘴咬住","表情"],["naughty","下流的表情","表情"],["naughty face","下流的表情","表情"],
+    ["nervous","不安的","表情"],["nervous smile","不安地微笑","表情"],["no mouth","没画出嘴","表情"],["no nose","没有鼻子","表情"],["no pupils","没有眼睛","表情"],["nose blush","害羞","表情"],
+    ["nosebleed","鼻血","表情"],["o o","发呆","表情"],["o3o","o3o","表情"],["one eye closed","一只眼睛闭上","表情"],["open mouth","张嘴","表情"],["pain","疼痛","表情"],
+    ["panicking","恐慌的","表情"],["parted lips","嘴唇微张","表情"],["pensive","沉思的","表情"],["pointy ears","尖耳","表情"],["pout","别扭 努嘴","表情"],["puckered lips","撅起的嘴唇","表情"],
+    ["raised eyebrow","扬起的眉毛","表情"],["raised eyebrows","挑眉","表情"],["rape face","一副要强奸人的表情","表情"],["rectangular mouth","方形嘴","表情"],["red lips","朱唇","表情"],["sad","悲伤的","表情"],
+    ["sad smile","苦笑","表情"],["saliva trail","唾液拉丝","表情"],["sanpaku","三白眼","表情"],["scared","害怕的","表情"],["scowl","锐利","表情"],["screaming","尖叫/大声喊","表情"],
+    ["seductive smile","诱惑笑","表情"],["serious","严肃","表情"],["shaded","阴沉脸","表情"],["shy","害羞","表情"],["sideways mouth","把嘴画在侧脸","表情"],["sigh","叹气","表情"],
+    ["skin fang","把嘴的一部分画成虎牙状","表情"],["sleepy","困","表情"],["slit pupils","竖瞳孔/猫眼","表情"],["smile","微笑","表情"],["smiley","笑脸","表情"],["smirk","认真","表情"],
+    ["smug","得意","表情"],["sobbing","啜泣","表情"],["spit take","惊讶或无语到喷了","表情"],["split mouth","裂开的嘴","表情"],["star-shaped pupils","星形眼睛","表情"],["stare","凝视","表情"],
+    ["stifled laugh","憋笑","表情"],["streaming tears","流泪","表情"],["sulking","闷闷不乐","表情"],["surprised","惊讶","表情"],["symbol-shaped pupils","符号眼","表情"],["tareme","垂眼角","表情"],
+    ["tearing up","要哭的表情","表情"],["tears","哭","表情"],["teeth","牙","表情"],["thinking","思考","表情"],["tired","累","表情"],["tongue","舌头","表情"],
+    ["tongue out","吐舌","表情"],["torogao","淫荡的表情","表情"],["trembling","颤抖","表情"],["troll","嚣张脸","表情"],["tsundere","傲娇","表情"],["tsurime","吊眼角","表情"],
+    ["turn pale","脸色苍白","表情"],["unconscious","失神","表情"],["upper teeth","露出上排牙齿","表情"],["upset","气愤","表情"],["upturned eyes","上翘的眼睛","表情"],["uwu","猫脸","表情"],
+    ["v-shaped eyebrows","眉毛皱成V形(表高傲或愤怒)","表情"],["visible through hair","透过刘海看","表情"],["wavy mouth","薯片嘴型","表情"],["white colored eyelashes","白色睫毛","表情"],["white eyebrows","白色眉毛","表情"],["wide eyed","睁大眼睛","表情"],
+    ["wide-eyed","睁开眼睛","表情"],["wince","闭一只眼","表情"],["wink","眨眼","表情"],["worried","担忧的","表情"],["x-shaped pupils","X 形眼睛","表情"],["x3","X3","表情"],
+    ["xd","XD","表情"],["yandere","病娇","表情"],
+    // 身体
+    ["alternate breast size","不同尺寸","身体"],["areola slip","乳晕微露","身体"],["areolae","乳晕","身体"],["arm between breasts","胳膊在乳沟里","身体"],["arm under breasts","托胸","身体"],["arms under breasts","双手托胸","身体"],
+    ["asymmetrical breasts","不对称的胸部","身体"],["asymmetrical docking","胸部互碰/胸顶着胸","身体"],["backboob","从背后可看到的胸部","身体"],["bandaids on nipples","乳头贴着创可贴","身体"],["bat ears","蝙蝠耳朵","身体"],["bear ears","熊耳朵","身体"],
+    ["beltbra","皮带束胸","身体"],["between breasts","两胸之间","身体"],["bouncing breasts","弹来弹去","身体"],["bow bra","带蝴蝶结的胸罩","身体"],["bra","胸罩","身体"],["bra lift","掀上去的胸罩","身体"],
+    ["bra peek","微微露出胸罩","身体"],["bra pull","拉下的胸罩","身体"],["bra removed","摘下的胸罩","身体"],["bra strap","内衣肩带","身体"],["breast biting","咬胸","身体"],["breast bondage","乳房绑缚","身体"],
+    ["breast curtain","乳帘","身体"],["breast envy","胸围歧视","身体"],["breast expansion","丰胸","身体"],["breast grab","揉胸","身体"],["breast hold","抱着胸部","身体"],["breast lift","托着胸部","身体"],
+    ["breast mousepad","乳房鼠标垫","身体"],["breast padding","胸垫","身体"],["breast pillow","乳房枕头","身体"],["breast poke","戳胸","身体"],["breast press","挤压胸部","身体"],["breast pull","拉胸","身体"],
+    ["breast punch","锤胸","身体"],["breast reduction","缩胸","身体"],["breast rest","搁着胸部","身体"],["breast slap","拍胸","身体"],["breast slip","胸部走光","身体"],["breast squeeze","从两侧挤胸","身体"],
+    ["breast suppress","手放在乳房上方","身体"],["breastfeeding","哺乳","身体"],["breastless clothes","露胸的衣服","身体"],["breastplate","胸甲","身体"],["breasts","胸.1","身体"],["breasts apart","胸部分开","身体"],
+    ["breasts on glass","胸压玻璃","身体"],["breasts on head","压在头上的乳房","身体"],["brooch","胸针","身体"],["bubble tea challenge","不用手喝珍珠奶茶挑战","身体"],["budget sarashi","绷带裹胸","身体"],["bursting breasts","包不住的巨乳","身体"],
+    ["bust cup","乳沟作杯子","身体"],["bust measuring","罩杯测量","身体"],["bustier","胸衣","身体"],["card between breasts","卡片在乳沟里","身体"],["carried breast rest","拿着乳房","身体"],["cat ear headphones","猫耳式耳机","身体"],
+    ["chemise","吊带胸衣","身体"],["chest","胸肌","身体"],["chest binder","平胸衬衫","身体"],["chest jewel","胸前有宝石","身体"],["chocolate on breasts","胸上的巧克力","身体"],["cinderella bust","Feast 灰姑娘系列胸罩","身体"],
+    ["cleavage","乳沟","身体"],["cleavage cutout","露出的乳沟","身体"],["convenient breasts","自然的胸部","身体"],["covered nipples","激凸的乳头/隐约可见的乳头","身体"],["covering ears","遮住耳朵","身体"],["cow ears","牛耳朵","身体"],
+    ["crescent earrings","月牙耳环","身体"],["crystal earrings","水晶耳环","身体"],["cupless bra","高露出度胸罩","身体"],["dark areolae","深色的乳晕","身体"],["deer ears","鹿耳朵","身体"],["face to breasts","脸贴乳房","身体"],
+    ["face to pecs","脸贴胸肌","身体"],["ferret ears","鼬耳朵","身体"],["flat chest","贫乳 (A)","身体"],["flat envy","平胸歧视","身体"],["floating breasts","漂浮的乳房","身体"],["flying button","飞出的纽扣","身体"],
+    ["food on breasts","胸上有食物","身体"],["framed breasts","极具立体感的乳房","身体"],["gigantic breasts","魔乳 (F)","身体"],["glands of montgomery","蒙哥马利腺体","身体"],["goat ears","山羊耳朵","身体"],["hand in bra","手在胸罩里","身体"],
+    ["hanging breasts","晃来晃去","身体"],["head between breasts","头埋在胸里/洗面奶","身体"],["headphones on breasts","耳机压胸","身体"],["heart earrings","心形耳环","身体"],["heart pasties","心形乳贴","身体"],["hoop earrings","环状耳环","身体"],
+    ["horse ears","马耳","身体"],["huge breasts","超大","身体"],["impossible shirt","贴合程度不合逻辑的衬衫","身体"],["inconvenient breasts","不自然的胸部","身体"],["kemonomimi mode","兽耳萝莉模式","身体"],["lace bra","蕾丝胸罩","身体"],
+    ["lace-trimmed bra","蕾丝边胸罩","身体"],["large areolae","大乳晕","身体"],["large breasts","大","身体"],["light areolae","有光泽的乳晕","身体"],["lion ears","狮子耳朵","身体"],["long pointy ears","尖尖的长耳朵","身体"],
+    ["medium breasts","中","身体"],["mole on breast","乳房上有痣","身体"],["monkey ears","猴耳","身体"],["nipple cutout","衣服破损露出乳头","身体"],["nipple flick","拨动乳头","身体"],["nippleless clothes","能露出乳头的衣物","身体"],
+    ["no nipples","没画出乳头","身体"],["nursing bra","哺乳用文胸","身体"],["object on breast","胸上有物体","身体"],["object on pectorals","胸肌上有物体","身体"],["open bra","(前面)解开的胸罩","身体"],["oppai challenge","欧派挑战","身体"],
+    ["oversized breast cup","过大的罩杯","身体"],["panda ears","熊猫耳朵","身体"],["panties on breasts","在乳房上穿内裤","身体"],["pasties","乳贴","身体"],["perky breasts","丰满的乳房","身体"],["person between breasts","乳房夹人","身体"],
+    ["pig ears","猪耳朵","身体"],["pikachu ears","皮卡丘耳朵","身体"],["pointy breasts","尖乳房","身体"],["rabbit ears","兔子耳朵","身体"],["raccoon ears","浣熊耳朵","身体"],["rei no himo","(乳头)激凸","身体"],
+    ["sagging breasts","(因俯身而)下垂的乳房","身体"],["sarashi","缠胸布","身体"],["sheep ears","羊耳","身体"],["shelf bra","无顶文胸/露出乳头的胸罩","身体"],["sideboob","侧乳","身体"],["small breasts","小","身体"],
+    ["sports bra","运动内衣","身体"],["squirrel ears","松鼠耳朵","身体"],["star pasties","星形乳贴","身体"],["strap between breasts","乳房之间的带子","身体"],["strap gap","泛指覆盖面少的吊带胸罩","身体"],["strapless bra","无肩带胸罩","身体"],
+    ["symmetrical docking","胸部贴着胸部","身体"],["taut shirt","绷紧的衬衫","身体"],["tawawa challenge","tawawa挑战/用胸撑起平放的手机","身体"],["tied breast","绑起来的乳房","身体"],["tiger ears","虎耳","身体"],["training bra","运动内衣","身体"],
+    ["tube top","直筒式抹胸","身体"],["unaligned breasts","左右乳房动态不一","身体"],["underboob","南半球","身体"],["underbust","勒着下胸围的衣服","身体"],["veiny breasts","看见静脉的乳房","身体"],["weighing breasts","测量乳房重量","身体"],
+    ["wolf ears","狼耳朵","身体"],
+    // 动作
+    ["\\||/","手掌贴墙","动作"],["\\m/","金属礼手势","动作"],["\\n/","摇滚手势","动作"],["adjusting eyewear","扶眼镜","动作"],["adjusting hair","调整头发","动作"],["adjusting legwear","整理裤袜","动作"],
+    ["adjusting panties","拨内裤","动作"],["against wall","靠墙","动作"],["air guitar","空气吉他","动作"],["air quotes","引号手势","动作"],["akanbe","拉下眼睑的鬼脸","动作"],["all fours","四肢趴地","动作"],
+    ["arched back","弓身体","动作"],["arm around neck","手臂环绕脖子","动作"],["arm at side","手放头旁边","动作"],["arm grab","抓住手臂","动作"],["arm held back","手臂往后拉","动作"],["arm hug","挽手","动作"],
+    ["arm support","用手支撑住","动作"],["arm up","单抬臂","动作"],["armpit peek","微微露出腋窝","动作"],["armpits","举手露腋","动作"],["arms around neck","双手搂着脖子","动作"],["arms at sides","双手垂放","动作"],
+    ["arms behind back","手放后面","动作"],["arms behind head","手放脑后","动作"],["arms crossed","手交叉于胸前","动作"],["arms up","举手","动作"],["ass focus","臀部焦点","动作"],["back focus","背景焦点","动作"],
+    ["back-to-back","背对背","动作"],["balancing","(保持)平衡的姿势","动作"],["bathing","洗澡","动作"],["battoujutsu stance","拔刀起手式","动作"],["beckoning","招手","动作"],["belly grab","捏着肚子","动作"],
+    ["bent over","翘臀姿势","动作"],["bikini pull","扯着比基尼","动作"],["bowing","鞠躬","动作"],["brushing hair","梳头","动作"],["bunching hair","手持辫子","动作"],["bunny pose","兔耳 pose","动作"],
+    ["butterfly sitting","蝴蝶坐","动作"],["caramelldansen","niconiconi","动作"],["carry me","抱着我手势","动作"],["carrying over shoulder","肩扛","动作"],["carrying under arm","夹在腋下","动作"],["cat pose","猫爪手势","动作"],
+    ["chest stand","用胸支撑身体","动作"],["claw pose","举爪姿势","动作"],["clenched hand","握紧的手","动作"],["clenched hands","紧握的双手","动作"],["clothes lift","掀起衣物","动作"],["clothes pull","拉开衣物","动作"],
+    ["convenient arm","遮住关键部位的手臂","动作"],["convenient head","挡住关键部位的头","动作"],["convenient leg","挡住关键部位的腿","动作"],["cowering","抱头","动作"],["crawling","爬行","动作"],["cropped arms","手臂出框","动作"],
+    ["cropped legs","腿部出框","动作"],["cropped shoulders","肩膀出框","动作"],["cropped torso","躯干出框","动作"],["cropped torso upper body","上半身出框","动作"],["crossed ankles","交叉脚踝","动作"],["crossed arms","抱臂","动作"],
+    ["crossed fingers","手指交错","动作"],["crossed legs","二郎腿","动作"],["crucifixion","磔","动作"],["cuddling","拥抱","动作"],["cupping hands","用手比作杯子","动作"],["curtsey","(女子的)屈膝礼","动作"],
+    ["double v","双手比 V","动作"],["dress lift","掀起裙子","动作"],["dress removed","脱下裙子","动作"],["dress tug","拉下连衣裙下摆","动作"],["drying hair","弄干头发","动作"],["dual wielding","双持","动作"],
+    ["eye contact","眼对眼（对视）","动作"],["faceplant","脸贴地面","动作"],["facing away","背对","动作"],["facing viewer","面对观众","动作"],["feeding","喂食","动作"],["female pov","女性视角","动作"],
+    ["fetal position","婴儿姿势","动作"],["fidgeting","紧张手势","动作"],["fig sign","Fig 手势","动作"],["fighting stance","战斗姿态","动作"],["figure four sitting","二郎腿","动作"],["finger counting","用手指比数字","动作"],
+    ["finger frame","用手指作相框","动作"],["finger gun","手枪手势","动作"],["finger heart","双指比心","动作"],["fingering through clothes","手指隔着衣物摸来摸去","动作"],["fingersmile","用手指做出笑脸","动作"],["fist bump","碰拳","动作"],
+    ["fist in hand","抱拳","动作"],["flapping","拍打动作","动作"],["folded","抬腿露阴","动作"],["foot focus","足部焦点","动作"],["fox shadow puppet","狐狸手势","动作"],["full scorpion","头扑倒在地","动作"],
+    ["glomp","热情的拥抱/扑上来抱住","动作"],["grabbing","抓住","动作"],["grabbing another's hair","抓别人的头发","动作"],["hair blowing","吹头发","动作"],["hair flip","拨头发","动作"],["hair pull","拉头发","动作"],
+    ["hair scrunchie","撮头发","动作"],["hair tucking","撩头发","动作"],["hair twirling","手指卷着头发","动作"],["hand between legs","手放在两腿之间","动作"],["hand glasses","用手比作眼镜","动作"],["hand in hair","手埋在头发里","动作"],
+    ["hand in own hair","手牵自己的头发","动作"],["hand in panties","手伸进内裤里","动作"],["hand in pocket","手插在口袋里","动作"],["hand on another's","手接触到对方的脸","动作"],["hand on another's cheek","手摸着对方的脸颊","动作"],["hand on another's chest","手放在对方的胸前","动作"],
+    ["hand on another's chin","手托着对方的下巴","动作"],["hand on another's face","手接触到对方的脸","动作"],["hand on another's hand","手放在对方的手上","动作"],["hand on another's head","手放在对方的头上","动作"],["hand on another's hip","手放臀","动作"],["hand on another's neck","手放在他人的脖子上","动作"],
+    ["hand on another's shoulder","手放在对方的肩上","动作"],["hand on another's stomach","手放在对方的肚子上","动作"],["hand on ear","手放在耳朵上","动作"],["hand on headwear","手触碰帽子","动作"],["hand on hip","手叉腰","动作"],["hand on own ass","把手放在自己的臀部","动作"],
+    ["hand on own cheek","把手放在自己的脸颊上","动作"],["hand on own chest","手放在自己的胸前","动作"],["hand on own face","把手放在自己脸上","动作"],["hand on own forehead","手放在自己前额","动作"],["hand on own head","手放在自己头上","动作"],["hand on own knee","手放在自己的膝盖上","动作"],
+    ["hand on own neck","把手放在自己的脖子上","动作"],["hand on own shoulder","手放在自己的肩上","动作"],["hand on own stomach","把手放在自己的肚子上","动作"],["hand to mouth","手放在嘴边","动作"],["hand to own mouth","手朝向自己嘴","动作"],["hands in hair","手在头发","动作"],
+    ["hands in pockets","双手插在兜里","动作"],["hands on another's breast","手放在另一人的胸前","动作"],["hands on another's face","双手放在别人的脸上","动作"],["hands on ass","双手放在屁股上","动作"],["hands on feet","双手放在脚上","动作"],["hands on hips","双手叉腰","动作"],
+    ["hands on own face","双手放在自己的脸上","动作"],["hands on own knees","双手放在自己的膝盖上","动作"],["hands up","举手","动作"],["handstand","用手倒立","动作"],["hat tip","捏着帽檐","动作"],["head back","弓背高潮","动作"],
+    ["head down","低着头","动作"],["head rest","枕着头/托着头","动作"],["head tilt","歪头","动作"],["headstand","用头倒立","动作"],["heart arms","手臂摆出心的姿势","动作"],["heart hands","双手比心","动作"],
+    ["heart hands duo","两个人一起用手比心","动作"],["heart hands trio","三个人用手比心","动作"],["heart tail","心形尾巴/心形尾尖/尾巴摆出心形","动作"],["heart tail duo","两人尾巴摆出心形","动作"],["high five","击掌庆祝","动作"],["holding","拿着","动作"],
+    ["holding arrow","拉着弓","动作"],["holding eyewear","拿着眼镜/正在摘眼镜","动作"],["holding flower","拿着花","动作"],["holding hair","握头发","动作"],["holding hands","牵手","动作"],["holding strap","手拉着吊带","动作"],
+    ["holding syringe","手持注射器","动作"],["holding whip","握着鞭子","动作"],["horns pose","用手比作角","动作"],["hug","拥抱","动作"],["hugging own legs","抱腿","动作"],["humpbacked","驼背","动作"],
+    ["index finger raised","食指抬起","动作"],["indian style","盘腿","动作"],["inward v","反向比 V","动作"],["jumping","跳跃","动作"],["kamina pose","抬高手臂向上指","动作"],["kimono lift","掀起和服","动作"],
+    ["kimono pull","剥开和服","动作"],["kissing neck","亲吻脖子","动作"],["kneeling","跪","动作"],["knees to chest","膝盖顶到胸部","动作"],["kuji-in","九字印","动作"],["lap pillow","膝枕","动作"],
+    ["leaning","倚靠/身体倾斜","动作"],["leaning back","身体往后靠","动作"],["leaning forward","前倾","动作"],["leaning to the side","向一侧倾斜身体","动作"],["leg hold","手把腿抓着","动作"],["leg hug","抱腿","动作"],
+    ["leg lift","抬一只脚","动作"],["leg up","抬起腿","动作"],["legs apart","两腿分开","动作"],["legs over head","双腿抬过头","动作"],["legs up","抬两只脚","动作"],["lifted by another","被对方掀起衣物","动作"],
+    ["lifted by self","掀起自己的衣物","动作"],["looking afar","远眺","动作"],["looking at another","盯着另一人","动作"],["looking at phone","看手机","动作"],["looking away","移开视线","动作"],["looking back","回头","动作"],
+    ["looking down","向下看","动作"],["looking to the side","看向侧面","动作"],["looking up","向上看","动作"],["lotus position","结跏趺坐","动作"],["lower body","下半身","动作"],["lying","躺","动作"],
+    ["middle finger","比出中指","动作"],["middle w","3 手势","动作"],["mimikaki","掏耳勺","动作"],["money gesture","金钱手势","动作"],["neck biting","咬脖子","动作"],["necking","缩颈","动作"],
+    ["necktie grab","抓着领带","动作"],["noogie","双拳挤头","动作"],["ohikaenasutte","要求自我介绍","动作"],["ok sign","OK手势","动作"],["on back","仰躺","动作"],["on side","侧卧","动作"],
+    ["on stomach","趴着","动作"],["one knee","单膝跪","动作"],["open dress","分开裙子","动作"],["open hand","张开的手","动作"],["orchid fingers","兰花指","动作"],["outstretched arm","伸出单臂","动作"],
+    ["outstretched arms","伸出双臂","动作"],["outstretched hand","伸出手","动作"],["outstretched leg","腿部伸展","动作"],["own hands clasped","握住自己的双手","动作"],["own hands together","双手合十","动作"],["palm","以手掩面","动作"],
+    ["palm-fist greeting","拱手礼","动作"],["palm-fist tap","拳头拍手掌/有主意了","动作"],["paw pose","爪子姿势","动作"],["peace symbol","耶","动作"],["peeping","偷窥(强调视角)","动作"],["pigeon pose","鸽子姿势","动作"],
+    ["pinky out","伸出小拇指","动作"],["pinky swear","勾指起誓","动作"],["pointing","用手指着","动作"],["pointing at self","指着自己","动作"],["pointing at viewer","指向看图的人","动作"],["pointing down","指向下方","动作"],
+    ["pointing forward","指向前方","动作"],["pointing up","向上指","动作"],["pov crotch","看向裤裆的视角","动作"],["pov hands","手伸来方向的视角","动作"],["power fist","力量手套","动作"],["presenting armpit","展示腋窝","动作"],
+    ["presenting panties","展示内裤","动作"],["princess carry","公主抱","动作"],["profile","侧脸","动作"],["prostration","失意体前屈/Orz","动作"],["raised fist","举起的拳头","动作"],["reaching","伸手触及","动作"],
+    ["reclining","斜倒斜躺姿势","动作"],["rubbing eyes","揉眼睛","动作"],["running","跑","动作"],["salute","敬礼","动作"],["saturday night fever","叉腰向上指 (舞蹈)","动作"],["scorpion pose","蝎子姿势","动作"],
+    ["seiza","正坐","动作"],["selfiemirror","自拍镜","动作"],["shading eyes","遮阳手势","动作"],["shadow puppet","用手模仿其他物件/皮影戏","动作"],["shaka sign","沙卡手势","动作"],["shared food","共享食物/用嘴递食物","动作"],
+    ["sheet grab","抓着床单","动作"],["shocker (gesture)","爽歪歪 (手势)","动作"],["shoujo kitou-chuu","少女祈祷中","动作"],["shrugging","耸肩","动作"],["shushing","嘘手势","动作"],["sideways glance","轻轻向侧面瞥","动作"],
+    ["sitting","坐","动作"],["sitting on","坐","动作"],["sitting on lap","坐在大腿上","动作"],["sitting on person","坐在人身上","动作"],["skirt lift","掀起裙子","动作"],["skirt pull","拉开裙子","动作"],
+    ["sleeping","睡觉","动作"],["slit throat (gesture)","割喉手势","动作"],["slouching","伛","动作"],["smelling","闻","动作"],["smelling flower","闻花","动作"],["smoking","抽烟","动作"],
+    ["solo focus","单人焦点","动作"],["split","分开","动作"],["spread arms","张手","动作"],["spread fingers","张开手指","动作"],["spread legs","张开腿","动作"],["squatting","蹲下","动作"],
+    ["standing","站","动作"],["standing on one leg","单腿站立","动作"],["standing split","站立劈叉/站立高抬腿","动作"],["staring","盯着看","动作"],["steepled fingers","指尖抵着指间","动作"],["straddle","跨坐","动作"],
+    ["straddling","跨坐","动作"],["straight-on","正脸","动作"],["stretch","伸懒腰","动作"],["stretching","伸懒腰","动作"],["stroking own chin","扶颏冥想","动作"],["superhero landing","三点着地","动作"],
+    ["symmetrical hand pose","手对手","动作"],["taking picture","拍照/自拍","动作"],["talking on phone","打电话","动作"],["the pose","趴在地上并翘起脚","动作"],["thigh straddling","大腿跨骑","动作"],["through clothes","隔着衣物爱抚","动作"],
+    ["thumbs down","大拇指向下","动作"],["thumbs up","翘大拇指","动作"],["toe-point","趾尖/脚尖","动作"],["top-down bottom-up","趴着翘臀","动作"],["tsuki ni kawatte oshioki yo","代表月亮消灭你","动作"],["turning around","回头","动作"],
+    ["twisted torso","躯干夸张地扭曲","动作"],["two-finger salute","二指敬禮","动作"],["tying","打结(动作)","动作"],["tying hair","扎头发","动作"],["undressing","脱衣服中","动作"],["upright straddle","对坐体位","动作"],
+    ["upshirt","从衬衫下方瞥","动作"],["upshorts","从裙底瞥","动作"],["upside-down","颠倒的","动作"],["upskirt","从人的下方往上瞥","动作"],["v","耶","动作"],["v over eye","在眼边比剪刀手","动作"],
+    ["v over mouth","手指比 V 放在手上","动作"],["victory pose","胜利手势","动作"],["vulcan salute","瓦肯举手礼","动作"],["w","手势","动作"],["walking","走","动作"],["wallwalking","走在墙顶上","动作"],
+    ["wariza","割坐","动作"],["wariza/w-sitting","割坐","动作"],["washing hair","洗头","动作"],["watson cross","双腿交叉站姿","动作"],["waving","招手","动作"],["yawning","打哈欠","动作"],
+    ["yoga","瑜伽","动作"],["yokozuwari","侧身坐","动作"],["zombie pose","僵尸姿势","动作"],
+    // 服装
+    ["apron","围裙","服装"],["aqua dress","水色连衣裙","服装"],["argyle dress","钻石图案的裙子","服装"],["armor","盔甲","服装"],["armored dress","战甲裙","服装"],["athletic leotard","体操服","服装"],
+    ["babydoll","透明睡衣","服装"],["backless dress","露背连衣裙","服装"],["backless outfit","露背装","服装"],["bandeau","抹胸比基尼","服装"],["bare legs","裸足","服装"],["bare shoulders","露双肩","服装"],
+    ["barefoot","赤脚","服装"],["baseball uniform","棒球服","服装"],["belt","腰带","服装"],["bike shorts","自行车短裤","服装"],["biker clothes","自行车运动服","服装"],["bikesuit","骑行套装","服装"],
+    ["bikini","比基尼（前加颜色）","服装"],["bikini armor","比基尼盔甲","服装"],["bikini aside","从三点剥开的比基尼","服装"],["bikini lift","往上剥开的比基尼","服装"],["bikini skirt","比基尼裙","服装"],["bikini top","比基尼乳罩","服装"],
+    ["bikini top only","上身比基尼","服装"],["bikini under clothes","比基尼内衣","服装"],["black dress","黑连衣裙","服装"],["black sports bra","运动胸罩","服装"],["bloomers","灯笼裤","服装"],["blue dress","蓝连衣裙","服装"],
+    ["bodysuit","紧身衣","服装"],["bodysuit under clothes","紧身衣裤","服装"],["bondage outfit","束缚服","服装"],["bow bikini","带蝴蝶结的比基尼","服装"],["brown cardigan","棕色开襟衫（外套）","服装"],["brown dress","棕色连衣裙","服装"],
+    ["buruma","日本女生运动短裤","服装"],["business suit","职场制服","服装"],["cake dress","形似蛋糕的连衣裙","服装"],["cape","斗篷","服装"],["cardigan","羊毛衫","服装"],["casual one-piece swimsuit","连体泳衣","服装"],
+    ["checkered dress","方格花纹连衣裙","服装"],["china dress","旗袍","服装"],["chinese clothes","中国服饰(极大概率是旗袍)","服装"],["cleavage dress","露出胸口部分的连衣裙","服装"],["clothes down","褪下衣物","服装"],["coat dress","外套连衣裙","服装"],
+    ["cocktail dress","燕尾短裙","服装"],["collared dress","有领连衣裙","服装"],["collared shirt","有领衬衣","服装"],["competition school swimsuit","竞泳死库水","服装"],["competition swimsuit","竞技泳衣","服装"],["corset","紧身褡","服装"],
+    ["crinoline","裙撑/裙架","服装"],["crop top","漏脐装","服装"],["cropped jacket","裁剪短夹克","服装"],["cute & girly (idolmaster)","Cute & Girly (偶像大师)","服装"],["denim dress","牛仔连衣裙","服装"],["detached sleeves","袖肩分离装","服装"],
+    ["dirndl","酒馆服务员服装","服装"],["dolphin shorts","海豚短裤","服装"],["dougi","武道服","服装"],["dress","连衣裙","服装"],["dress flip","飘起的裙子","服装"],["dress grab","抓住裙子","服装"],
+    ["dungarees","工装服","服装"],["evening gown","晚会礼服","服装"],["eyepatch bikini","眼罩比基尼","服装"],["flag dress","国旗连衣裙","服装"],["formal","正装","服装"],["friled bikini","褶边比基尼","服装"],
+    ["frilled dress","花边连衣裙","服装"],["frills","皱边的","服装"],["front zipper swimsuit","拉链在正面的泳衣","服装"],["front-tie bikini","从正面打结的比基尼","服装"],["funeral dress","丧服","服装"],["fur-trimmed dress","毛边连衣裙","服装"],
+    ["garreg mach monastery uniform","火焰纹章军服","服装"],["gothic","哥特风格","服装"],["gothic lolita","哥特洛丽塔风格","服装"],["gown","女裙/女长服/女礼服","服装"],["green dress","绿色连衣裙","服装"],["grey dress","灰色连衣裙","服装"],
+    ["gym uniform","运动服","服装"],["half-dress","半开裙","服装"],["halter dress","绕颈裙/衬衣式连衣裙/露背吊带裙","服装"],["hanfu","汉服","服装"],["harem outfit","舞娘服","服装"],["hat","帽子","服装"],
+    ["high - waist shorts","高腰腿裤","服装"],["high-low skirt","高低裙","服装"],["highleg bikini","高开衩的比基尼","服装"],["highleg dress","高叉长裙","服装"],["highleg leotard","高开衩的连身衣","服装"],["hobble dress","乳胶连衣裙","服装"],
+    ["hoodie","连帽衫","服装"],["impossible bodysuit","人体彩绘般的紧身衣","服装"],["impossible dress","不切实际的连衣裙","服装"],["jacket","夹克","服装"],["japanese clothes","和服","服装"],["kimono","和服","服装"],
+    ["kimono skirt","和服裙","服装"],["kindergarten uniform","幼儿园制服","服装"],["lace-trimmed dress","蕾丝连衣裙","服装"],["latex","胶衣","服装"],["latex dress","乳胶裙","服装"],["layered bikini","分层比基尼","服装"],
+    ["layered dress","分层连衣裙","服装"],["layered skirt","分层式半身裙","服装"],["leotard","體操服","服装"],["letterman jacket","棒球服","服装"],["living clothes","活体衣服","服装"],["lolita fashion","洛丽塔风格","服装"],
+    ["long dress","长裙","服装"],["loungewear","休闲服","服装"],["lowleg bikini","低腰比基尼","服装"],["maid bikini","女仆比基尼","服装"],["meiji schoolgirl uniform","明治年间女学生制服","服装"],["mermaid dress","鱼尾裙","服装"],
+    ["mesh","网眼上衣","服装"],["micro bikini","迷你比基尼","服装"],["microskirt","超短裙","服装"],["military uniform","军服","服装"],["miniskirt","迷你裙","服装"],["multi-strapped bikini","细带款比基尼","服装"],
+    ["multicolored dress","多色连衣裙","服装"],["negligee","晨衣","服装"],["nightgown","睡衣","服装"],["obi","衣带(和服用)","服装"],["off shoulder","露单肩","服装"],["off-shoulder dress","露肩连衣裙","服装"],
+    ["one-piece swimsuit","连体泳衣","服装"],["open kimono","敞开的和服","服装"],["orange dress","橙色连衣裙","服装"],["organza lace","透明硬纱/蕾丝花边","服装"],["pajamas","睡衣","服装"],["pencil dress","铅笔裙","服装"],
+    ["pencil skirt","短铅笔裙","服装"],["pettiskirt","蓬蓬裙","服装"],["pinafore dress","背心裙/无袖连衣裙","服装"],["pink dress","粉连衣裙","服装"],["pink lucency full dress","礼服","服装"],["pinstripe dress","细条纹连衣裙","服装"],
+    ["plaid dress","格子连衣裙","服装"],["plaid skirt","格子呢短裙","服装"],["playboy bunny leotard","兔女郎连身衣","服装"],["pleated dress","百褶连衣裙","服装"],["pleated skirt","百褶裙","服装"],["police uniform","警服","服装"],
+    ["polka dot","点状花纹","服装"],["polka dot dress","圆点花纹连衣裙","服装"],["print dress","印花裙子","服装"],["purple dress","紫连衣裙","服装"],["red dress","红连衣裙","服装"],["revealing dress","礼服长裙","服装"],
+    ["reverse bunnysuit","逆兔女郎","服装"],["ribbed dress","罗纹连衣裙","服装"],["ribbed sweater","罗纹毛衣","服装"],["ribbon-trimmed dress","色带装饰的连衣裙","服装"],["robe","长袍","服装"],["sailor","水手服","服装"],
+    ["sailor bikini","水手服款比基尼","服装"],["sailor collar","水手领","服装"],["Sailor dress","水手连衣裙","服装"],["sailor senshi uniform","美少女战士制服","服装"],["sailor shirt","水手服","服装"],["sailor suite","水手服","服装"],
+    ["santa","圣诞装","服装"],["santa costume","圣诞老人服装","服装"],["santa dress","圣诞老人风格的裙子","服装"],["school swimsuit","学校泳衣","服装"],["school uniform","校服","服装"],["see-through","透明装","服装"],
+    ["see-through dress","透明连衣裙","服装"],["seifuku","日本学生服","服装"],["sepia dress","红棕色连衣裙","服装"],["serafuku","水手服","服装"],["sheath dress","包臀裙","服装"],["shell bikini","贝壳比基尼","服装"],
+    ["shirt","衬衫","服装"],["short dress","短裙","服装"],["short kimono","短下摆和服","服装"],["short shorts","热裤","服装"],["shorts","短裤","服装"],["shorts under skirt","水手服","服装"],
+    ["side - tie bikini bottom","侧边系带比基尼下装","服装"],["side slit","侧开叉","服装"],["side-tie bikini","系带式比基尼","服装"],["skirt","裙子","服装"],["skirt basket","裙子篮兜","服装"],["sleeveless dress","无袖连衣裙","服装"],
+    ["sleeveless shirt","无袖上衣","服装"],["sling bikini","吊索比基尼","服装"],["slingshot swimsuit","弹弓泳衣/吊带泳衣/V字泳衣","服装"],["sports bikini","运动比基尼","服装"],["sportswear","运动服","服装"],["stile uniform","女侍从的制服","服装"],
+    ["straitjacket","拘束服","服装"],["strapless bikini","无肩带比基尼","服装"],["strapless dress","无肩带连衣裙","服装"],["striped","横条花纹的","服装"],["striped dress","条纹连衣裙","服装"],["suit","西装","服装"],
+    ["Sukumizu","死库水","服装"],["summer dress","夏日长裙","服装"],["sundress","太阳裙/背心裙","服装"],["suspender skirt","吊带裙","服装"],["sweater dress","毛衣裙","服装"],["sweater jacket","毛衣夹克","服装"],
+    ["swimsuit","泳装","服装"],["tank top","女用背心","服装"],["tartan","格子花纹","服装"],["taut dress","绷紧的连衣裙","服装"],["tennis dress","网球连衣裙","服装"],["thong bikini","丁字式比基尼","服装"],
+    ["torn clothes","破烂衣服","服装"],["torn dress","撕破的连衣裙","服装"],["trapeze dress","梯形连衣裙","服装"],["tube dress","抹胸连衣裙","服装"],["tutu","芭蕾舞裙","服装"],["two-tone dress","双色连衣裙","服装"],
+    ["uchikake","白无垢/日式嫁衣","服装"],["uniform","制服","服装"],["untied bikini","解开的比基尼","服装"],["varia suit","强化服","服装"],["vertical-striped dress","垂直条纹连衣裙","服装"],["vietnamese dress","越南连衣裙","服装"],
+    ["virgin killer outfit","处男杀手服","服装"],["volleyball uniform","排球服","服装"],["waist apron","腰围裙","服装"],["wedding dress","婚纱","服装"],["western","西部风格","服装"],["wet dress","潮湿的衣服","服装"],
+    ["white bloomers","白色灯笼裤","服装"],["white dress","白色连衣裙","服装"],["whitedress","白色连衣裙","服装"],["yellow dress","黄色连衣裙","服装"],["yukata","浴衣","服装"],
+    // 配饰
+    ["adjusting collar","调整领子","配饰"],["amulet","护身符","配饰"],["anchor choker","锚形项圈","配饰"],["anchor hair ornament","锚发饰","配饰"],["animal collar","动物项圈","配饰"],["animal hood","兽耳头罩","配饰"],
+    ["antlers","鹿角","配饰"],["aqua neckwear","水色领带","配饰"],["arm strap","臂带","配饰"],["armband","臂章","配饰"],["armlet","臂环","配饰"],["ascot","领巾状领带","配饰"],
+    ["backpack","双肩包","配饰"],["bandage on","贴有绷带的脸","配饰"],["bandage over one eye","缠着绷带的单眼","配饰"],["bandaid","创可贴","配饰"],["bandaid hair ornament","创可贴","配饰"],["bat hair ornament","蝙蝠发饰","配饰"],
+    ["bead necklace","珠子项链","配饰"],["behind-the-head headphones","从后脑戴上的耳机","配饰"],["bell","铃铛","配饰"],["beret","贝雷帽","配饰"],["bespectacled","戴眼镜的","配饰"],["black blindfold","黑色眼罩","配饰"],
+    ["black choker","颈部饰品","配饰"],["black hairband","黑色发带","配饰"],["black neckwear","黑色领带","配饰"],["blindfold","眼罩","配饰"],["blue hairband","蓝色发带","配饰"],["blue neckwear","蓝色领带","配饰"],
+    ["bolo tie","细绳装饰性领带","配饰"],["bone hair ornament","骨发饰","配饰"],["bow","服装饰品/头部饰品","配饰"],["bow hairband","蝴蝶结发带","配饰"],["bowtie","蝴蝶领结","配饰"],["bracelet","手镯","配饰"],
+    ["brown neckwear","棕色领带","配饰"],["bunny hair ornament","兔子头饰","配饰"],["butterfly hair ornament","蝴蝶发饰","配饰"],["buttons","纽扣","配饰"],["cane","手杖","配饰"],["carrot hair ornament","胡萝卜发饰","配饰"],
+    ["cat hair ornament","猫头饰","配饰"],["chain necklace","项链","配饰"],["chains","锁链","配饰"],["checkered neckwear","格子领口","配饰"],["choker","项圈","配饰"],["clover hair ornament","三叶草发饰","配饰"],
+    ["coke-bottle glasses","厚如玻璃瓶底的圆眼镜","配饰"],["collar","项圈","配饰"],["collar grab","抓住衣领","配饰"],["collar tug","调整衣领","配饰"],["cone hair bun","锥形发髻","配饰"],["crescent hair ornament","新月发饰","配饰"],
+    ["cross necklace","十字架","配饰"],["cross tie","交叉领带","配饰"],["crown","皇冠","配饰"],["cuffs","手铐","配饰"],["dark blue hair","深蓝色头发","配饰"],["demon horns","恶魔角","配饰"],
+    ["detached collar","假领","配饰"],["dog collar","狗项圈","配饰"],["double bun","双发髻","配饰"],["dragon horns","龙角","配饰"],["earrings","耳环","配饰"],["elbow gloves","肘部手套","配饰"],
+    ["elbow pads","护肘","配饰"],["eyepatch","眼罩(独眼)","配饰"],["eyewear on head","眼镜别在头上","配饰"],["feather boa","羽毛围巾","配饰"],["feather hair ornament","羽毛头饰","配饰"],["fedora","软呢帽","配饰"],
+    ["fingerless gloves","五指手套","配饰"],["fish hair ornament","鱼形发饰","配饰"],["flower necklace","花项链","配饰"],["flower on head","头上有花","配饰"],["flower ribbon","花丝带","配饰"],["food-themed hair ornament","食物发饰","配饰"],
+    ["forehead jewel","额前有宝石","配饰"],["forehead mark","额前有图案","配饰"],["forehead protector","护额","配饰"],["fox mask","狐狸面具","配饰"],["friendship charm","友情护身符","配饰"],["frog hair ornament","青蛙发饰","配饰"],
+    ["fur collar","毛领","配饰"],["gas mask","防毒面具","配饰"],["glasses","眼镜","配饰"],["gloves","手套","配饰"],["goggles","风镜","配饰"],["goggles around neck","护目镜在脖子上","配饰"],
+    ["goggles on head","头上别着护目镜","配饰"],["goggles on headwear","帽子上别着护目镜","配饰"],["green neckwear","绿色领带","配饰"],["grey neckwear","灰色领带","配饰"],["hair beads","发珠","配饰"],["hair bell","发铃","配饰"],
+    ["hair bobbles","毛球","配饰"],["hair bow","蝴蝶结发饰","配饰"],["hair bun","发包","配饰"],["hair flower","发花","配饰"],["hair ornament","发饰","配饰"],["hair ribbon","发带","配饰"],
+    ["hair rings","发圈","配饰"],["hair stick","发棒","配饰"],["hair tie","发带","配饰"],["hairband","发卡","配饰"],["hairclip","发夹","配饰"],["hairpin","发夹","配饰"],
+    ["hairpods","发夹","配饰"],["half gloves","露指手套","配饰"],["halo","光环","配饰"],["halterneck","绕颈系带","配饰"],["handcuffs","手铐","配饰"],["head mounted display","戴着头戴显示设备","配饰"],
+    ["head wreath","头上戴着花冠","配饰"],["headphones","耳机","配饰"],["headphones around neck","脖子上挂耳机","配饰"],["heart choker","心形项圈","配饰"],["heart hair ornament","心形","配饰"],["heart-shaped eyewear","心形眼镜","配饰"],
+    ["high collar","高领","配饰"],["holding book","拿着书","配饰"],["holding sword","拿着剑","配饰"],["hood","兜帽","配饰"],["hood down","放下的兜帽","配饰"],["hood up","戴起来的兜帽","配饰"],
+    ["horns","兽角","配饰"],["jabot","饰边","配饰"],["jeweled branch of hourai","蓬莱玉枝","配饰"],["jewelry","首饰","配饰"],["kamina shades","卡米纳墨镜","配饰"],["kanzashi","簪子","配饰"],
+    ["lace","蕾丝","配饰"],["lanyard","工牌挂绳","配饰"],["leaf hair ornament","叶发饰","配饰"],["lei","夏威夷花环","配饰"],["locket","盒式项链坠","配饰"],["lolita hairband","洛丽塔发带","配饰"],
+    ["magatama","勾玉","配饰"],["maid headdress","女仆头饰","配饰"],["mask","面具/眼罩/口罩","配饰"],["mask on head","掀到头上的面具","配饰"],["mask pull","拉着口罩","配饰"],["mask removed","摘下的面具","配饰"],
+    ["metal collar","金属项圈","配饰"],["mini top hat","迷你礼帽","配饰"],["mole under mouth","嘴角有痣/美人痣","配饰"],["mouth mask","口罩","配饰"],["mouth veil","面纱","配饰"],["multi-tied hair","多扎头发","配饰"],
+    ["multiple hair bows","多个蝴蝶结","配饰"],["musical note hair ornament","音符发饰","配饰"],["neck bell","颈铃","配饰"],["neck ribbon","颈部系着缎带","配饰"],["neck ring","颈环","配饰"],["neck ruff","波浪褶边的领子","配饰"],
+    ["neckerchief","领巾","配饰"],["necklace","项链","配饰"],["necktie","领带","配饰"],["necktie between breasts","领带贴(夹)在乳沟里","配饰"],["necktie on head","头带","配饰"],["necktie removed","取下领带","配饰"],
+    ["nurse cap","护士帽","配饰"],["oni horns","鬼角","配饰"],["open collar","开领","配饰"],["orange hairband","橙色发带","配饰"],["orange neckwear","橙色领带","配饰"],["over-rim eyewear","下半无框眼镜","配饰"],
+    ["peaked cap","类似警帽的帽子","配饰"],["pearl necklace","珍珠项链","配饰"],["pendant","吊坠","配饰"],["pentacle","五芒星","配饰"],["pet cone","伊丽莎白圈","配饰"],["pink hairband","粉色发带","配饰"],
+    ["pink neckwear","粉色领带","配饰"],["plaid neckwear","格子衣领","配饰"],["plunging neckline","深领","配饰"],["popped collar","竖起来的衣领","配饰"],["purple hairband","紫色发带","配饰"],["purple neckwear","紫色领带","配饰"],
+    ["red hairband","红色发带","配饰"],["red neckwear","红色领带","配饰"],["ribbon","丝带","配饰"],["ribbon choker","颈带","配饰"],["rimless eyewear","无框眼镜","配饰"],["sailor hat","水手帽","配饰"],
+    ["santa hat","圣诞帽","配饰"],["sarong","莎笼/沙滩浴巾","配饰"],["satchel","肩背书包","配饰"],["scar across eye","眼睛上的疤痕","配饰"],["scar on cheek","脸颊上的疤痕","配饰"],["scarf","围巾","配饰"],
+    ["school bag","书包","配饰"],["semi-rimless eyewear","半无框的眼镜","配饰"],["shackles","手链","配饰"],["single hair bun","单发髻","配饰"],["skull hair ornament","骷髅头饰","配饰"],["sleeveless turtleneck","无袖高领毛衣","配饰"],
+    ["smartphone","手机","配饰"],["snake hair ornament","蛇发饰","配饰"],["snowflake hair ornament","雪花发饰","配饰"],["spiked collar","带钉项圈","配饰"],["star hair ornament","星星发饰","配饰"],["stole","脖子后挂的彩色布带","配饰"],
+    ["striped neckwear","条纹衣领","配饰"],["sunglasses","太阳镜","配饰"],["surgical mask","医用口罩","配饰"],["tattoo","纹身","配饰"],["tengu mask","天狗面具","配饰"],["tennis racket","球拍","配饰"],
+    ["tentacle hair","触手头发","配饰"],["tiara","皇冠","配饰"],["tied hair","扎头发","配饰"],["tokin hat","东金帽子","配饰"],["turtleneck","高领套头衫","配饰"],["v-neck","V领","配饰"],
+    ["veil","面纱","配饰"],["whistle around neck","脖子上挂着口哨","配饰"],["white hairband","白色发带","配饰"],["white neckwear","白色领带","配饰"],["wing collar","翼领","配饰"],["winged helmet","带翅膀的头盔","配饰"],
+    ["witch hat","女巫帽","配饰"],["wizard hat","法师帽","配饰"],["wrist cuffs","腕饰","配饰"],["wristband","腕带","配饰"],["wristwatch","手表","配饰"],["x hair ornament","x发饰","配饰"],
+    ["yellow hairband","黄色发带","配饰"],["yellow neckwear","黄色领带","配饰"],
+    // 鞋袜
+    ["alternate legwear","备用裤袜","鞋袜"],["american flag legwear","星条旗裤袜","鞋袜"],["ankle garter","脚踝吊袜带","鞋袜"],["ankle socks","及踝袜","鞋袜"],["argyle legwear","菱形裤腿","鞋袜"],["asymmetrical legwear","不对称裤腿","鞋袜"],
+    ["bandaged leg","包扎腿","鞋袜"],["bandaid on leg","腿上的绷带","鞋袜"],["black garter belt","黑色吊袜带","鞋袜"],["black garter straps","黑色吊袜带","鞋袜"],["black kneehighs","黑色过膝袜","鞋袜"],["black legwear","黑色裤袜","鞋袜"],
+    ["black pantyhose","黑色连裤袜","鞋袜"],["black thighhighs","黑色长筒袜","鞋袜"],["blue legwear","蓝色裤袜","鞋袜"],["blue pantyhose","蓝色连裤袜","鞋袜"],["blue socks","蓝袜子","鞋袜"],["blue thighhighs","蓝色长筒袜","鞋袜"],
+    ["bobby socks","短袜","鞋袜"],["boots","靴子","鞋袜"],["bound legs","绑腿","鞋袜"],["brown legwear","棕色裤袜","鞋袜"],["brown pantyhose","棕色连裤袜","鞋袜"],["brown thighhighs","棕色长筒袜","鞋袜"],
+    ["cross-laced footwear","系带靴","鞋袜"],["fishnet legwear","渔网袜","鞋袜"],["fishnet pantyhose","渔网连裤袜","鞋袜"],["fishnet thighhighs","渔网长筒袜","鞋袜"],["frilled legwear","褶边裤袜","鞋袜"],["frilled socks","荷叶边袜子","鞋袜"],
+    ["frilled thighhighs","褶边长筒袜","鞋袜"],["fur-trimmed legwear","毛皮裤袜","鞋袜"],["green legwear","绿色裤袜","鞋袜"],["green thighhighs","绿色长筒袜","鞋袜"],["grey legwear","灰色裤袜","鞋袜"],["grey pantyhose","灰色连裤袜","鞋袜"],
+    ["grey socks","灰袜子","鞋袜"],["grey thighhighs","灰色长筒袜","鞋袜"],["high heels","高跟鞋","鞋袜"],["knee boots","马靴","鞋袜"],["kneehighs","过膝袜","鞋袜"],["lace-trimmed legwear","蕾丝边裤","鞋袜"],
+    ["latex legwear","乳胶裤袜","鞋袜"],["leg belt","腿带","鞋袜"],["leg lock","腿锁","鞋袜"],["leg tattoo","腿部纹身","鞋袜"],["legwear garter","裤袜吊袜带","鞋袜"],["legwear under shorts","短裤下的裤袜","鞋袜"],
+    ["loafers","乐福鞋","鞋袜"],["loose socks","堆堆袜","鞋袜"],["mary janes","玛丽珍鞋","鞋袜"],["mechanical legs","机械腿","鞋袜"],["mismatched legwear","不匹配的腿饰","鞋袜"],["multicolored legwear","五彩裤袜","鞋袜"],
+    ["neck garter","吊袜带","鞋袜"],["no legwear","裸腿","鞋袜"],["no socks","没有袜子","鞋袜"],["orange thighhighs","橙色长筒袜","鞋袜"],["over-kneehighs","过膝袜","鞋袜"],["panties over pantyhose","连裤袜上的内裤","鞋袜"],
+    ["panties under pantyhose","连裤袜下的内裤","鞋袜"],["panty & stocking with garterbelt","吊袜带内裤和长袜","鞋袜"],["pantyhose","连裤袜","鞋袜"],["pantyhose under swimsuit","泳衣下连裤袜","鞋袜"],["pink legwear","粉色裤袜","鞋袜"],["pink thighhighs","粉色长筒袜","鞋袜"],
+    ["print legwear","印花裤袜","鞋袜"],["purple legwear","紫色裤袜","鞋袜"],["purple pantyhose","紫色连裤袜","鞋袜"],["purple thighhighs","紫色长筒袜","鞋袜"],["red legwear","红色裤袜","鞋袜"],["red pantyhose","红色连裤袜","鞋袜"],
+    ["red socks","红袜子","鞋袜"],["red thighhighs","红色长筒袜","鞋袜"],["ribbed legwear","罗纹裤袜","鞋袜"],["ribbon-trimmed legwear","丝带边饰裤袜","鞋袜"],["seamed legwear","接缝裤袜","鞋袜"],["see-through legwear","透视裤袜","鞋袜"],
+    ["shoes","鞋子","鞋袜"],["single kneehigh","单只过膝袜","鞋袜"],["single leg pantyhose","单腿连裤袜","鞋袜"],["single sock","单袜","鞋袜"],["slippers","拖鞋","鞋袜"],["socks over thighhighs","长筒袜加短袜","鞋袜"],
+    ["socks removed","脱掉袜子","鞋袜"],["socks.1","袜子.1","鞋袜"],["stirrup legwear","马镫腿裤","鞋袜"],["striped legwear","条纹裤袜","鞋袜"],["striped pantyhose","竖条纹连裤袜","鞋袜"],["striped socks","条纹袜","鞋袜"],
+    ["striped thighhighs","条纹长筒袜","鞋袜"],["tabi","日式厚底短袜","鞋袜"],["thighband pantyhose","绑腿连裤袜","鞋袜"],["thighhighs","过膝袜","鞋袜"],["thighhighs over pantyhose","连裤袜加长筒袜","鞋袜"],["thighhighs under boots","靴子长筒袜","鞋袜"],
+    ["toeless legwear","无趾裤袜","鞋袜"],["torn legwear","撕裂的裤袜","鞋袜"],["two-tone legwear","双色裤袜","鞋袜"],["uneven legwear","不均匀的裤腿","鞋袜"],["uwabaki","女式学生鞋","鞋袜"],["vertical-striped legwear","竖条纹裤袜","鞋袜"],
+    ["vertical-striped pantyhose","竖条纹连裤袜","鞋袜"],["vertical-striped thighhighs","竖条纹长筒袜","鞋袜"],["white garter straps","白色吊袜带","鞋袜"],["white kneehighs","白色过膝袜","鞋袜"],["white legwear","白色裤袜","鞋袜"],["white pantyhose","白色连裤袜","鞋袜"],
+    ["white thighhighs","白色长筒袜","鞋袜"],["yellow legwear","黄色裤袜","鞋袜"],["yellow thighhighs","黄色长筒袜","鞋袜"],
+    // 场景
+    ["against backlight at dusk","傍晚背对阳光","场景"],["airfield","飞机场","场景"],["airport","飞机场","场景"],["alley","胡同/小巷","场景"],["amphitheater","音乐剧院","场景"],["amusement park","游乐园","场景"],
+    ["apartment","公寓","场景"],["aquarium","水族馆","场景"],["aqueduct","渡槽","场景"],["arcade","室内购物中心","场景"],["arena","竞技场","场景"],["armory","军械库","场景"],
+    ["art gallery","美术馆","场景"],["bakery","面包店","场景"],["bar","酒吧","场景"],["barn","谷仓","场景"],["bathroom","浴室场景","场景"],["bathtub","浴缸","场景"],
+    ["beach","海滩","场景"],["beautiful detailed sky","好天","场景"],["beautiful detailed water","好水","场景"],["bedroom","卧室","场景"],["bell tower","钟楼","场景"],["bookstore","书店","场景"],
+    ["bowling alley","保龄球馆","场景"],["bridge","桥","场景"],["building","建筑","场景"],["bunker","掩体/地堡","场景"],["bus stop","公交车站","场景"],["cafe","咖啡馆","场景"],
+    ["cafeteria","自助餐厅","场景"],["canal","运河","场景"],["carousel","旋转木马","场景"],["casino","赌场","场景"],["castle","城堡","场景"],["changing room","更衣室","场景"],
+    ["cherry blossoms","樱花","场景"],["church","教堂","场景"],["city","城市","场景"],["cityscape","城市风景","场景"],["classroom","教室","场景"],["clock tower","钟楼","场景"],
+    ["closet","壁橱","场景"],["clouds","云","场景"],["cloudy","多云","场景"],["clubroom","社团活动室","场景"],["conservatory","温室","场景"],["construction site","施工现场","场景"],
+    ["control tower","控制塔","场景"],["convenience store","便利店","场景"],["convention","售卖现场","场景"],["cooling tower","冷却塔","场景"],["courtroom","法庭","场景"],["crosswalk","人行横道","场景"],
+    ["cubicle","隔间","场景"],["dam","大坝","场景"],["day","白天","场景"],["dining room","家里的餐厅","场景"],["dirt road","泥路","场景"],["dock","码头","场景"],
+    ["dressing room","更衣室","场景"],["drydock","旱坞","场景"],["dungeon","地牢","场景"],["dusk","黄昏","场景"],["explosion","爆炸","场景"],["factory","工厂","场景"],
+    ["fences","栏杆","场景"],["ferris wheel","摩天轮","场景"],["field","田野","场景"],["fireworks","焰火","场景"],["fitting room","试衣间","场景"],["floating castle","浮动城堡","场景"],
+    ["floating city","浮动城堡","场景"],["flower field","花田","场景"],["flower shop","花店","场景"],["forest","森林","场景"],["fountain","喷泉","场景"],["full moon","满月","场景"],
+    ["garage","车库","场景"],["garden","花园","场景"],["gas station","加油站","场景"],["gazebo","凉亭","场景"],["golden hour lighting","黄金时段照明","场景"],["gradient background","渐变的背景","场景"],
+    ["graveyard","墓地","场景"],["greenhouse","温室","场景"],["guard tower","守卫塔","场景"],["gym","健身房","场景"],["gym storeroom","体育器材库房","场景"],["hangar","机库","场景"],
+    ["harbor","港口","场景"],["highway","高速公路","场景"],["hospital","医院","场景"],["hotel","酒店","场景"],["hotel room","旅馆房间","场景"],["house","房子","场景"],
+    ["hut","小屋","场景"],["in a meadow","草地","场景"],["in autumn","秋","场景"],["in hawaii","夏威夷","场景"],["in spring","春","场景"],["in summer","夏","场景"],
+    ["in the cyberpunk city","在赛博朋克城市","场景"],["in the ocean","海边日落","场景"],["in the rain","雨中","场景"],["in winter","冬","场景"],["indoors","室内","场景"],["industrial","重工业","场景"],
+    ["infirmary","医务室","场景"],["intense shadows","强阴影","场景"],["izakaya","居酒屋","场景"],["jetty","码头/栈桥","场景"],["kitchen","厨房","场景"],["laboratory","实验室","场景"],
+    ["landscape","风景","场景"],["library","图书馆","场景"],["lighthouse","灯塔","场景"],["living room","客厅","场景"],["locker room","更衣室","场景"],["mall","购物中心","场景"],
+    ["market","市场","场景"],["market stall","市场摊位","场景"],["megastructure","巨型结构","场景"],["messy room","杂乱的房间","场景"],["military base","军事基地","场景"],["minaret","宣礼塔","场景"],
+    ["moon","月亮","场景"],["mosque","清真寺","场景"],["mountain","山","场景"],["movie theater","电影院","场景"],["museum","博物馆","场景"],["night","夜晚","场景"],
+    ["nightclub","夜店","场景"],["nuclear powerplant","核电厂","场景"],["observatory","天文台","场景"],["office","办公室","场景"],["on a desert","沙漠","场景"],["on a hill","山上","场景"],
+    ["on the beach","海滩上","场景"],["on the ocean","在大海上","场景"],["onsen","温泉","场景"],["otaku room","御宅房","场景"],["outdoors","室外","场景"],["over the sea","海边上","场景"],
+    ["pagoda","宝塔","场景"],["paper lantern","灯笼","场景"],["path","小径","场景"],["pharmacy","药店","场景"],["phone booth","电话亭","场景"],["pier","码头","场景"],
+    ["planetarium","天文馆","场景"],["plateau","高原","场景"],["pool","水池","场景"],["poolside","泳池边","场景"],["powerplant","发电厂","场景"],["prison","监狱","场景"],
+    ["prison cell","牢房","场景"],["railroad crossing","铁路道口","场景"],["railroad tracks","铁轨","场景"],["rain","雨","场景"],["rainy days","雨天","场景"],["refinery","精炼厂","场景"],
+    ["restaurant","餐厅","场景"],["rice paddy","稻田","场景"],["road","路","场景"],["roller coaster","过山车","场景"],["rooftop","屋顶","场景"],["rope bridge","绳桥","场景"],
+    ["ruins","废墟","场景"],["running track","运行轨道","场景"],["runway","跑道","场景"],["rural","田园","场景"],["salon","沙龙","场景"],["scenery","风景","场景"],
+    ["school","学校竞赛泳衣","场景"],["sea","大海","场景"],["shack","小屋","场景"],["shipyard","船厂","场景"],["shop","商店","场景"],["shower","淋浴","场景"],
+    ["shrine","神社","场景"],["sidewalk","人行道","场景"],["simple background","简单的背景(无背景)","场景"],["skating rink","滑冰场","场景"],["sky","天空","场景"],["skyscraper","摩天大楼","场景"],
+    ["skyscrapers","摩天大楼","场景"],["snow","雪","场景"],["soccer field","足球场","场景"],["space elevator","轨道电梯","场景"],["stadium","体育场","场景"],["staff room","职员休息室","场景"],
+    ["stage","舞台","场景"],["stars","星星","场景"],["steam","蒸汽","场景"],["stilt house","高跷屋","场景"],["stone walkway","石制人行道","场景"],["storage room","储存室","场景"],
+    ["street","街道","场景"],["strong rim light","强边缘光","场景"],["sun","太阳","场景"],["sunset","落日","场景"],["supermarket","超市","场景"],["tavern","酒馆","场景"],
+    ["temple","寺庙","场景"],["the top of the hill","山顶","场景"],["theater","剧院","场景"],["toilet stall","厕所隔间","场景"],["tower","塔","场景"],["town","城镇","场景"],
+    ["train station","火车站","场景"],["transparent background","透明的背景(.png)","场景"],["treehouse","树屋","场景"],["trench","战壕","场景"],["tunnel","隧道","场景"],["underwater","水下","场景"],
+    ["village","村庄","场景"],["warehouse","仓库","场景"],["waterpark","水上乐园","场景"],["weapon shop","武器商店","场景"],["well","出色地","场景"],["wheat field","麦田","场景"],
+    ["windmill","风车","场景"],["wooden bridge","木桥","场景"],["workshop","创意工坊","场景"],["zoo","动物园","场景"],
+    // 植物
+    ["alstroemeria (flower)","百合水仙","植物"],["amaryllis (flower)","孤挺花","植物"],["anemone","银莲花","植物"],["angel's trumpet","木曼陀罗","植物"],["anthurium","花烛","植物"],["azalea","杜鹃花","植物"],
+    ["baby's-breath","石头花","植物"],["begonia","秋海棠","植物"],["bellflower","风铃草","植物"],["bird of paradise flower","鹤望兰","植物"],["black lotus","黑莲花","植物"],["black rose","黑玫瑰","植物"],
+    ["black-eyed susan","黑心金光菊","植物"],["bleeding heart","荷包牡丹","植物"],["blue rose","蓝玫瑰","植物"],["blueberry blossoms","蓝莓花","植物"],["bougainvillea","九重葛","植物"],["bouquet","花束","植物"],
+    ["brown rose","棕色玫瑰","植物"],["buttercup","花毛茛","植物"],["calla lily","马蹄莲","植物"],["camellia","山茶花","植物"],["carnation","康乃馨","植物"],["chamomile","西洋甘菊","植物"],
+    ["chinese bellflower","桔梗","植物"],["chinese lantern (plant)","灯笼草","植物"],["chrysanthemum","菊属","植物"],["clematis","铁线莲","植物"],["clivia","君子兰","植物"],["clover","三叶草","植物"],
+    ["cockscomb (flower)","青葙","植物"],["columbine","耬斗菜","植物"],["cornflower","矢车菊","植物"],["cosmos","秋英/大波斯菊/秋樱","植物"],["coughing flowers","咳出花","植物"],["crocus","番紅花","植物"],
+    ["cymbidium","蕙兰属","植物"],["daffodil","水仙","植物"],["dahlia","大丽花","植物"],["daisy","雏菊","植物"],["dandelion","蒲公英","植物"],["dianthus","石竹","植物"],
+    ["dimorphotheca","异果菊","植物"],["dipsacaceae","川续断科","植物"],["dusty miller","银叶菊","植物"],["edelweiss","高山火绒草","植物"],["epiphyllum","昙花","植物"],["eustoma","洋桔梗","植物"],
+    ["fire flower","烈焰花 (原神)","植物"],["flax","亚麻","植物"],["floral print","花朵图案(印花)","植物"],["flower","花","植物"],["flower (symbol)","花(符号)","植物"],["flower bed","花床","植物"],
+    ["flower bracelet","花手镯","植物"],["flower on liquid","水上的花","植物"],["flower trim","花饰","植物"],["flowers meadows","花田","植物"],["forget-me-not","勿忘草","植物"],["forsythia","连翘","植物"],
+    ["four o'clock (flower)","紫茉莉","植物"],["foxglove","毛地黄","植物"],["freesia","小苍兰","植物"],["fuchsia","倒挂金钟","植物"],["gardening","园艺","植物"],["genista (flower)","染料木属","植物"],
+    ["gentiana (flower)","龙胆属","植物"],["geranium","天竺葵属","植物"],["gerbera","大丁草属","植物"],["gladiolus","唐菖蒲属","植物"],["glaze lily","琉璃百合 (原神)","植物"],["gloriosa (flower)","嘉兰","植物"],
+    ["gold osmanthus","金木犀","植物"],["gourd blossom","葫芦花 (辐射76)","植物"],["gracidea","葛拉西蒂亚花 (宝可梦)","植物"],["grass lily","伞花虎眼万年青","植物"],["great burnet","地榆","植物"],["green rose","绿色玫瑰","植物"],
+    ["grey rose","灰色玫瑰","植物"],["hanafuda","花札","植物"],["hawthorn (plant)","山楂","植物"],["heliconia","蝎尾蕉","植物"],["hellebore","铁筷子/嚏根草","植物"],["hibiscus","扶桑花","植物"],
+    ["hollyhock","蜀葵属","植物"],["hyacinth","风信子","植物"],["hydrangea","紫阳花","植物"],["ice flower","冰雾花 (原神)","植物"],["iris","鸢尾属","植物"],["jasmine","素馨属/素英属/茉莉花","植物"],
+    ["kalanchoe","长寿花/家乐花/矮生伽蓝菜/圣诞伽蓝菜/寿星花/布洛斯费尔德高凉菜","植物"],["kerria japonica","棣棠花/山吹","植物"],["lantana (flower)","马缨丹属","植物"],["larkspur","翠雀属","植物"],["lavender","薰衣草","植物"],["lilac","丁香属","植物"],
+    ["lily","百合属","植物"],["lily of the valley","铃兰","植物"],["lily pad","睡莲","植物"],["lisianthus (flower)","洋桔梗属","植物"],["lotus","莲花","植物"],["lunar tear","月之泪 (尼尔)","植物"],
+    ["magnolia","荷花玉兰/洋玉兰/广玉兰","植物"],["marigold","万寿菊属","植物"],["marsh marigold","驴蹄草/驴蹄菜/沼泽金盏花/立金花","植物"],["mimosa (flower)","含羞草","植物"],["moonflower","月光花/嫦娥奔月/天茄儿/天茄子/夜颜/夕颜","植物"],["morning glory","牵牛花","植物"],
+    ["multicolored rose","多色玫瑰","植物"],["nemophila","粉蝶花属/喜林草属/幌菊属","植物"],["nigella","黑种草","植物"],["oleander","夹竹桃","植物"],["on flower","在花上","植物"],["oncidium","文心兰属","植物"],
+    ["orange blossoms","橙花","植物"],["orange rose","橙玫瑰","植物"],["orchid","兰科/兰花/胡姬花","植物"],["osmanthus","木樨属/木犀属/桂花属/桂花树属","植物"],["pansy","三色紫罗兰/三色堇","植物"],["passion flower","西番莲属","植物"],
+    ["paulownia","毛泡桐","植物"],["peach blossom","桃花","植物"],["pentas (flower)","五星花属/繁星花属","植物"],["peony","芍药属","植物"],["perennial","多年生植物","植物"],["periwinkle","蔓长春花属","植物"],
+    ["petals","花瓣","植物"],["petals on liquid","水面上漂着花瓣","植物"],["petunia (flower)","碧冬茄属","植物"],["pieris japonica","马醉木","植物"],["pink rose","粉红玫瑰","植物"],["plant","植物","植物"],
+    ["plum blossoms","梅花","植物"],["plumeria","缅栀花","植物"],["poinsettia","一品红/圣诞红/圣诞花","植物"],["pomegranate flower","石榴花","植物"],["poppy","罂粟","植物"],["portulaca","马齿苋","植物"],
+    ["potato flower","土豆花","植物"],["potentilla","委陵菜属","植物"],["potted plant","盆栽","植物"],["purple rose","紫玫瑰","植物"],["qingxin flower","清心 (原神)","植物"],["rafflesia","大花草属","植物"],
+    ["ranunculus","毛茛属","植物"],["rapeseed blossoms","欧洲油菜花","植物"],["red carnation","红色康乃馨","植物"],["red ginger","红姜花","植物"],["red rose","红玫瑰","植物"],["reimu","灵梦花","植物"],
+    ["rhododendron","杜鹃花属/映山红/满山红/山石榴","植物"],["rose","玫瑰/蔷薇","植物"],["rose petals","玫瑰花瓣","植物"],["rudbeckia","金光菊","植物"],["silent princess","静谧公主 (塞尔达)","植物"],["silk flower","霓裳花 (原神)","植物"],
+    ["snapdragon","金鱼草","植物"],["snowdrop","雪花莲属","植物"],["spathiphyllum","白鹤芋属","植物"],["spider lily","彼岸花","植物"],["strawberry blossoms","草莓花","植物"],["sunflower","向日葵","植物"],
+    ["sweet flower","甜甜花 (原神)","植物"],["thistle","蓟属","植物"],["tiger lily","卷丹","植物"],["trumpet creeper","厚萼凌霄","植物"],["tulip","郁金香","植物"],["violet","堇菜属","植物"],
+    ["water lily flower","睡莲科","植物"],["wax flower","风蜡花属","植物"],["white rose","白玫瑰","植物"],["wisteria","紫藤","植物"],["wolfsbane","乌头属","植物"],["wreath","花环","植物"],
+    ["yellow rose","黄玫瑰","植物"],["zinnia","百日菊属","植物"],
+    // 水果
+    ["apple","苹果","水果"],["avocado","牛油果","水果"],["banana","香蕉","水果"],["berry","浆果","水果"],["blackberry","黑莓","水果"],["blueberry","蓝莓","水果"],
+    ["cantaloupe","哈密瓜","水果"],["cherry","樱桃","水果"],["coconut","椰子","水果"],["dragon fruit","火龙果","水果"],["fig","无花果","水果"],["fruit bowl","水果拼盘","水果"],
+    ["fruit cup","水果杯","水果"],["grapefruit","西柚","水果"],["grapes","葡萄","水果"],["green apple","青苹果","水果"],["honeydew","蜜瓜","水果"],["kiwi","猕猴桃","水果"],
+    ["kiwi slice","猕猴桃片","水果"],["lemon","柠檬","水果"],["lemon slice","柠檬片","水果"],["lime","青柠","水果"],["lime slice","青柠片","水果"],["lychee","荔枝","水果"],
+    ["mandarin orange","橘子","水果"],["mango","芒果","水果"],["mangosteen","山竹","水果"],["melon","甜瓜","水果"],["olive","橄榄","水果"],["orange","橙子","水果"],
+    ["orange slice","橙片","水果"],["papaya","木瓜","水果"],["peach","桃子","水果"],["pear","梨","水果"],["persimmon","柿子","水果"],["pineapple","菠萝","水果"],
+    ["plum","李子","水果"],["pomegranate","石榴","水果"],["raspberry","树莓","水果"],["red apple","红苹果","水果"],["starfruit","杨桃","水果"],["strawberry","草莓","水果"],
+    ["watermelon","西瓜","水果"],
+    // 甜品
+    ["apple pie","苹果派","甜品"],["banana split","香蕉船冰淇淋","甜品"],["baumkuchen","年轮蛋糕","甜品"],["birthday cake","生日蛋糕","甜品"],["blueberry tart","蓝莓挞","甜品"],["brownie","布朗尼","甜品"],
+    ["cake","蛋糕","甜品"],["cake slice","蛋糕切片","甜品"],["cheesecake","芝士蛋糕","甜品"],["chocolate","巧克力","甜品"],["chocolate bar","巧克力棒","甜品"],["chocolate cake","巧克力蛋糕","甜品"],
+    ["chocolate chip cookie","巧克力碎曲奇","甜品"],["chocolate doughnut","巧克力甜甜圈","甜品"],["churro","吉拿棒","甜品"],["cinnamon roll","肉桂卷","甜品"],["cookie","曲奇","甜品"],["cream puff","泡芙","甜品"],
+    ["crepe","可丽饼","甜品"],["cupcake","纸杯蛋糕","甜品"],["dango","团子","甜品"],["dorayaki","铜锣烧","甜品"],["doughnut","甜甜圈","甜品"],["eclair (food)","闪电泡芙","甜品"],
+    ["fruit tart","水果挞","甜品"],["ice cream","冰淇淋","甜品"],["ice cream cone","甜筒冰淇淋","甜品"],["ice cream sandwich","冰淇淋三明治","甜品"],["macaron","马卡龙","甜品"],["madeleine","玛德琳","甜品"],
+    ["mochi","麻糬","甜品"],["mont blanc (food)","蒙布朗","甜品"],["mooncake","月饼","甜品"],["muffin","玛芬","甜品"],["parfait","芭菲","甜品"],["pudding","布丁","甜品"],
+    ["red velvet cake","红丝绒蛋糕","甜品"],["soft serve","软冰淇淋","甜品"],["strawberry parfait","草莓芭菲","甜品"],["strawberry shortcake","草莓奶油蛋糕","甜品"],["strawberry tart","草莓挞","甜品"],["sundae","圣代","甜品"],
+    ["swiss roll","瑞士卷","甜品"],["taiyaki","鲷鱼烧","甜品"],["tanghulu","糖葫芦","甜品"],["tiramisu","提拉米苏","甜品"],["wagashi","日式点心","甜品"],["white chocolate","白巧克力","甜品"],
+    // 正餐
+    ["bacon","培根","正餐"],["baguette","法棍","正餐"],["baozi","包子","正餐"],["bento","便当","正餐"],["bread","面包","正餐"],["bread bun","小圆面包","正餐"],
+    ["burger","汉堡","正餐"],["cereal","麦片","正餐"],["chicken","鸡肉","正餐"],["chicken nuggets","鸡块","正餐"],["corn dog","玉米热狗","正餐"],["croissant","可颂","正餐"],
+    ["curry","咖喱","正餐"],["curry rice","咖喱饭","正餐"],["dim sum","点心","正餐"],["dumpling","饺子","正餐"],["egg","鸡蛋","正餐"],["fish and chips","炸鱼薯条","正餐"],
+    ["french fries","炸薯条","正餐"],["french toast","法式吐司","正餐"],["fried chicken","炸鸡","正餐"],["fried egg","煎蛋","正餐"],["fried rice","炒饭","正餐"],["gyuudon","牛丼","正餐"],
+    ["ham","火腿","正餐"],["hamburger steak","汉堡排","正餐"],["hot dog","热狗","正餐"],["jiaozi","饺子","正餐"],["kebab","烤肉串","正餐"],["lasagne","千层面","正餐"],
+    ["makizushi","卷寿司","正餐"],["mapo tofu","麻婆豆腐","正餐"],["miso soup","味噌汤","正餐"],["nigirizushi","手握寿司","正餐"],["noodles","面条","正餐"],["okonomiyaki","大阪烧","正餐"],
+    ["omelet","煎蛋卷","正餐"],["omurice","蛋包饭","正餐"],["onigiri","饭团","正餐"],["pancake","松饼","正餐"],["pasta","意面","正餐"],["pizza","披萨","正餐"],
+    ["pizza slice","披萨切片","正餐"],["ramen","拉面","正餐"],["rice","米饭","正餐"],["rice porridge","粥","正餐"],["risotto","意式烩饭","正餐"],["salad","沙拉","正餐"],
+    ["sandwich","三明治","正餐"],["sausage","香肠","正餐"],["scrambled egg","炒蛋","正餐"],["shrimp tempura","炸虾天妇罗","正餐"],["shumai","烧卖","正餐"],["soba","荞麦面","正餐"],
+    ["soup","汤","正餐"],["spaghetti","意大利面","正餐"],["steak","牛排","正餐"],["sushi","寿司","正餐"],["taco","塔可","正餐"],["takoyaki","章鱼烧","正餐"],
+    ["tempura","天妇罗","正餐"],["toast","吐司","正餐"],["tofu","豆腐","正餐"],["udon","乌冬面","正餐"],["waffle","华夫饼","正餐"],["yakisoba","炒面","正餐"],
+    // 蔬菜
+    ["almond","杏仁","蔬菜"],["asparagus","芦笋","蔬菜"],["beans","豆类","蔬菜"],["bell pepper","甜椒","蔬菜"],["bok choy","小白菜","蔬菜"],["broccoli","西兰花","蔬菜"],
+    ["cabbage","卷心菜","蔬菜"],["carrot","胡萝卜","蔬菜"],["cauliflower","花椰菜","蔬菜"],["chestnut","栗子","蔬菜"],["chili pepper","辣椒","蔬菜"],["corn","玉米","蔬菜"],
+    ["cucumber","黄瓜","蔬菜"],["eggplant","茄子","蔬菜"],["garlic","大蒜","蔬菜"],["green pepper","青椒","蔬菜"],["lettuce","生菜","蔬菜"],["mushroom","蘑菇","蔬菜"],
+    ["nori","海苔","蔬菜"],["onion","洋葱","蔬菜"],["peanut","花生","蔬菜"],["potato","土豆","蔬菜"],["pumpkin","南瓜","蔬菜"],["radish","白萝卜","蔬菜"],
+    ["seaweed","海藻","蔬菜"],["spring onion","大葱","蔬菜"],["sweet potato","红薯","蔬菜"],["tomato","番茄","蔬菜"],
+    // 零食
+    ["biscuit (bread)","饼干","零食"],["candy","糖果","零食"],["chips","薯片","零食"],["cotton candy","棉花糖","零食"],["cracker","饼干","零食"],["lollipop","棒棒糖","零食"],
+    ["marshmallow","棉花软糖","零食"],["pocky","百奇","零食"],["popcorn","爆米花","零食"],["popsicle","冰棍","零食"],["potato chips","土豆片","零食"],["pretzel","椒盐卷饼","零食"],
+    ["senbei","仙贝","零食"],
+    // 饮品
+    ["7up","七喜","饮品"],["beer","啤酒","饮品"],["black tea","红茶","饮品"],["bubble tea","珍珠奶茶","饮品"],["cafe au lait","牛奶咖啡","饮品"],["canned coffee","罐装咖啡","饮品"],
+    ["champagne","香槟","饮品"],["chocolate milk","巧克力牛奶","饮品"],["coca-cola","可口可乐","饮品"],["cocktail","鸡尾酒","饮品"],["coffee","咖啡","饮品"],["eggnog","蛋奶酒","饮品"],
+    ["fanta","芬达","饮品"],["green tea","绿茶","饮品"],["juice","果汁","饮品"],["latte art","咖啡拉花","饮品"],["lemonade","柠檬水","饮品"],["melon soda","哈密瓜苏打","饮品"],
+    ["milk","牛奶","饮品"],["milk tea","奶茶","饮品"],["milkshake","奶昔","饮品"],["orange juice","橙汁","饮品"],["pepsi","百事可乐","饮品"],["ramune","波子汽水","饮品"],
+    ["sake","日本清酒","饮品"],["soda","苏打水","饮品"],["strawberry milk","草莓牛奶","饮品"],["tea","茶","饮品"],["vodka","伏特加","饮品"],["whiskey","威士忌","饮品"],
+    ["wine","葡萄酒","饮品"],["yogurt","酸奶","饮品"],
+    // 负面
+    ["bad","差","负面"],["bad anatomy","解剖错误","负面"],["bad composition","构图不佳","负面"],["bad feet","脚部差","负面"],["bad hands","手部错误","负面"],["blurry","模糊","负面"],
+    ["cropped","被裁剪","负面"],["deformed","变形","负面"],["digit","手指数量异常","负面"],["easynegative","简易负面","负面"],["error","错误","负面"],["extra digit","多余手指","负面"],
+    ["extra fingers","多余手指","负面"],["extra limb","多余肢体","负面"],["extra limbs","多余肢体","负面"],["extra missing fingers","额外或缺失手指","负面"],["fake","虚假","负面"],["fat","肥胖","负面"],
+    ["fewer digits","手指数量过少","负面"],["imperfect eyes","眼睛不完美","负面"],["inaccurate eyes","眼睛不准确","负面"],["inaccurate limb","四肢不准确","负面"],["jpeg artifacts","JPEG 伪影","负面"],["logo","标志","负面"],
+    ["low quality","低质量","负面"],["lowres","低分辨率","负面"],["missing fingers","缺少手指","负面"],["missing limbs","缺失肢体","负面"],["negative hand","负面手部","负面"],["normal quality","一般质量","负面"],
+    ["nsfw","不适合工作时查看(R18)","负面"],["painting by bad-artist","糟糕画家的作品","负面"],["signature","签名","负面"],["skewed eyes","眼睛歪斜","负面"],["text","文字","负面"],["ugly","丑陋","负面"],
+    ["ugly body","身体丑陋","负面"],["unnatural body","身体不自然","负面"],["unnatural face","脸部不自然","负面"],["username","用户名","负面"],["watermark","水印","负面"],["worst quality","最差质量","负面"],
+    // NSFW
+    ["69","69式","NSFW"],["about to be raped","将要被强暴","NSFW"],["ahegao","阿黑颜","NSFW"],["amputee","截肢","NSFW"],["anal","爆菊","NSFW"],["anal beads","肛珠","NSFW"],
+    ["anal fingering","手爆菊","NSFW"],["anal fisting","拳爆菊","NSFW"],["anal hair","肛毛","NSFW"],["anal insertion","菊花插入物","NSFW"],["anal tail","肛尾","NSFW"],["anilingus","肛吻","NSFW"],
+    ["anus","菊花","NSFW"],["artificial vagina","人工阴道","NSFW"],["asian","亚洲","NSFW"],["ass","屁股","NSFW"],["ballgag","球塞","NSFW"],["bandaid on pussy","阴部贴着创可贴","NSFW"],
+    ["bdsm","绑缚与调教/支配与臣服/施虐与受虐","NSFW"],["bestiality","人兽","NSFW"],["bitgag","棍塞","NSFW"],["blood","血","NSFW"],["blood on face","血在脸上","NSFW"],["body writing","身上有字","NSFW"],
+    ["bondage","捆绑/奴役","NSFW"],["bound arms","手臂捆绑","NSFW"],["bound wrists","手腕捆绑","NSFW"],["breast feeding","喂奶(小)","NSFW"],["breast smother","把头塞入胸","NSFW"],["breast sucking","吸乳（中）","NSFW"],
+    ["breast sucking/nipple suck","吸乳（中）","NSFW"],["breasts out","露出胸部","NSFW"],["buttjob","臀交","NSFW"],["cameltoe","骆驼脚趾逼（俗称馒头逼）","NSFW"],["caressing testicles","爱抚睾丸","NSFW"],["caught","被发现","NSFW"],
+    ["censored","审核过的/有码","NSFW"],["cervix","子宫口","NSFW"],["cleave gag","用布勒住嘴","NSFW"],["cleft of venus","蜜缝","NSFW"],["clitoral hood","阴蒂包皮","NSFW"],["clitoris","阴蒂","NSFW"],
+    ["clitoris piercing","阴核环","NSFW"],["clothed masturbation","隔着衣服自慰","NSFW"],["clothed sex","穿着衣服做爱","NSFW"],["cock in thighhigh","插在过膝袜里","NSFW"],["cock ring","屌环","NSFW"],["condom","套套","NSFW"],
+    ["condom on penis","戴避孕套","NSFW"],["covering breasts","遮着乳房","NSFW"],["covering nipples","挡住乳头","NSFW"],["cowgirl position","女上正骑","NSFW"],["crotch rope","胯下捆绑","NSFW"],["crotch rub","胯部摩擦","NSFW"],
+    ["crotch seam","裆部的缝","NSFW"],["cum","射精","NSFW"],["cum inside","内射","NSFW"],["cum on breast","射在胸上","NSFW"],["cum on breasts","射在胸上","NSFW"],["cum on food","射在食物上","NSFW"],
+    ["cum on hair","射在头发上","NSFW"],["cunnilingus","舔阴","NSFW"],["cunnilingus gesture","舔阴手势","NSFW"],["dark nipples","深色的乳头","NSFW"],["deepthroat","深喉","NSFW"],["dildo","假屌","NSFW"],
+    ["doggystyle","狗爬式","NSFW"],["dominatrix","女王(SM中)","NSFW"],["double anal","双重爆菊","NSFW"],["double dildo","双头龙","NSFW"],["double handjob","双手各握着一根阴茎","NSFW"],["double penetration","双穴同插","NSFW"],
+    ["double vaginal","双重入穴","NSFW"],["dress pull","剥下裙子露出胸口","NSFW"],["egg vibrator","跳蛋","NSFW"],["ejaculation","射出","NSFW"],["enema","灌肠","NSFW"],["erect clitoris","膨胀的阴核","NSFW"],
+    ["excessive pubic hair","极浓密的阴毛","NSFW"],["exhibitionism","裸露癖","NSFW"],["faceless male","无脸男","NSFW"],["facesitting","坐在脸上","NSFW"],["facial","颜射","NSFW"],["fat mons","肥逼","NSFW"],
+    ["fellatio gesture","口交手势","NSFW"],["female ejaculation","潮吹","NSFW"],["femdom","女奸男（逆推）","NSFW"],["fingering","手插入","NSFW"],["fisting","拳头插入","NSFW"],["flat ass","贫瘠的屁股","NSFW"],
+    ["flat chest grab","抓着贫乳","NSFW"],["footjob","足交","NSFW"],["frilled bra","褶边文胸","NSFW"],["frogtie","青蛙捆绑","NSFW"],["fruit insertion","用水果蔬菜","NSFW"],["fundoshi","日式丁字裤","NSFW"],
+    ["futanari","双性","NSFW"],["gag","口塞","NSFW"],["gangbang","轮奸","NSFW"],["ganguro","日本黑妹","NSFW"],["gaping","敞开的/撑开的(阴部和屁眼)","NSFW"],["girl on top","女上体位","NSFW"],
+    ["gokkun","吃精","NSFW"],["grabbing from behind","从背后揉胸/从背后抓住胸部","NSFW"],["grinding","性器摩擦","NSFW"],["groping","摸索","NSFW"],["group sex","群P","NSFW"],["group sex/orgy/teamwork","群P（多男x一女/性交派队/多女x1男）","NSFW"],
+    ["guided breast grab","把对方的手抓过来摸自己的胸","NSFW"],["guided penetration","抓住男性器插入自己","NSFW"],["hairjob","发交","NSFW"],["hand under shirt","手伸进衬衫下面","NSFW"],["handjob","用手做","NSFW"],["handjob gesture","手冲手势","NSFW"],
+    ["happy sex","快乐做爱","NSFW"],["have to pee","憋尿","NSFW"],["hitachi magic wand","按摩棒","NSFW"],["hogtie","曲膝捆绑","NSFW"],["holding condom","拿着避孕套","NSFW"],["holding panties","拿着内裤","NSFW"],
+    ["holding underwear","手持内衣","NSFW"],["hreesome","3P","NSFW"],["huge ass","大屁股","NSFW"],["humiliation","羞耻play","NSFW"],["incest","乱伦","NSFW"],["insertion","插入物","NSFW"],
+    ["interracial","跨人种的","NSFW"],["interspecies","异种奸/异种爱","NSFW"],["inverted nipples","内陷乳头","NSFW"],["labia","阴唇","NSFW"],["lactation","哺乳（大范围）","NSFW"],["large insertion","巨大插入","NSFW"],
+    ["leash","宠物链","NSFW"],["leg lock/upright straddle","跨坐式","NSFW"],["licking nipple","舔乳头","NSFW"],["lingerie","女用贴身内衣裤","NSFW"],["long nipples","长乳头","NSFW"],["looking at breasts","瞄着乳房","NSFW"],
+    ["looking at penis","看着阴茎","NSFW"],["lowleg panties/low leg panties","低腰式内裤","NSFW"],["masturbation","自慰","NSFW"],["mind control","思想操控","NSFW"],["missionary","传教士体位","NSFW"],["mmf threesome","二男加一女","NSFW"],
+    ["moderate pubic hair","中分的阴毛","NSFW"],["molestation","性骚扰","NSFW"],["mound of venus","腹部三角带","NSFW"],["multiple insertions","一穴多插","NSFW"],["multiple paizuri","多P乳交","NSFW"],["mutual breast sucking","双向吸乳","NSFW"],
+    ["naked apron","裸体围裙","NSFW"],["naked overalls","裸体工作服","NSFW"],["naked ribbon","裸体丝带","NSFW"],["navel piercing","肚脐穿孔","NSFW"],["nipple biting","咬乳头","NSFW"],["nipple hair","乳头毛","NSFW"],
+    ["nipple piercing","乳头穿孔","NSFW"],["nipple press","按乳头","NSFW"],["nipple pull","啦乳头","NSFW"],["nipple push","压乳头","NSFW"],["nipple rub","揉搓乳头","NSFW"],["nipple slip","乳头走光","NSFW"],
+    ["nipple torture","虐乳头","NSFW"],["nipple tweak","捏乳头","NSFW"],["nipple-to-nipple","乳头贴乳头","NSFW"],["nipples","乳头","NSFW"],["no bra","没胸罩","NSFW"],["no panties","没内裤","NSFW"],
+    ["no pussy","没逼的","NSFW"],["nude","裸体的","NSFW"],["nursing handjob","喂奶手交","NSFW"],["nyotaimori","女体盛","NSFW"],["one breast out","露出一边","NSFW"],["oral","口交","NSFW"],
+    ["oral invitation","迎接射精而伸出舌头","NSFW"],["oral/fellatio","口交","NSFW"],["overflow","精液溢出(未拔出)","NSFW"],["overgrown","杂草丛生","NSFW"],["paizuri","乳交","NSFW"],["paizuri under clothes","着衣乳交","NSFW"],
+    ["panties","内裤（前加颜色）","NSFW"],["panties around one leg","内裤挂在一条腿上","NSFW"],["panty gag","用内裤塞口","NSFW"],["partially visible anus","可以看见一部分肛门","NSFW"],["partially visible vulva","可以看见一部分外阴","NSFW"],["peeing","尿尿","NSFW"],
+    ["pegging","女性使用假屌","NSFW"],["penetration","异物插入","NSFW"],["penetration gesture","插入手势/做爱示意","NSFW"],["penis","阳具/屌","NSFW"],["penis grab","抓着阴茎","NSFW"],["perineum","会阴","NSFW"],
+    ["piercing","穿孔","NSFW"],["pillory","枷锁","NSFW"],["pillory/stocks","枷锁","NSFW"],["pubic hair","阴毛","NSFW"],["pubic hair peek","从衣物里露出一部分阴毛","NSFW"],["public","公共场所","NSFW"],
+    ["public use","公用/肉便器/公交车","NSFW"],["puffy nipples","大乳头","NSFW"],["pussy","阴户","NSFW"],["pussy juice","爱液","NSFW"],["pussy juice puddle","爱液流成的滩","NSFW"],["pussy juice trail","拉丝的爱液","NSFW"],
+    ["pussy peek","微微渗出的爱液","NSFW"],["pussy/vaginal","阴户（前者图片远大于后者）","NSFW"],["rape","强暴","NSFW"],["reverse cowgirl","女上反骑","NSFW"],["ring gag","扩口器","NSFW"],["rope","绳子","NSFW"],
+    ["saliva","唾液","NSFW"],["self breast sucking","自吸乳","NSFW"],["sex","性爱","NSFW"],["sex shop","性用品店","NSFW"],["sexy lingerie","情趣内衣","NSFW"],["shaved pussy","剃过阴毛的","NSFW"],
+    ["shibari","捆绑","NSFW"],["side-tie panties","侧系带内裤","NSFW"],["slave","奴隶","NSFW"],["small nipples","小乳头","NSFW"],["spanked","打屁股","NSFW"],["spitroast","前后夹攻","NSFW"],
+    ["spread ass","用手张开屁股","NSFW"],["spreader bar","分腿捆绑","NSFW"],["stomach bulge","肚子胀","NSFW"],["straight-arm salute","直臂敬礼/纳粹式敬礼","NSFW"],["string panties","高腰内裤","NSFW"],["striped panties","条纹内裤","NSFW"],
+    ["suspension","悬空捆绑","NSFW"],["tally","在身上计数","NSFW"],["tamakeri","蛋疼","NSFW"],["tamakericzx","蛋疼","NSFW"],["tapegag","胶带封口","NSFW"],["tentacle","触手","NSFW"],
+    ["testicles","睾丸/蛋蛋","NSFW"],["thigh sex","腿交","NSFW"],["thong","丁字裤","NSFW"],["threesome","3P","NSFW"],["torn pantyhose","撕裂的连裤袜","NSFW"],["transformation","肉体变形","NSFW"],
+    ["transparent underwear","透明内衣","NSFW"],["tribadism","磨豆腐","NSFW"],["triple penetration","三穴同插","NSFW"],["twincest","兄弟/姐妹/姐弟/兄妹","NSFW"],["two-handed handjob","用双手手交","NSFW"],["uncensored","未审核的/无码","NSFW"],
+    ["underwater sex","水中做爱","NSFW"],["underwear","内衣","NSFW"],["urethra","尿道","NSFW"],["vibrator","带振动的自慰器","NSFW"],["vibrator in thighhighs","大腿贴着跳蛋控制器","NSFW"],["vibrator under panties","跳蛋在内裤里","NSFW"],
+    ["victorian","褶边文胸","NSFW"],["virgin","处女/破瓜","NSFW"],["vore","吃人","NSFW"],["voyeurism","窥阴癖","NSFW"],["wakamezake","酒倒在阴部","NSFW"],["walk-in","进门被发现","NSFW"],
+    ["wide hips","宽盆骨","NSFW"],["wooden horse","木马","NSFW"],["x-ray","透视人体内部","NSFW"],["x-ray/cross-section/internal cumshot","透视人体内部","NSFW"],
   ];
-  const MAP=new Map(DICT.map(e=>[e[0].toLowerCase(),e]));
-  const CATS=['全部',...Array.from(new Set(DICT.map(e=>e[2])))];
+  const dictNorm=s=>String(s||'').toLowerCase().replace(/_/g,' ').replace(/\s+/g,' ').trim();
+  const MAP=new Map(DICT.map(e=>[dictNorm(e[0]),e]));
+  const CAT_ORDER=["质量","画风","光影","构图","特效","人物","头发","眼睛","表情","身体","动作","服装","配饰","鞋袜","场景","植物","水果","甜品","正餐","蔬菜","零食","饮品","其他","负面","NSFW"];
+  const CAT_COUNTS=new Map();DICT.forEach(e=>CAT_COUNTS.set(e[2],(CAT_COUNTS.get(e[2])||0)+1));
+  const CATS=['全部',...CAT_ORDER.filter(c=>CAT_COUNTS.has(c)),...Array.from(CAT_COUNTS.keys()).filter(c=>!CAT_ORDER.includes(c))];
   const $id=id=>document.getElementById(id);
   const modal=$id('promptDict');
   if(!modal)return;
-  let target='prompt',curCat='全部',curQuery='',comparing=false;
+  let target='prompt',curCat='全部',curQuery='',comparing=false,listLimit=200;
   const targetEl=()=>target==='negative'?$id('negative'):$id('prompt');
   function core(raw){
     let s=String(raw||'').trim();
@@ -6482,7 +7018,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     s=s.replace(/:\s*-?\d+(?:\.\d+)?$/,'').replace(/_/g,' ').replace(/\s+/g,' ').trim();
     return s.replace(/^artist:/i,'');
   }
-  function lookup(raw){return MAP.get(core(raw).toLowerCase())||null;}
+  function lookup(raw){return MAP.get(dictNorm(core(raw)))||null;}
   function splitTags(text){
     const out=[];let cur='',depth=0;
     for(const ch of String(text||'')){
@@ -6496,13 +7032,16 @@ recoveryUIReady=true;renderRecoveryBackups();
   }
   function renderCats(){
     const box=$id('dictCats');if(!box)return;
-    box.innerHTML=CATS.map(c=>'<button type="button" class="dict-cat'+(c===curCat?' on':'')+'" data-dict-cat="'+c+'">'+c+'</button>').join('');
+    box.innerHTML=CATS.map(c=>'<button type="button" class="dict-cat'+(c===curCat?' on':'')+'" data-dict-cat="'+attr(c)+'">'+esc(c)+(c==='全部'?'':' <small>'+CAT_COUNTS.get(c)+'</small>')+'</button>').join('');
   }
   function renderList(){
     const box=$id('dictList');if(!box)return;
-    const q=curQuery.trim().toLowerCase();
-    const rows=DICT.filter(e=>(curCat==='全部'||e[2]===curCat)&&(!q||e[0].toLowerCase().includes(q)||e[1].includes(q)));
-    box.innerHTML=rows.length?rows.map(e=>'<button type="button" class="dict-item" data-dict-en="'+e[0]+'"><b>'+e[0]+'</b><span class="dict-cat-tag">'+e[2]+'</span><small>'+e[1]+'</small></button>').join(''):'<p class="hint">没有匹配的词条，换个中文或英文关键词。</p>';
+    const q=curQuery.trim().toLowerCase(),nq=dictNorm(q);
+    const rows=DICT.filter(e=>(curCat==='全部'||e[2]===curCat)&&(!q||dictNorm(e[0]).includes(nq)||dictNorm(e[1]).includes(nq)));
+    const cnt=$id('dictCount');
+    if(cnt)cnt.textContent=rows.length?('共 '+rows.length+' 条'+(rows.length>listLimit?' · 显示前 '+listLimit+' 条':'')):'0 条';
+    if(!rows.length){box.innerHTML='<p class="hint">没有匹配的词条，换个中文或英文关键词。</p>';return;}
+    box.innerHTML=rows.slice(0,listLimit).map(e=>'<button type="button" class="dict-item" data-dict-en="'+attr(e[0])+'"><b>'+esc(e[0])+'</b><span class="dict-cat-tag">'+esc(e[2])+'</span><small>'+esc(e[1])+'</small></button>').join('')+(rows.length>listLimit?'<button type="button" class="btn sm dict-more" data-dict-more>显示更多（还有 '+(rows.length-listLimit)+' 条）</button>':'');
   }
   function compareHtml(){
     const tags=splitTags(targetEl().value);
@@ -6518,7 +7057,7 @@ recoveryUIReady=true;renderRecoveryBackups();
     if(btn)btn.textContent=comparing?'收起对照':'对照当前';
   }
   function openDict(which){
-    target=which==='negative'?'negative':'prompt';curCat='全部';curQuery='';comparing=false;
+    target=which==='negative'?'negative':'prompt';curCat='全部';curQuery='';comparing=false;listLimit=200;
     const s=$id('dictSearch');if(s)s.value='';
     const b=$id('dictTargetBadge');if(b)b.textContent=target==='negative'?'反向':'正向';
     renderCats();renderList();toggleCompare(false);applyAiCfg();updateAiTarget();modal.hidden=false;
@@ -6527,13 +7066,13 @@ recoveryUIReady=true;renderRecoveryBackups();
   function closeDict(){modal.hidden=true;hideSuggest();}
   function insertEntry(en){
     const el=targetEl();
-    if(splitTags(el.value).some(t=>core(t).toLowerCase()===en.toLowerCase()))return toast('提示词里已有：'+en);
+    if(splitTags(el.value).some(t=>dictNorm(core(t))===dictNorm(en)))return toast('提示词里已有：'+en);
     if(insertPromptText(en,el)){closeDict();toast('已插入：'+en);}
     else toast('插入失败，请先把光标放到提示词里');
   }
-  $id('dictSearch').addEventListener('input',()=>{curQuery=$id('dictSearch').value;renderList();toggleCompare(false);});
-  $id('dictCats').addEventListener('click',e=>{const b=e.target.closest('[data-dict-cat]');if(!b)return;curCat=b.getAttribute('data-dict-cat');renderCats();renderList();});
-  $id('dictList').addEventListener('click',e=>{const b=e.target.closest('[data-dict-en]');if(b)insertEntry(b.getAttribute('data-dict-en'));});
+  $id('dictSearch').addEventListener('input',()=>{curQuery=$id('dictSearch').value;listLimit=200;renderList();toggleCompare(false);});
+  $id('dictCats').addEventListener('click',e=>{const b=e.target.closest('[data-dict-cat]');if(!b)return;curCat=b.getAttribute('data-dict-cat');listLimit=200;renderCats();renderList();});
+  $id('dictList').addEventListener('click',e=>{if(e.target.closest('[data-dict-more]')){listLimit+=200;renderList();return;}const b=e.target.closest('[data-dict-en]');if(b)insertEntry(b.getAttribute('data-dict-en'));});
   $id('dictCompare').addEventListener('click',()=>toggleCompare());
   $id('dictCopyCn').addEventListener('click',async()=>{
     const tags=splitTags(targetEl().value),lines=tags.map(raw=>{const h=lookup(raw);return raw+' — '+(h?h[1]:'未收录')});
@@ -6559,10 +7098,10 @@ recoveryUIReady=true;renderRecoveryBackups();
     const cut=Math.max(before.lastIndexOf(','),before.lastIndexOf('，'))+1;
     const seg=before.slice(cut).trim();
     if(seg.length<2||/[\{\}\[\]\(\):]/.test(seg))return hideSuggest();
-    const q=seg.toLowerCase(),rows=DICT.filter(e=>e[0].toLowerCase().startsWith(q)||e[1].includes(seg)).slice(0,6);
+    const q=dictNorm(seg),rows=DICT.filter(e=>dictNorm(e[0]).startsWith(q)||dictNorm(e[1]).includes(q)).slice(0,6);
     if(!rows.length)return hideSuggest();
     const box=ensureSug(),r=el.getBoundingClientRect();
-    activeEl=el;box.innerHTML=rows.map(e=>'<button type="button" data-sug-en="'+e[0]+'"><b>'+e[0]+'</b><small>'+e[1]+'</small></button>').join('');
+    activeEl=el;box.innerHTML=rows.map(e=>'<button type="button" data-sug-en="'+attr(e[0])+'"><b>'+esc(e[0])+'</b><small>'+esc(e[1])+'</small></button>').join('');
     box.style.left=Math.max(8,r.left)+'px';let top=r.bottom+4;if(top>innerHeight-190)top=Math.max(8,r.top-190);box.style.top=top+'px';box.style.width=Math.min(340,Math.max(220,r.width))+'px';box.hidden=false;
   }
   function bindAuto(el){
