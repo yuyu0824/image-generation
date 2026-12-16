@@ -1369,7 +1369,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       <div class="help-sec"><h4>☰ 生成队列</h4>
         <p class="hint">点「☰ 队列」打开。每行一个提示词，行尾「×N」单独设这条的重复次数；底部「默认重复 → 应用到全部」批量设置；工具栏最右「✕ 清空队列」一键清空所有行。</p>
         <p class="hint">行可拖动 ⋮⋮ 排序，触屏用 ↑/↓；种子模式支持 递增 / 固定 / 随机；「⇪ 批量粘贴」可整段多行贴入；单条失败可点 ↻ 重试，刷新后队列会自动恢复。每行「▣」可单独设张数（留空=跟随全局）；从「组合」生成的行默认只出 1 张、且不再重复叠加角色页里已启用的角色。勾选角色后，「替换队列」= 清掉旧行只跑角色任务，「追加到队列」= 保留旧行、角色任务排在后面；勾「双人同框」时选 2 个角色合并成一行，出一张双人图；生成后勾选自动清空。</p>
-        <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 6 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
+        <p class="hint">「✧ 组合」：直接读取「角色」页的角色栏（最多 10 个），勾选多个角色一键生成多行任务，每个角色一行 = 角色正向词 + 当前正向提示词；可设角色词放最前、每角色重复次数。</p></div>
       <div class="help-sec"><h4>✧ AI 写词</h4>
         <p class="hint">在提示词词典弹窗顶部切到「AI 写词」：输入中文构思，调用 OpenAI 兼容的文本模型生成英文 Danbooru 标签串和逐词中文对照（中文只作对照，复制只复制英文）。会按画面理解规则补全人物关系、动作方向、背景、镜头构图与权重；多人画面会按角色分行，分别写清位置、外貌、表情、服装与动作。可设画风、长度、是否带质量词，结果可复制、插入或替换当前正向 / 反向提示词。</p>
         <p class="hint">文本模型默认沿用生图页的接口地址、密钥、模型；也可在「文本模型设置」里单独填写，留空则跟随生图设置，点「拉取模型」可获取模型列表。单独的密钥同样会随「导出备份（不含密钥）」被移除。</p></div>
@@ -1657,7 +1657,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.5</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.6</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -2286,7 +2286,7 @@ function renderChars(){
   });
   renderCharPromptShortcuts();
 }
-$('addChar').onclick=()=>{if(chars.length>=6)return toast('最多6个角色');chars.push({p:'',n:'',note:'',x:.5,y:.5,enabled:true});renderChars();saveCfg()};
+$('addChar').onclick=()=>{if(chars.length>=10)return toast('最多10个角色');chars.push({p:'',n:'',note:'',x:.5,y:.5,enabled:true});renderChars();saveCfg()};
   
 /* ---------- images ---------- */
 let i2i=null,mask=null,vibes=[],crefs=[];
