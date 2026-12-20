@@ -1256,7 +1256,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
       </div>
 
       <label class="chk" id="libQuickRow"><input type="checkbox" id="libQuick"> 显示在「快捷提示词」面板（仅提示词 / 完整方案）</label>
-      <label class="chk lib-recipe-row" id="libRecipeRow" hidden><input type="checkbox" id="libSaveRecipe"> 同时保存当前生成参数（模型 / 尺寸 / 步数 / 种子等，不含角色栏和参考图）</label>
+      <label class="chk lib-recipe-row" id="libRecipeRow" hidden><input type="checkbox" id="libSaveRecipe"> 同时保存当前生成参数（模型 / 步数 / 种子等，不含角色栏、尺寸画幅和参考图）</label>
 
       <div class="lib-editor-actions">
         <button type="button" class="btn main" id="libSaveBtn">保存收藏</button>
@@ -1387,7 +1387,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
         <tr><td>Vibe 参考图不生效</td><td>NAI5 不支持 Vibe Transfer，请切回 4.5，或在 V5 上使用「精确参照 / 原图重绘」。</td></tr>
       </table></div>
       <div class="help-sec"><h4>♡ 收藏与历史</h4>
-        <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载；点开大图可「解析 / 下载 / 删除」。多数删除操作可在底部「撤销」。参数方案与收藏里的生成参数不记录角色栏，套用不会覆盖当前角色词。</p></div>
+        <p class="hint">收藏支持搜索、按标签/作者筛选和多选整理；历史超过 30 张时使用缩略图懒加载；点开大图可「解析 / 下载 / 删除」。多数删除操作可在底部「撤销」。参数方案与收藏里的生成参数不记录角色栏和尺寸画幅，套用不会覆盖当前角色词与横竖图设置。</p></div>
       <div class="help-sec"><h4>❖ 衣橱</h4><p class="hint">收集发型、服装、配饰和表情词条；勾选几条拼成一个造型，可一键插入正向词或某个角色的正向词，也可以「存为组合」复用。⌘K 搜「衣橱」、点导航「衣橱」或按 Alt+4 打开。</p></div>
     </div>
   </div>
@@ -1658,7 +1658,7 @@ pre.raw{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1
 
 <!-- 悬浮生成按钮 -->
 <button id="fabGen" class="fab-btn" type="button">✦</button>
-<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.8</span></footer>
+<footer>— THE STRONGER THE WIND, THE STRONGER THE BUTTERFLIES — <br>© OVONovelAI生图 ♡ · <span id="appVer">v3.9</span></footer>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal">
   <button id="modalPrev" class="modal-nav" style="left:10px; display:none;">❮</button>
@@ -2170,6 +2170,7 @@ function genRecipesGet(){
       .map(r=>{
         const params=Object.assign({},r.params);
         delete params.chars;
+        delete params.sizePreset;delete params.width;delete params.height;
         return {id:r.id,name:r.name,params,time:Number(r.time)||Date.now(),useCount:Math.max(0,Math.floor(Number(r.useCount)||0)),lastUsed:Math.max(0,Number(r.lastUsed)||0)};
       });
   }catch(e){return []}
@@ -3954,8 +3955,8 @@ const LIB_KIND_LABEL={bundle:'完整方案',prompt:'提示词',artistCombo:'画�
 
 /* ---------- P0：作者 · 标签 · 完整配方 ---------- */
 const LIB_TAG_MAX=24;
-const LIB_RECIPE_IDS=['sizePreset','width','height','steps','scale','rescale','sampler','schedule','nSamples','ucPreset','qualityToggle','smea','smeaDyn','decrisp','variety','strength','noise','useCoords','seed','lockSeed'];
-const LIB_RECIPE_LABELS={model:'模型',customModel:'自定义模型',sizePreset:'尺寸预设',width:'宽',height:'高',steps:'步数',scale:'引导',rescale:'重缩放',sampler:'采样器',schedule:'调度',nSamples:'张数',ucPreset:'反向预设',qualityToggle:'质量词',smea:'SMEA',smeaDyn:'SMEA Dyn',decrisp:'Decrisp',variety:'Variety+',strength:'强度',noise:'噪声',useCoords:'角色坐标',seed:'种子',lockSeed:'锁定种子'};
+const LIB_RECIPE_IDS=['steps','scale','rescale','sampler','schedule','nSamples','ucPreset','qualityToggle','smea','smeaDyn','decrisp','variety','strength','noise','useCoords','seed','lockSeed'];
+const LIB_RECIPE_LABELS={model:'模型',customModel:'自定义模型',steps:'步数',scale:'引导',rescale:'重缩放',sampler:'采样器',schedule:'调度',nSamples:'张数',ucPreset:'反向预设',qualityToggle:'质量词',smea:'SMEA',smeaDyn:'SMEA Dyn',decrisp:'Decrisp',variety:'Variety+',strength:'强度',noise:'噪声',useCoords:'角色坐标',seed:'种子',lockSeed:'锁定种子'};
 
 function libNormalizeTags(value){
   let parts=[];
@@ -4002,10 +4003,6 @@ function libRecipeFromCfg(){
     const el=$(id);if(!el)return;
     p[id]=el.type==='checkbox'?!!el.checked:el.value;
   });
-  if(p.sizePreset&&p.sizePreset!=='custom'){
-    const wh=String(p.sizePreset).split('x');
-    if(wh.length!==2||String(p.width)!==wh[0]||String(p.height)!==wh[1])p.sizePreset='custom';
-  }
   return p;
 }
 function libRecipeSummary(p){
@@ -4013,8 +4010,6 @@ function libRecipeSummary(p){
   const lines=[];
   const model=String(p.customModel||p.model||'').trim();
   if(model)lines.push('模型：'+model);
-  const size=(p.width&&p.height)?(p.width+' × '+p.height):'';
-  if(size)lines.push('尺寸：'+size+(p.sizePreset&&p.sizePreset!=='custom'?'（'+p.sizePreset+'）':''));
   if(p.steps!==undefined&&p.steps!=='')lines.push('步数：'+p.steps+'　引导：'+(p.scale??'')+'　重缩放：'+(p.rescale??''));
   if(p.sampler)lines.push('采样器：'+p.sampler+(p.schedule?' / '+p.schedule:''));
   if(p.nSamples!==undefined&&p.nSamples!=='')lines.push('张数：'+p.nSamples);
@@ -4032,7 +4027,6 @@ function libRecipeSummary(p){
   return lines.join('\n');
 }
 function libRecipeGroup(id){
-  if(id==='sizePreset'||id==='width'||id==='height')return 'size';
   if(id==='seed'||id==='lockSeed')return 'seed';
   if(id==='useCoords')return 'coords';
   if(id==='model'||id==='customModel')return 'model';
@@ -4050,17 +4044,8 @@ function libRecipeApply(p,groups){
     const m=String(p.customModel||p.model||'').trim();
     if(m){ensureModelOption(m);$('model').value=m;$('customModel').value=p.customModel||'';}
   }
-  if(p.width&&p.height&&allow('size')){
-    if($('sizePreset')){
-      const want=String(p.sizePreset||'');
-      const wh=want.split('x');
-      const has=want&&want!=='custom'&&wh.length===2&&String(p.width)===wh[0]&&String(p.height)===wh[1]&&[...$('sizePreset').options].some(o=>o.value===want);
-      $('sizePreset').value=has?want:'custom';
-    }
-    set('width',p.width);set('height',p.height);
-  }
   LIB_RECIPE_IDS.forEach(id=>{if(id==='width'||id==='height'||id==='sizePreset')return;if(!allow(libRecipeGroup(id)))return;if(p[id]!==undefined)set(id,p[id]);});
-  /* 角色栏（chars）不随生成参数保存或套用，避免旧方案覆盖当前角色词；旧数据里的 p.chars 这里直接忽略 */
+  /* 角色栏（chars）和尺寸画幅（sizePreset/width/height）不随生成参数保存或套用，避免旧方案覆盖当前角色词与横竖图；旧数据里的这些字段这里直接忽略 */
   try{saveCfg();}catch(e){}
   return true;
 }
@@ -4431,7 +4416,7 @@ function libDetailHtml(item){
 }
 function libDetailScope(item){
   const kind=collectionKind(item||{});
-  if(kind==='bundle')return '套用完整方案：按上方勾选的字段合并到当前提示词，勾选「参数」时同时还原模型/尺寸/步数/种子等生成参数（不含角色栏与参考图）；「替换」会直接覆盖。';
+  if(kind==='bundle')return '套用完整方案：按上方勾选的字段合并到当前提示词，勾选「参数」时同时还原模型/步数/种子等生成参数（不含角色栏、尺寸画幅与参考图）；「替换」会直接覆盖。';
   if(kind==='prompt')return '插入正向词：会插到正向词光标处，重复标签自动跳过；「替换」会覆盖当前正向词。';
   if(kind==='negative')return '追加反向词：与当前反向词去重合并；「替换」会覆盖当前反向词。';
   return '添加画师：追加到画师串（常驻）；「替换」会覆盖画师串输入框。';
@@ -5684,7 +5669,7 @@ function captureNegToLib(){return captureToLibrary('negative');}
   function updateCount(){const el=$('genRecipeCount');if(el)el.textContent=genRecipesGet().length;}
   function resetEdit(){editing='';nameInput.value='';saveBtn.textContent='＋ 保存当前参数';cancelBtn.hidden=true;}
   function rowsHtml(list){
-    if(!list.length)return '<div class="gen-recipe-empty">还没有参数方案。<br>填好模型、尺寸、步数等参数后，在上方命名并保存。</div>';
+    if(!list.length)return '<div class="gen-recipe-empty">还没有参数方案。<br>填好模型、步数等参数后，在上方命名并保存。</div>';
     return list.map(r=>{
       let sum='';
       try{sum=window.ovoRecipe?window.ovoRecipe.summary(r.params).split('\n').slice(0,3).join(' · '):'';}catch(e){}
@@ -5738,7 +5723,7 @@ function captureNegToLib(){return captureToLibrary('negative');}
     close();toast('已套用参数方案「'+r.name+'」');
   }
   let partialId='';
-  const partialGroups=[['size','尺寸与画幅','宽高与尺寸预设'],['model','模型','只切换模型'],['sampling','采样与质量','步数/引导/采样器/质量开关'],['seed','种子','seed 与锁定种子'],['coords','角色坐标','仅 useCoords 开关（不套用角色词）']];
+  const partialGroups=[['model','模型','只切换模型'],['sampling','采样与质量','步数/引导/采样器/质量开关'],['seed','种子','seed 与锁定种子'],['coords','角色坐标','仅 useCoords 开关（不套用角色词）']];
   function openPartial(id){
     const r=genRecipesGet().find(x=>x.id===id);if(!r)return toast('方案已不存在');
     const m=$('genRecipePartial');if(!m)return;
